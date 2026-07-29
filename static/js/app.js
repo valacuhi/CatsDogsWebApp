@@ -1,4 +1,4 @@
-// Multi-Language i18n Translations Dictionary (No flag emojis in codes)
+// Multi-Language i18n Translations Dictionary
 const TRANSLATIONS = {
     en: {
         subtitle: "Tic-Tac-Toe AI Platform",
@@ -7,17 +7,15 @@ const TRANSLATIONS = {
         labelVariant: "Board Variant",
         labelTournament: "Tournament Target",
         labelAutoAdvance: "⚡ Auto-Advance Rounds",
-        labelCentaur: "Centaur Assistance Mode",
+        labelHintMode: "Hint Mode",
         labelP1Type: "Agent Type",
         labelP2Type: "Agent Type",
-        btnNew: "Start Tournament",
-        btnSuggest: "AI Hint (Centaur)",
-        btnPause: "Pause",
-        btnResume: "Resume",
-        btnStop: "Stop Match",
-        btnResetTourney: "Reset Score",
+        btnStart: "Start Tournament",
+        btnNextRound: "Next Round",
+        btnPause: "Pause Match",
+        btnContinue: "Continue Match",
         turnPrefix: "Turn:",
-        titleLog: "📊 Log & Toolbar",
+        titleLog: "📊 Real-Time Log",
         labelLatency: "Latency",
         labelFallback: "Fallback",
         modalTitle: "📖 CatDogs Game & Interface Guide",
@@ -34,11 +32,6 @@ const TRANSLATIONS = {
                 <li><strong>Server AI (MCTS)</strong>: Monte Carlo Tree Search simulating thousands of random game rollouts.</li>
                 <li><strong>OpenRouter LLM</strong>: Cloud AI models evaluating positional strategy via text reasoning.</li>
             </ul>
-            <h3>💡 Controls & Sound</h3>
-            <ul>
-                <li><strong>Right Panel Controls</strong>: Use ⏸️ Pause, ▶️ Resume, ⏹️ Stop Match, and 🔄 Reset Score to manage games.</li>
-                <li><strong>Sound Effects</strong>: Toggling sound plays interactive cat meows, dog barks, and victory fanfares.</li>
-            </ul>
         `
     },
     be: {
@@ -48,17 +41,15 @@ const TRANSLATIONS = {
         labelVariant: "Варыянт дошкі",
         labelTournament: "Мэта Турніру",
         labelAutoAdvance: "⚡ Аўта-Пераход Раундаў",
-        labelCentaur: "Рэжым Кентаўра (Падказкі)",
+        labelHintMode: "Рэжым Падказак",
         labelP1Type: "Тып Гульца 1",
         labelP2Type: "Тып Гульца 2",
-        btnNew: "Пачаць Турнір",
-        btnSuggest: "Падказка ІІ",
-        btnPause: "Паўза",
-        btnResume: "Унавіць",
-        btnStop: "Спыніць Раунд",
-        btnResetTourney: "Скід Ліку",
+        btnStart: "Пачаць Турнір",
+        btnNextRound: "Наступны Раунд",
+        btnPause: "Паўза Раунда",
+        btnContinue: "Унавіць Раунд",
         turnPrefix: "Ход:",
-        titleLog: "📊 Журнал і Панэль",
+        titleLog: "📊 Журнал Падзей",
         labelLatency: "Затрымка",
         labelFallback: "Рэзерв",
         modalTitle: "📖 Інструкцыя і Правілы CatDogs",
@@ -67,7 +58,6 @@ const TRANSLATIONS = {
             <ul>
                 <li><strong>Варыянт 15x3</strong>: Злучыце 4 па вертыкалі або 3 па гарызанталі/дыяганалі.</li>
                 <li><strong>Варыянт 12x4</strong>: Злучыце 4 у любым напрамку.</li>
-                <li><strong>Рэжым Турніру</strong>: Гуляйце серыю раундаў (1, 3, 5, 7, 11 перамог).</li>
             </ul>
         `
     },
@@ -78,17 +68,15 @@ const TRANSLATIONS = {
         labelVariant: "Wariant Planszy",
         labelTournament: "Cel Turnieju",
         labelAutoAdvance: "⚡ Auto-Awanse Rund",
-        labelCentaur: "Tryb Centaura",
+        labelHintMode: "Tryb Podpowiedzi",
         labelP1Type: "Typ Gracza 1",
         labelP2Type: "Typ Gracza 2",
-        btnNew: "Rozpocznij Turniej",
-        btnSuggest: "Wskazówka AI",
-        btnPause: "Pauza",
-        btnResume: "Wznów",
-        btnStop: "Zatrzymaj Mecz",
-        btnResetTourney: "Reset Wyniku",
+        btnStart: "Rozpocznij Turniej",
+        btnNextRound: "Następna Runda",
+        btnPause: "Pauza Meczu",
+        btnContinue: "Wznów Mecz",
         turnPrefix: "Ruch:",
-        titleLog: "📊 Dziennik i Pasek",
+        titleLog: "📊 Dziennik Zdarzeń",
         labelLatency: "Opóźnienie",
         labelFallback: "Tryb Awaryjny",
         modalTitle: "📖 Zasady i Instrukcja CatDogs",
@@ -96,7 +84,6 @@ const TRANSLATIONS = {
             <h3>🎮 Zasady i Turnieje</h3>
             <ul>
                 <li><strong>15x3 / 12x4</strong>: Połącz symbole w linie.</li>
-                <li><strong>Turniej</strong>: Graj do 1, 3, 5, 7, lub 11 wygranych!</li>
             </ul>
         `
     },
@@ -107,24 +94,22 @@ const TRANSLATIONS = {
         labelVariant: "Spielfeld-Variante",
         labelTournament: "Turnierziel",
         labelAutoAdvance: "⚡ Auto-Rundenwechsel",
-        labelCentaur: "Zentaur-Assistent",
+        labelHintMode: "Hinweis-Modus",
         labelP1Type: "Spieler 1 Typ",
         labelP2Type: "Spieler 2 Typ",
-        btnNew: "Turnier Starten",
-        btnSuggest: "KI Hinweis",
-        btnPause: "Pause",
-        btnResume: "Fortsetzen",
-        btnStop: "Match Stoppen",
-        btnResetTourney: "Punkte Zurücksetzen",
+        btnStart: "Turnier Starten",
+        btnNextRound: "Nächste Runde",
+        btnPause: "Match Pausieren",
+        btnContinue: "Match Fortsetzen",
         turnPrefix: "Zug:",
-        titleLog: "📊 Protokoll & Leiste",
+        titleLog: "📊 Echtzeit-Protokoll",
         labelLatency: "Latenz",
         labelFallback: "Fallback",
         modalTitle: "📖 CatDogs Anleitung & Regeln",
         modalBody: `
             <h3>🎮 Spielregeln & Turniere</h3>
             <ul>
-                <li><strong>Turnier-Modus</strong>: Gewinne 1, 3, 5, 7 oder 11 Runden.</li>
+                <li><strong>Turnier-Modus</strong>: Gewinne Runden.</li>
             </ul>
         `
     },
@@ -135,15 +120,13 @@ const TRANSLATIONS = {
         labelVariant: "Tabula Varianto",
         labelTournament: "Turnira Celo",
         labelAutoAdvance: "⚡ Aŭtomata Vico-Paŝo",
-        labelCentaur: "Kentaŭra Reĝimo",
+        labelHintMode: "Sugesta Reĝimo",
         labelP1Type: "Ludanto 1 Tipo",
         labelP2Type: "Ludanto 2 Tipo",
-        btnNew: "Komenci Turniron",
-        btnSuggest: "AI Sugesto",
-        btnPause: "Pauzo",
-        btnResume: "Rekomenci",
-        btnStop: "Halti Maĉon",
-        btnResetTourney: "Restarigi Poentojn",
+        btnStart: "Komenci Turniron",
+        btnNextRound: "Sekva Rundo",
+        btnPause: "Pauzi Maĉon",
+        btnContinue: "Rekomenci Maĉon",
         turnPrefix: "Vico:",
         titleLog: "📊 Viva Protokolo",
         labelLatency: "Latenco",
@@ -152,7 +135,7 @@ const TRANSLATIONS = {
         modalBody: `
             <h3>🎮 Ludreguloj kaj Turniroj</h3>
             <ul>
-                <li><strong>Turniro</strong>: Ludu ĝis 1, 3, 5, 7, aŭ 11 venkoj.</li>
+                <li><strong>Turniro</strong>: Ludu vicojn.</li>
             </ul>
         `
     }
@@ -168,8 +151,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const variantSelect = document.getElementById('variant-select');
     const tournamentTargetSelect = document.getElementById('tournament-target-select');
+    const btnResetTourney = document.getElementById('btn-reset-tourney');
+
+    const autoAdvanceGroup = document.getElementById('auto-advance-group');
     const autoAdvanceCheck = document.getElementById('auto-advance-check');
     const centaurCheck = document.getElementById('centaur-check');
+    const btnSuggest = document.getElementById('btn-suggest');
 
     // Player 1 Elements
     const p1Type = document.getElementById('p1-type');
@@ -184,6 +171,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const p1ModelSelect = document.getElementById('p1-model-select');
     const p1CustomModelInput = document.getElementById('p1-custom-model-input');
     const p1ModelGroup = document.getElementById('p1-model-group');
+    const p1TempSlider = document.getElementById('p1-temp-slider');
+    const p1TempVal = document.getElementById('p1-temp-val');
+    const p1TimeoutInput = document.getElementById('p1-timeout-input');
+    const p1FallbackCheck = document.getElementById('p1-fallback-check');
 
     // Player 2 Elements
     const p2Type = document.getElementById('p2-type');
@@ -198,14 +189,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const p2ModelSelect = document.getElementById('p2-model-select');
     const p2CustomModelInput = document.getElementById('p2-custom-model-input');
     const p2ModelGroup = document.getElementById('p2-model-group');
+    const p2TempSlider = document.getElementById('p2-temp-slider');
+    const p2TempVal = document.getElementById('p2-temp-val');
+    const p2TimeoutInput = document.getElementById('p2-timeout-input');
+    const p2FallbackCheck = document.getElementById('p2-fallback-check');
 
-    // Toolbar Buttons
-    const btnNewGame = document.getElementById('btn-new-game');
-    const btnSuggest = document.getElementById('btn-suggest');
-    const btnPause = document.getElementById('btn-pause');
-    const btnResume = document.getElementById('btn-resume');
-    const btnStop = document.getElementById('btn-stop');
-    const btnResetTourney = document.getElementById('btn-reset-tourney');
+    // Single Main Dynamic Button
+    const btnMainAction = document.getElementById('btn-main-action');
+    const i18nBtnMain = document.getElementById('i18n-btn-main');
 
     // Game Area Elements
     const catWinsCount = document.getElementById('cat-wins-count');
@@ -227,7 +218,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let gameState = null;
     let isProcessing = false;
     let isPaused = false;
-    let tournamentActive = false;
+    let matchState = 'idle'; // 'idle', 'playing', 'paused'
     let aiStepTimeout = null;
 
     let catWins = 0;
@@ -238,7 +229,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentTheme = localStorage.getItem('catdogs_theme') || 'dark';
     let currentLang = localStorage.getItem('catdogs_lang') || 'en';
 
-    // Fetch OpenRouter Models from Backend
+    // Fetch OpenRouter Models
     async function loadModelsConfig() {
         try {
             const res = await fetch('/api/config');
@@ -339,7 +330,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     updateSoundUI();
 
-    // Status Badge Updater (Format: :8004 • Status)
+    // Status Badge Updater (:8004 • Status)
     function setStatus(text, type = 'idle') {
         statusBadge.textContent = `:8004 • ${text}`;
         statusBadge.className = `status-badge status-${type}`;
@@ -361,23 +352,38 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('i18n-label-variant').textContent = dict.labelVariant;
         document.getElementById('i18n-label-tournament').textContent = dict.labelTournament;
         document.getElementById('i18n-label-auto-advance').textContent = dict.labelAutoAdvance;
-        document.getElementById('i18n-label-centaur').textContent = dict.labelCentaur;
+        document.getElementById('i18n-label-hint-mode').textContent = dict.labelHintMode;
         document.getElementById('i18n-label-p1-type').textContent = dict.labelP1Type;
         document.getElementById('i18n-label-p2-type').textContent = dict.labelP2Type;
-        document.getElementById('i18n-btn-new').textContent = dict.btnNew;
-        document.getElementById('i18n-btn-suggest').textContent = dict.btnSuggest;
-        document.getElementById('i18n-btn-pause').textContent = dict.btnPause;
-        document.getElementById('i18n-btn-resume').textContent = dict.btnResume;
-        document.getElementById('i18n-btn-stop').textContent = dict.btnStop;
-        document.getElementById('i18n-btn-reset-tourney').textContent = dict.btnResetTourney;
         document.getElementById('i18n-turn-prefix').textContent = dict.turnPrefix;
         document.getElementById('i18n-title-log').textContent = dict.titleLog;
         document.getElementById('i18n-label-latency').textContent = dict.labelLatency;
         document.getElementById('i18n-label-fallback').textContent = dict.labelFallback;
         document.getElementById('i18n-modal-title').textContent = dict.modalTitle;
         document.getElementById('i18n-modal-body').innerHTML = dict.modalBody;
+        updateDynamicMainButton();
     }
     applyTranslations();
+
+    // Dynamic Action Button State Machine
+    function setMatchState(state) {
+        matchState = state;
+        updateDynamicMainButton();
+    }
+
+    function updateDynamicMainButton() {
+        const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
+        if (matchState === 'playing') {
+            btnMainAction.className = 'btn btn-secondary';
+            i18nBtnMain.textContent = `⏸️ ${dict.btnPause}`;
+        } else if (matchState === 'paused') {
+            btnMainAction.className = 'btn btn-primary';
+            i18nBtnMain.textContent = `▶️ ${dict.btnContinue}`;
+        } else {
+            btnMainAction.className = 'btn btn-primary';
+            i18nBtnMain.textContent = `🎮 ${dict.btnStart}`;
+        }
+    }
 
     // Modal Events
     btnHelp.addEventListener('click', () => helpModal.style.display = 'flex');
@@ -386,14 +392,17 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.target === helpModal) helpModal.style.display = 'none';
     });
 
-    // Sliders Listener
+    // Sliders & Input Synchronization
     p1DepthSlider.addEventListener('input', (e) => p1DepthVal.textContent = e.target.value);
     p1MctsSlider.addEventListener('input', (e) => p1MctsVal.textContent = e.target.value);
+    p1TempSlider.addEventListener('input', (e) => p1TempVal.textContent = e.target.value);
+
     p2DepthSlider.addEventListener('input', (e) => p2DepthVal.textContent = e.target.value);
     p2MctsSlider.addEventListener('input', (e) => p2MctsVal.textContent = e.target.value);
+    p2TempSlider.addEventListener('input', (e) => p2TempVal.textContent = e.target.value);
 
     // Dynamic Control Visibility for P1 & P2 Cards
-    function updatePlayerCardVisibility(prefix, typeEl, algoEl, algoGroup, depthGroup, mctsGroup, modelSelectEl, modelGroup, customInputEl) {
+    function updatePlayerCardVisibility(typeEl, algoEl, algoGroup, depthGroup, mctsGroup, modelSelectEl, modelGroup, customInputEl) {
         const isServer = typeEl.value === 'Server';
         const isLLM = typeEl.value === 'OpenRouter';
 
@@ -409,23 +418,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function updateAllControls() {
-        updatePlayerCardVisibility('p1', p1Type, p1Algo, p1AlgoGroup, p1DepthGroup, p1MctsGroup, p1ModelSelect, p1ModelGroup, p1CustomModelInput);
-        updatePlayerCardVisibility('p2', p2Type, p2Algo, p2AlgoGroup, p2DepthGroup, p2MctsGroup, p2ModelSelect, p2ModelGroup, p2CustomModelInput);
+        updatePlayerCardVisibility(p1Type, p1Algo, p1AlgoGroup, p1DepthGroup, p1MctsGroup, p1ModelSelect, p1ModelGroup, p1CustomModelInput);
+        updatePlayerCardVisibility(p2Type, p2Algo, p2AlgoGroup, p2DepthGroup, p2MctsGroup, p2ModelSelect, p2ModelGroup, p2CustomModelInput);
+
+        // Auto-Advance is shown ONLY when both players are non-humans!
+        const p1IsAI = p1Type.value !== 'Human';
+        const p2IsAI = p2Type.value !== 'Human';
+        autoAdvanceGroup.style.display = (p1IsAI && p2IsAI) ? 'block' : 'none';
     }
 
-    [p1Type, p1Algo, p1ModelSelect, p2Type, p2Algo, p2ModelSelect].forEach(el => {
+    [p1Type, p2Type, p1Algo, p2Algo, p1ModelSelect, p2ModelSelect].forEach(el => {
         el.addEventListener('change', updateAllControls);
     });
     updateAllControls();
-
-    // Lock Configuration Controls while Tournament is Active
-    function lockConfigControls(isLocked) {
-        tournamentActive = isLocked;
-        [variantSelect, tournamentTargetSelect, p1Type, p1Algo, p1DepthSlider, p1MctsSlider, p1ModelSelect, p1CustomModelInput,
-         p2Type, p2Algo, p2DepthSlider, p2MctsSlider, p2ModelSelect, p2CustomModelInput].forEach(el => {
-            el.disabled = isLocked;
-        });
-    }
 
     // Log helper
     function addLog(text, type = 'sys') {
@@ -437,13 +442,12 @@ document.addEventListener('DOMContentLoaded', () => {
         logContainer.scrollTop = logContainer.scrollHeight;
     }
 
-    // Start Tournament / Next Round
+    // Start New Round / Tournament
     async function startNewGame(isNewTournament = true) {
         if (aiStepTimeout) clearTimeout(aiStepTimeout);
         isProcessing = false;
         isPaused = false;
-        btnPause.style.display = 'inline-flex';
-        btnResume.style.display = 'none';
+        setMatchState('playing');
 
         if (isNewTournament) {
             catWins = 0;
@@ -451,7 +455,6 @@ document.addEventListener('DOMContentLoaded', () => {
             catWinsCount.textContent = '0';
             dogWinsCount.textContent = '0';
             targetWins = parseInt(tournamentTargetSelect.value, 10);
-            lockConfigControls(true);
         }
 
         const payload = {
@@ -462,6 +465,9 @@ document.addEventListener('DOMContentLoaded', () => {
             player1_mcts_simulations: parseInt(p1MctsSlider.value, 10),
             player1_openrouter_model: p1ModelSelect.value,
             player1_custom_model: p1CustomModelInput.value.trim(),
+            player1_temperature: parseFloat(p1TempSlider.value),
+            player1_fallback_enabled: p1FallbackCheck.checked,
+            player1_timeout: parseInt(p1TimeoutInput.value, 10) || 12,
 
             player2_type: p2Type.value,
             player2_algorithm: p2Algo.value,
@@ -469,6 +475,9 @@ document.addEventListener('DOMContentLoaded', () => {
             player2_mcts_simulations: parseInt(p2MctsSlider.value, 10),
             player2_openrouter_model: p2ModelSelect.value,
             player2_custom_model: p2CustomModelInput.value.trim(),
+            player2_temperature: parseFloat(p2TempSlider.value),
+            player2_fallback_enabled: p2FallbackCheck.checked,
+            player2_timeout: parseInt(p2TimeoutInput.value, 10) || 12,
 
             centaur_mode: centaurCheck.checked,
             tournament_target: targetWins,
@@ -487,6 +496,9 @@ document.addEventListener('DOMContentLoaded', () => {
             gameState = await res.json();
             currentSessionId = gameState.session_id;
 
+            p1TypeBadge.textContent = payload.player1_type === 'Server' ? `Server (${payload.player1_algorithm})` : payload.player1_type;
+            p2TypeBadge.textContent = payload.player2_type === 'Server' ? `Server (${payload.player2_algorithm})` : payload.player2_type;
+
             addLog(`Round started (${payload.variant}). Target: ${targetWins} wins.`);
             setStatus('Ready', 'idle');
 
@@ -496,7 +508,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (err) {
             addLog(`Error initializing round: ${err.message}`, 'fallback');
             setStatus('Connection Error', 'error');
-            lockConfigControls(false);
+            setMatchState('idle');
         }
     }
 
@@ -518,7 +530,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }, 550);
         } else {
             setStatus('Ready for Human Move', 'idle');
-            // Auto Centaur Suggestion if enabled
             if (centaurCheck.checked) {
                 triggerCentaurAutoHint();
             }
@@ -621,7 +632,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Update Player Cards & Status
+    // Update UI & Scoreboard
     function updateUI() {
         if (!gameState) return;
 
@@ -636,6 +647,7 @@ document.addEventListener('DOMContentLoaded', () => {
         dogWinsCount.textContent = dogWins;
 
         if (gameState.winner !== 0) {
+            setMatchState('idle');
             const winnerSymbol = gameState.winner === 1 ? 'Cat 🐱' : 'Dog 🐶';
             if (gameState.winner === 1) catWins++;
             else dogWins++;
@@ -645,34 +657,36 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (catWins >= targetWins || dogWins >= targetWins) {
                 const champ = catWins >= targetWins ? 'Cat 🐱' : 'Dog 🐶';
-                currentPlayerText.textContent = `🏆 ${champ} TOURNAMENT CHAMPION!`;
+                currentPlayerText.textContent = `🏆 ${champ} CHAMPION!`;
                 addLog(`🏆 CHAMPION: ${champ}! Final Score: Cat ${catWins} - ${dogWins} Dog`, 'win');
                 playSound('tourney_win');
                 setStatus('Tournament Complete', 'idle');
-                lockConfigControls(false);
             } else {
                 currentPlayerText.textContent = `🎉 ${winnerSymbol} Wins Round!`;
                 addLog(`Round Winner: ${winnerSymbol}. Score: Cat ${catWins} - ${dogWins} Dog`, 'win');
                 playSound(gameState.winner === 1 ? 'cat_win' : 'dog_win');
                 setStatus('Round Complete', 'idle');
 
-                // Auto-Advance if enabled
-                if (autoAdvanceCheck.checked) {
+                // Auto-Advance if enabled and two AIs play
+                const bothAI = p1Type.value !== 'Human' && p2Type.value !== 'Human';
+                if (autoAdvanceCheck.checked && bothAI) {
                     setTimeout(() => {
-                        if (tournamentActive) startNewGame(false);
+                        startNewGame(false);
                     }, 2000);
                 }
             }
             btnSuggest.disabled = true;
         } else if (gameState.is_draw) {
+            setMatchState('idle');
             currentPlayerText.textContent = '🤝 Game Draw!';
             addLog('Round ended in a draw.', 'sys');
             setStatus('Draw', 'idle');
             btnSuggest.disabled = true;
 
-            if (autoAdvanceCheck.checked) {
+            const bothAI = p1Type.value !== 'Human' && p2Type.value !== 'Human';
+            if (autoAdvanceCheck.checked && bothAI) {
                 setTimeout(() => {
-                    if (tournamentActive) startNewGame(false);
+                    startNewGame(false);
                 }, 2000);
             }
         } else {
@@ -725,35 +739,29 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Toolbar Controls
-    btnPause.addEventListener('click', () => {
-        isPaused = true;
-        if (aiStepTimeout) clearTimeout(aiStepTimeout);
-        btnPause.style.display = 'none';
-        btnResume.style.display = 'inline-flex';
-        setStatus('Paused', 'paused');
-        addLog('Game paused.', 'sys');
+    // Dynamic Main Action Button Click (Start -> Pause -> Continue)
+    btnMainAction.addEventListener('click', () => {
+        if (matchState === 'playing') {
+            // Pause Match
+            isPaused = true;
+            if (aiStepTimeout) clearTimeout(aiStepTimeout);
+            setMatchState('paused');
+            setStatus('Paused', 'paused');
+            addLog('Match paused.', 'sys');
+        } else if (matchState === 'paused') {
+            // Continue Match
+            isPaused = false;
+            setMatchState('playing');
+            setStatus('Resumed', 'idle');
+            addLog('Match resumed.', 'sys');
+            checkAndScheduleAITurn();
+        } else {
+            // Start Tournament
+            startNewGame(true);
+        }
     });
 
-    btnResume.addEventListener('click', () => {
-        isPaused = false;
-        btnResume.style.display = 'none';
-        btnPause.style.display = 'inline-flex';
-        setStatus('Resumed', 'idle');
-        addLog('Game resumed.', 'sys');
-        checkAndScheduleAITurn();
-    });
-
-    btnStop.addEventListener('click', () => {
-        isPaused = true;
-        if (aiStepTimeout) clearTimeout(aiStepTimeout);
-        btnPause.style.display = 'inline-flex';
-        btnResume.style.display = 'none';
-        setStatus('Match Stopped', 'idle');
-        addLog('Match stopped.', 'sys');
-        lockConfigControls(false);
-    });
-
+    // Reset Tournament Score Icon Button (🔄)
     btnResetTourney.addEventListener('click', () => {
         catWins = 0;
         dogWins = 0;
@@ -762,7 +770,7 @@ document.addEventListener('DOMContentLoaded', () => {
         addLog('Tournament score reset to 0 - 0.', 'sys');
     });
 
-    // AI Hint Button
+    // AI Hint Button (💡)
     btnSuggest.addEventListener('click', async () => {
         if (!currentSessionId || isProcessing) return;
         try {
@@ -788,6 +796,5 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    btnNewGame.addEventListener('click', () => startNewGame(true));
     startNewGame(true);
 });

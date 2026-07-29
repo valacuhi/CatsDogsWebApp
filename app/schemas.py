@@ -11,6 +11,9 @@ class NewGameRequest(BaseModel):
     player1_mcts_simulations: int = Field(default=1000, ge=100, le=3000)
     player1_openrouter_model: str = Field(default="google/gemini-2.5-flash-lite")
     player1_custom_model: Optional[str] = Field(default=None)
+    player1_temperature: float = Field(default=0.2, ge=0.0, le=1.0)
+    player1_fallback_enabled: bool = Field(default=True)
+    player1_timeout: int = Field(default=12, ge=3, le=120)
 
     # Player 2 Independent Config
     player2_type: str = Field(default="Server", description="Human, Server, OpenRouter")
@@ -19,9 +22,11 @@ class NewGameRequest(BaseModel):
     player2_mcts_simulations: int = Field(default=1000, ge=100, le=3000)
     player2_openrouter_model: str = Field(default="google/gemini-2.5-flash-lite")
     player2_custom_model: Optional[str] = Field(default=None)
+    player2_temperature: float = Field(default=0.2, ge=0.0, le=1.0)
+    player2_fallback_enabled: bool = Field(default=True)
+    player2_timeout: int = Field(default=12, ge=3, le=120)
 
     # Shared Settings
-    llm_temperature: float = Field(default=0.2, ge=0.0, le=1.0)
     centaur_mode: bool = Field(default=False)
     tournament_target: int = Field(default=3, ge=1, le=11)
     auto_advance: bool = Field(default=True)

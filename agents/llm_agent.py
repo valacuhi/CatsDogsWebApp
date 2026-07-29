@@ -1,5 +1,6 @@
 import os
 import requests
+import json
 import re
 from dotenv import load_dotenv
 from .base_agent import BaseAgent
@@ -8,11 +9,12 @@ from .minimax_agent import MinimaxAgent
 load_dotenv()
 
 class LLMAgent(BaseAgent):
-    def __init__(self, provider="OpenRouter", model_name="google/gemini-2.5-flash", temperature=0.2, prompt_prefix="", fallback_enabled=True, name="LLMAgent"):
+    def __init__(self, provider="OpenRouter", model_name="google/gemini-2.5-flash-lite", temperature=0.2, timeout=12, prompt_prefix="", fallback_enabled=True, name="LLMAgent"):
         super().__init__(name)
         self.provider = provider
         self.model_name = model_name
         self.temperature = float(temperature)
+        self.timeout = int(timeout)
         self.prompt_prefix = prompt_prefix
         self.fallback_enabled = fallback_enabled
         self.last_fallback_used = None
@@ -28,7 +30,7 @@ class LLMAgent(BaseAgent):
             score = mm.minimax(game_state, depth - 1, False, -float('inf'), float('inf'), player_id, human_team)
             game_state.board[r][c] = 0
             if score > 50:
-                score += 100 # Emphasize winning
+                score += 100
             evals.append(((r, c), score))
         evals.sort(key=lambda x: x[1], reverse=True)
         return evals
@@ -41,13 +43,38 @@ class LLMAgent(BaseAgent):
             rows_str.append(f"Row {r:02d}: " + "  ".join(row))
         return "\n".join(rows_str)
 
+    def parse_move_from_text(self, text: str, legal_moves):
+        # 1. Check for MOVE: r, c
+        match = re.search(r"MOVE:\s*(\d+),\s*(\d+)", text, re.IGNORECASE)
+        if match:
+            r, c = int(match.group(1)), int(match.group(2))
+            if (r, c) in legal_moves:
+                return (r, c)
+
+        # 2. Check for tuple format (r, c)
+        match_tuple = re.findall(r"\((\d+),\s*(\d+)\)", text)
+        for r_str, c_str in reversed(match_tuple):
+            r, c = int(r_str), int(c_str)
+            if (r, c) in legal_moves:
+                return (r, c)
+
+        # 3. Check for JSON format {"row": r, "col": c}
+        match_json = re.search(r'\{[^{}]*"row"\s*:\s*(\d+)[^{}]*"col"\s*:\s*(\d+)[^{}]*\}', text, re.IGNORECASE)
+        if match_json:
+            r, c = int(match_json.group(1)), int(match_json.group(2))
+            if (r, c) in legal_moves:
+                return (r, c)
+
+        return None
+
     def get_move(self, game_state, player_id: int):
         self.last_fallback_used = None
         evals = self.get_evaluated_moves(game_state, player_id, depth=2)
         if not evals:
             return None
         
-        safe = [m for m, s in evals if s > -50] or [m for m, s in evals]
+        legal_moves = [m[0] for m in evals]
+        safe = [m for m, s in evals if s > -50] or legal_moves
         m_str = "\n".join([f"({r}, {c}) [{'Advantageous' if s>0 else 'Safe'}]" for (r,c), s in evals if (r,c) in safe][:7])
         
         player_symbol = 'C' if player_id == 1 else 'D'
@@ -59,9 +86,9 @@ You are playing as '{player_symbol}'. The opponent is '{opponent_symbol}'. Empty
 {self.prompt_prefix}
 
 Winning Conditions:
-- Horizontal win require {game_state.win_h} in a row.
-- Vertical win require {game_state.win_v} in a column.
-- Diagonal win require {game_state.win_d} in a diagonal line.
+- Horizontal win requires {game_state.win_h} in a row.
+- Vertical win requires {game_state.win_v} in a column.
+- Diagonal win requires {game_state.win_d} in a diagonal line.
 
 Current Board State:
 {self.format_board(game_state.board)}
@@ -72,8 +99,8 @@ Top Recommended Legal Moves (Row, Column):
 {m_str}
 
 Instructions:
-1. Choose the best legal move from the recommended options or board state.
-2. Provide your brief strategy reasoning.
+1. Choose the best legal move from the recommended options.
+2. Write down your brief strategy reasoning.
 3. Your VERY LAST LINE must strictly format the move as:
 "MOVE: r, c" (where r is row index, c is column index).
 """
@@ -95,8 +122,11 @@ Instructions:
                     "messages": [{"role": "user", "content": prompt}],
                     "temperature": self.temperature
                 }
-                response = requests.post(url, headers=headers, json=data, timeout=12)
-                response.raise_for_status()
+                response = requests.post(url, headers=headers, json=data, timeout=self.timeout)
+                if response.status_code != 200:
+                    err_msg = f"HTTP {response.status_code}: {response.text[:120]}"
+                    raise ValueError(err_msg)
+                
                 res_json = response.json()
                 result_text = res_json["choices"][0]["message"]["content"]
 
@@ -108,33 +138,31 @@ Instructions:
                     "stream": False,
                     "options": {"temperature": self.temperature}
                 }
-                response = requests.post(url, json=data, timeout=10)
+                response = requests.post(url, json=data, timeout=self.timeout)
                 response.raise_for_status()
                 result_text = response.json()["message"]["content"]
             else:
                 raise ValueError(f"Unsupported AI Provider: {self.provider}")
 
             # Parse move from text response
-            match = re.search(r"MOVE:\s*(\d+),\s*(\d+)", result_text, re.IGNORECASE)
-            if match:
-                r, c = int(match.group(1)), int(match.group(2))
-                raw_moves = [m[0] for m in evals]
-                if (r, c) in raw_moves:
-                    return (r, c)
+            move = self.parse_move_from_text(result_text, legal_moves)
+            if move:
+                return move
             
-            print(f"LLMAgent formatting mismatch: {result_text[:100]}")
+            error_details = f"Unparseable LLM output: '{result_text[:80]}...'"
             if self.fallback_enabled:
                 self.last_fallback_used = "Minimax(d=4)"
                 mm = MinimaxAgent(depth=4)
                 return mm.get_move(game_state, player_id)
             else:
-                raise ValueError("LLM returned unparseable move format.")
+                raise ValueError(error_details)
 
         except Exception as e:
-            print(f"LLMAgent API Exception ({self.provider}): {e}")
+            err_str = str(e)
+            print(f"LLMAgent Error ({self.model_name}): {err_str}")
             if self.fallback_enabled:
                 self.last_fallback_used = "Minimax(d=4)"
                 mm = MinimaxAgent(depth=4)
                 return mm.get_move(game_state, player_id)
             else:
-                raise ValueError(f"Connection error to {self.provider}: {e}")
+                raise ValueError(f"LLM API Error: {err_str}")

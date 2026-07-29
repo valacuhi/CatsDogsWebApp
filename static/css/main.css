@@ -32,8 +32,8 @@
     
     --primary: #4f46e5;
     --primary-hover: #4338ca;
-    --accent-cat: #db2777;
-    --accent-dog: #2563eb;
+    --accent-cat: #f43f5e;
+    --accent-dog: #3b82f6;
     --accent-win: #059669;
     --accent-warning: #d97706;
     --accent-danger: #dc2626;
@@ -41,11 +41,11 @@
     --text-main: #0f172a;
     --text-muted: #475569;
     
-    /* High contrast dark grid container with white cells in Light Mode */
+    /* Dark slate cell background in Light Mode for 100% Dog and Cat emoji face contrast */
     --grid-bg: #1e293b;
-    --cell-bg: #ffffff;
-    --cell-border: #94a3b8;
-    --cell-hover: rgba(99, 102, 241, 0.2);
+    --cell-bg: rgba(30, 41, 59, 0.85);
+    --cell-border: rgba(255, 255, 255, 0.15);
+    --cell-hover: rgba(99, 102, 241, 0.3);
     --shadow: rgba(0, 0, 0, 0.1);
 }
 
@@ -239,6 +239,20 @@ body {
 .cat-title { color: var(--accent-cat); }
 .dog-title { color: var(--accent-dog); }
 
+.inline-control-row {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.flex-1 { flex: 1; }
+
+.hint-icon-btn {
+    padding: 0.35rem 0.6rem;
+    background: rgba(16, 185, 129, 0.15);
+    border-color: rgba(16, 185, 129, 0.4);
+}
+
 .form-group {
     display: flex;
     flex-direction: column;
@@ -305,10 +319,10 @@ body {
 }
 
 .btn {
-    padding: 0.6rem 0.8rem;
+    padding: 0.65rem 0.8rem;
     border-radius: var(--radius-md);
     font-family: var(--font-sans);
-    font-size: 0.9rem;
+    font-size: 0.95rem;
     font-weight: 600;
     cursor: pointer;
     border: none;
@@ -341,7 +355,7 @@ body {
     gap: 0.6rem;
 }
 
-/* Unified Header Bar (Cat Score | Turn Pill | Dog Score) */
+/* Unified Header Bar */
 .unified-header-bar {
     display: flex;
     align-items: center;
@@ -442,8 +456,6 @@ body {
     transform: scale(1.04);
 }
 .cell.taken { cursor: default; }
-.cell.cat { color: var(--accent-cat); font-weight: bold; }
-.cell.dog { color: var(--accent-dog); font-weight: bold; }
 
 .cell.last-move {
     box-shadow: inset 0 0 0 2px var(--accent-warning);
@@ -460,43 +472,11 @@ body {
     to { transform: scale(1.06); }
 }
 
-/* Log Panel & Right Panel Controls Toolbar */
+/* Log Panel */
 .log-panel {
     display: flex;
     flex-direction: column;
     gap: 0.6rem;
-}
-
-.right-panel-toolbar {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.4rem;
-    margin-bottom: 0.2rem;
-}
-
-.btn-ctrl {
-    background: var(--bg-input);
-    border: 1px solid var(--border-glass);
-    color: var(--text-main);
-    padding: 0.4rem 0.6rem;
-    border-radius: var(--radius-md);
-    font-family: var(--font-sans);
-    font-size: 0.8rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.3rem;
-}
-.btn-ctrl:hover {
-    border-color: var(--primary);
-    transform: translateY(-1px);
-}
-.btn-ctrl.danger:hover {
-    border-color: var(--accent-danger);
-    color: var(--accent-danger);
 }
 
 .metrics-row { display: flex; gap: 0.4rem; }
@@ -518,7 +498,7 @@ body {
     padding: 0.6rem;
     font-family: var(--font-mono);
     font-size: 0.78rem;
-    height: min(380px, calc(70vh - 120px));
+    height: min(420px, calc(75vh - 100px));
     overflow-y: auto;
     display: flex;
     flex-direction: column;

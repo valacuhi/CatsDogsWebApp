@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CatDogs - AI Tic-Tac-Toe Workbench v1.0.3</title>
+    <title>CatDogs - AI Tic-Tac-Toe Workbench v1.0.4</title>
     <meta name="description" content="Modern AI Tic-Tac-Toe experimentation workbench comparing Minimax, MCTS, and OpenRouter LLMs.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,7 +17,7 @@
             <div class="header-brand">
                 <div class="brand-logo">🐱🐶</div>
                 <div>
-                    <h1 class="brand-title">CatDogs <span class="badge-tag">v1.0.3</span></h1>
+                    <h1 class="brand-title">CatDogs <span class="badge-tag">v1.0.4</span></h1>
                     <p class="brand-subtitle" id="i18n-subtitle">Tic-Tac-Toe AI Platform</p>
                 </div>
             </div>
@@ -62,20 +62,23 @@
                         </select>
                     </div>
 
-                    <!-- Tournament Target -->
+                    <!-- Tournament Target + Compact Restart Button -->
                     <div class="form-group">
                         <label for="tournament-target-select" id="i18n-label-tournament">Tournament Target</label>
-                        <select id="tournament-target-select" class="custom-select">
-                            <option value="1">1 Match (Single Game)</option>
-                            <option value="3" selected>First to 3 Wins</option>
-                            <option value="5">First to 5 Wins</option>
-                            <option value="7">First to 7 Wins</option>
-                            <option value="11">First to 11 Wins</option>
-                        </select>
+                        <div class="inline-control-row">
+                            <select id="tournament-target-select" class="custom-select flex-1">
+                                <option value="1">1 Match (Single Game)</option>
+                                <option value="3" selected>First to 3 Wins</option>
+                                <option value="5">First to 5 Wins</option>
+                                <option value="7">First to 7 Wins</option>
+                                <option value="11">First to 11 Wins</option>
+                            </select>
+                            <button id="btn-reset-tourney" class="icon-btn" title="Restart Tournament (Reset Scores)">🔄</button>
+                        </div>
                     </div>
 
-                    <!-- Autoplay Switch -->
-                    <div class="form-group checkbox-group">
+                    <!-- Autoplay Switch (Shown ONLY if two non-humans play!) -->
+                    <div class="form-group checkbox-group" id="auto-advance-group" style="display: none;">
                         <label class="switch-label">
                             <input type="checkbox" id="auto-advance-check" checked>
                             <span class="slider round"></span>
@@ -83,13 +86,16 @@
                         </label>
                     </div>
 
-                    <!-- Shared Centaur Mode -->
+                    <!-- Hint Mode & Inline Hint Button -->
                     <div class="form-group checkbox-group">
-                        <label class="switch-label">
-                            <input type="checkbox" id="centaur-check">
-                            <span class="slider round"></span>
-                            <span id="i18n-label-centaur">Centaur Assistance Mode</span>
-                        </label>
+                        <div class="inline-control-row">
+                            <label class="switch-label flex-1">
+                                <input type="checkbox" id="centaur-check">
+                                <span class="slider round"></span>
+                                <span id="i18n-label-hint-mode">Hint Mode</span>
+                            </label>
+                            <button id="btn-suggest" class="icon-btn hint-icon-btn" disabled title="AI Move Hint">💡</button>
+                        </div>
                     </div>
                 </div>
 
@@ -133,13 +139,30 @@
                         <input type="range" id="p1-mcts-slider" min="100" max="3000" step="100" value="1000" class="custom-slider">
                     </div>
 
-                    <!-- P1 OpenRouter Model -->
+                    <!-- P1 OpenRouter Model & Parameters -->
                     <div class="form-group" id="p1-model-group" style="display: none;">
                         <label for="p1-model-select">LLM Model</label>
                         <select id="p1-model-select" class="custom-select model-dropdown-list">
                             <!-- Populated dynamically -->
                         </select>
                         <input type="text" id="p1-custom-model-input" class="custom-input" placeholder="Custom Model ID..." style="display: none; margin-top: 0.3rem;">
+
+                        <div class="slider-header" style="margin-top: 0.4rem;">
+                            <label for="p1-temp-slider">Temperature</label>
+                            <span id="p1-temp-val" class="slider-val">0.2</span>
+                        </div>
+                        <input type="range" id="p1-temp-slider" min="0.0" max="1.0" step="0.05" value="0.2" class="custom-slider">
+
+                        <div class="inline-control-row" style="margin-top: 0.4rem;">
+                            <div class="form-group flex-1" style="margin-bottom: 0;">
+                                <label for="p1-timeout-input">Timeout (sec)</label>
+                                <input type="number" id="p1-timeout-input" class="custom-input" value="12" min="3" max="120" style="padding: 0.3rem 0.5rem;">
+                            </div>
+                            <label class="switch-label flex-1" style="font-size: 0.75rem; margin-top: 1rem;">
+                                <input type="checkbox" id="p1-fallback-check" checked>
+                                <span>Enable Fallback</span>
+                            </label>
+                        </div>
                     </div>
                 </div>
 
@@ -183,19 +206,36 @@
                         <input type="range" id="p2-mcts-slider" min="100" max="3000" step="100" value="1000" class="custom-slider">
                     </div>
 
-                    <!-- P2 OpenRouter Model -->
+                    <!-- P2 OpenRouter Model & Parameters -->
                     <div class="form-group" id="p2-model-group" style="display: none;">
                         <label for="p2-model-select">LLM Model</label>
                         <select id="p2-model-select" class="custom-select model-dropdown-list">
                             <!-- Populated dynamically -->
                         </select>
                         <input type="text" id="p2-custom-model-input" class="custom-input" placeholder="Custom Model ID..." style="display: none; margin-top: 0.3rem;">
+
+                        <div class="slider-header" style="margin-top: 0.4rem;">
+                            <label for="p2-temp-slider">Temperature</label>
+                            <span id="p2-temp-val" class="slider-val">0.2</span>
+                        </div>
+                        <input type="range" id="p2-temp-slider" min="0.0" max="1.0" step="0.05" value="0.2" class="custom-slider">
+
+                        <div class="inline-control-row" style="margin-top: 0.4rem;">
+                            <div class="form-group flex-1" style="margin-bottom: 0;">
+                                <label for="p2-timeout-input">Timeout (sec)</label>
+                                <input type="number" id="p2-timeout-input" class="custom-input" value="12" min="3" max="120" style="padding: 0.3rem 0.5rem;">
+                            </div>
+                            <label class="switch-label flex-1" style="font-size: 0.75rem; margin-top: 1rem;">
+                                <input type="checkbox" id="p2-fallback-check" checked>
+                                <span>Enable Fallback</span>
+                            </label>
+                        </div>
                     </div>
                 </div>
 
+                <!-- Single Dynamic Action Button -->
                 <div class="action-buttons">
-                    <button id="btn-new-game" class="btn btn-primary">🎮 <span id="i18n-btn-new">Start Tournament</span></button>
-                    <button id="btn-suggest" class="btn btn-secondary" disabled>💡 <span id="i18n-btn-suggest">AI Hint (Centaur)</span></button>
+                    <button id="btn-main-action" class="btn btn-primary">🎮 <span id="i18n-btn-main">Start Tournament</span></button>
                 </div>
             </aside>
 
@@ -228,18 +268,10 @@
                 </div>
             </section>
 
-            <!-- Right: Real-Time Log Panel + Relocated Control Toolbar -->
+            <!-- Right: Real-Time Log Panel -->
             <aside class="log-panel glass-card">
                 <div class="log-header-row">
-                    <h2 class="section-title" id="i18n-title-log">📊 Log & Toolbar</h2>
-                </div>
-
-                <!-- Relocated Controls Toolbar (Top of Right Panel) -->
-                <div class="right-panel-toolbar">
-                    <button id="btn-pause" class="btn-ctrl" title="Pause Game">⏸️ <span id="i18n-btn-pause">Pause</span></button>
-                    <button id="btn-resume" class="btn-ctrl" title="Resume Game" style="display: none;">▶️ <span id="i18n-btn-resume">Resume</span></button>
-                    <button id="btn-stop" class="btn-ctrl danger" title="Stop Match">⏹️ <span id="i18n-btn-stop">Stop Match</span></button>
-                    <button id="btn-reset-tourney" class="btn-ctrl" title="Reset Tournament Score">🔄 <span id="i18n-btn-reset-tourney">Reset Score</span></button>
+                    <h2 class="section-title" id="i18n-title-log">📊 Real-Time Log</h2>
                 </div>
 
                 <div class="metrics-row">
@@ -284,8 +316,8 @@
 
                 <h3>💡 Controls & Sound</h3>
                 <ul>
-                    <li><strong>Right Panel Controls</strong>: Use ⏸️ Pause, ▶️ Resume, ⏹️ Stop Match, and 🔄 Reset Score to manage games.</li>
-                    <li><strong>Sound Effects</strong>: Toggling sound plays interactive cat meows, dog barks, and victory fanfares.</li>
+                    <li><strong>Dynamic Button</strong>: Use the main action button to Start, Pause, or Resume match turns.</li>
+                    <li><strong>Restart Button (🔄)</strong>: Click next to Tournament Target to reset tournament scores.</li>
                 </ul>
             </div>
         </div>

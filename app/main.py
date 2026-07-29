@@ -18,7 +18,7 @@ from game_logic import GameState
 from agents import MinimaxAgent, MCTSAgent, LLMAgent
 from app.schemas import NewGameRequest, MoveRequest, AISuggestionRequest, GameStateResponse
 
-app = FastAPI(title="CatDogs AI Workbench API", version="1.0.3")
+app = FastAPI(title="CatDogs AI Workbench API", version="1.0.4")
 
 app.add_middleware(
     CORSMiddleware,
@@ -72,6 +72,9 @@ def get_agent_instance(player_id: int, session: GameSession):
     sims = req.player1_mcts_simulations if is_p1 else req.player2_mcts_simulations
     model_sel = req.player1_openrouter_model if is_p1 else req.player2_openrouter_model
     custom_model = req.player1_custom_model if is_p1 else req.player2_custom_model
+    temp = req.player1_temperature if is_p1 else req.player2_temperature
+    fallback = req.player1_fallback_enabled if is_p1 else req.player2_fallback_enabled
+    timeout = req.player1_timeout if is_p1 else req.player2_timeout
 
     if player_type == "Server":
         algo = algorithm or "Minimax"
@@ -84,9 +87,10 @@ def get_agent_instance(player_id: int, session: GameSession):
         return LLMAgent(
             provider="OpenRouter",
             model_name=model_name,
-            temperature=req.llm_temperature,
+            temperature=temp,
+            timeout=timeout,
             prompt_prefix="Play strategically.",
-            fallback_enabled=True,
+            fallback_enabled=fallback,
             name=f"OpenRouter P{player_id} ({model_name})"
         )
     return None # Human player
@@ -163,9 +167,21 @@ def execute_ai_step(req: MoveRequest):
         raise HTTPException(status_code=500, detail="Could not instantiate AI agent.")
 
     t0 = time.time()
-    move = agent.get_move(game, current_player)
-    t1 = time.time()
+    try:
+        move = agent.get_move(game, current_player)
+    except Exception as e:
+        session.last_log = f"P{current_player} ERROR: {str(e)}"
+        session.last_latency_ms = round((time.time() - t0) * 1000, 2)
+        dict_res = game.to_dict()
+        dict_res.update({
+            "session_id": req.session_id,
+            "last_action_log": session.last_log,
+            "last_latency_ms": session.last_latency_ms,
+            "fallback_used": "FAILED"
+        })
+        return dict_res
 
+    t1 = time.time()
     if move and game.make_move(move[0], move[1], current_player):
         session.last_latency_ms = round((t1 - t0) * 1000, 2)
         fallback = getattr(agent, "last_fallback_used", None)
