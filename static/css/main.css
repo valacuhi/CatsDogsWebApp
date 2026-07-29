@@ -11,21 +11,24 @@
     --accent-dog: #3b82f6;
     --accent-win: #10b981;
     --accent-warning: #f59e0b;
+    --accent-danger: #ef4444;
 
     --text-main: #f8fafc;
     --text-muted: #94a3b8;
     
-    --cell-bg: rgba(30, 41, 59, 0.75);
-    --cell-hover: rgba(99, 102, 241, 0.25);
+    --grid-bg: rgba(15, 23, 42, 0.95);
+    --cell-bg: rgba(30, 41, 59, 0.85);
+    --cell-border: rgba(255, 255, 255, 0.1);
+    --cell-hover: rgba(99, 102, 241, 0.3);
     --shadow: rgba(0, 0, 0, 0.4);
 }
 
 :root[data-theme="light"] {
-    --bg-dark: #f1f5f9;
-    --bg-card: rgba(255, 255, 255, 0.85);
+    --bg-dark: #e2e8f0;
+    --bg-card: rgba(255, 255, 255, 0.95);
     --bg-input: rgba(241, 245, 249, 0.95);
-    --border-glass: rgba(0, 0, 0, 0.08);
-    --border-highlight: rgba(99, 102, 241, 0.5);
+    --border-glass: rgba(0, 0, 0, 0.12);
+    --border-highlight: rgba(79, 70, 229, 0.5);
     
     --primary: #4f46e5;
     --primary-hover: #4338ca;
@@ -33,13 +36,17 @@
     --accent-dog: #2563eb;
     --accent-win: #059669;
     --accent-warning: #d97706;
+    --accent-danger: #dc2626;
 
     --text-main: #0f172a;
-    --text-muted: #64748b;
+    --text-muted: #475569;
     
-    --cell-bg: rgba(226, 232, 240, 0.85);
-    --cell-hover: rgba(99, 102, 241, 0.15);
-    --shadow: rgba(0, 0, 0, 0.08);
+    /* High contrast dark grid container with white cells in Light Mode */
+    --grid-bg: #1e293b;
+    --cell-bg: #ffffff;
+    --cell-border: #94a3b8;
+    --cell-hover: rgba(99, 102, 241, 0.2);
+    --shadow: rgba(0, 0, 0, 0.1);
 }
 
 :root {
@@ -166,10 +173,25 @@ body {
     font-weight: 600;
 }
 
+/* Status Badge Top Right Format :8004 */
+.status-badge {
+    font-size: 0.8rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 20px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+.status-idle { background: rgba(16, 185, 129, 0.12); color: var(--accent-win); border: 1px solid rgba(16, 185, 129, 0.3); }
+.status-thinking { background: rgba(99, 102, 241, 0.15); color: var(--primary); border: 1px solid var(--border-highlight); }
+.status-paused { background: rgba(245, 158, 11, 0.15); color: var(--accent-warning); border: 1px solid rgba(245, 158, 11, 0.3); }
+.status-error { background: rgba(239, 68, 68, 0.15); color: var(--accent-danger); border: 1px solid rgba(239, 68, 68, 0.3); }
+
 /* Layout Grid */
 .workbench-layout {
     display: grid;
-    grid-template-columns: 310px 1fr 300px;
+    grid-template-columns: 310px 1fr 310px;
     gap: 0.8rem;
     align-items: start;
 }
@@ -199,17 +221,23 @@ body {
     border-bottom: 1px solid var(--border-glass);
     padding-bottom: 0.6rem;
 }
-.panel-section:last-child {
-    border-bottom: none;
+.panel-section:last-child { border-bottom: none; }
+
+.player-config-card {
+    background: var(--bg-input);
+    border: 1px solid var(--border-glass);
+    border-radius: var(--radius-md);
+    padding: 0.7rem;
+    margin-bottom: 0.6rem;
 }
 
-.player-config-box {
-    background: rgba(0, 0, 0, 0.05);
-    padding: 0.5rem;
-    border-radius: var(--radius-sm);
+.player-card-title {
+    font-size: 0.9rem;
+    font-weight: 700;
     margin-bottom: 0.5rem;
-    border: 1px solid var(--border-glass);
 }
+.cat-title { color: var(--accent-cat); }
+.dog-title { color: var(--accent-dog); }
 
 .form-group {
     display: flex;
@@ -225,7 +253,7 @@ body {
 }
 
 .custom-select, .custom-input {
-    background: var(--bg-input);
+    background: var(--bg-card);
     border: 1px solid var(--border-glass);
     color: var(--text-main);
     padding: 0.45rem 0.6rem;
@@ -256,11 +284,6 @@ body {
     width: 100%;
     accent-color: var(--primary);
     cursor: pointer;
-}
-
-.hint-text {
-    font-size: 0.72rem;
-    margin-top: 0.2rem;
 }
 
 /* Switch */
@@ -310,7 +333,7 @@ body {
 }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-/* Game Area Layout (Desktop 16:9 Optimized) */
+/* Game Area Layout */
 .game-area {
     display: flex;
     flex-direction: column;
@@ -318,7 +341,8 @@ body {
     gap: 0.6rem;
 }
 
-.compact-game-header {
+/* Unified Header Bar (Cat Score | Turn Pill | Dog Score) */
+.unified-header-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -344,14 +368,27 @@ body {
 
 .avatar { font-size: 1.2rem; }
 .player-name { font-weight: 600; font-size: 0.85rem; }
-.player-badge { font-size: 0.7rem; color: var(--text-muted); }
 
-.compact-turn-banner {
-    font-size: 0.9rem;
-    font-weight: 500;
+.score-badge {
+    font-size: 1.1rem;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    background: rgba(0, 0, 0, 0.25);
+    padding: 0.1rem 0.5rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-glass);
 }
 
-/* Board Wrapper & Viewport Responsive Fit */
+.unified-turn-pill {
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-glass);
+}
+
+/* Board Wrapper & Grid */
 .board-wrapper {
     width: 100%;
     display: flex;
@@ -363,35 +400,34 @@ body {
 .grid-container {
     display: grid;
     gap: 4px;
-    background: var(--bg-input);
+    background: var(--grid-bg);
     padding: 8px;
     border-radius: var(--radius-md);
     border: 1px solid var(--border-glass);
 }
 
-/* On Desktop (min-width: 1024px), scale cells using vh math to fit 100% on 16:9 displays without scrolling! */
 @media (min-width: 1024px) {
     .grid-15x3 {
-        grid-template-columns: repeat(3, min(65px, calc((75vh - 120px) / 15)));
+        grid-template-columns: repeat(3, min(60px, calc((72vh - 120px) / 15)));
     }
     .grid-12x4 {
-        grid-template-columns: repeat(4, min(65px, calc((75vh - 120px) / 12)));
+        grid-template-columns: repeat(4, min(60px, calc((72vh - 120px) / 12)));
     }
     .cell {
-        height: min(65px, calc((75vh - 120px) / 15));
-        font-size: min(1.6rem, calc((75vh - 120px) / 22));
+        height: min(60px, calc((72vh - 120px) / 15));
+        font-size: min(1.5rem, calc((72vh - 120px) / 22));
     }
 }
 
 @media (max-width: 1023px) {
-    .grid-15x3 { grid-template-columns: repeat(3, minmax(50px, 80px)); }
-    .grid-12x4 { grid-template-columns: repeat(4, minmax(50px, 80px)); }
-    .cell { aspect-ratio: 1; font-size: 1.6rem; }
+    .grid-15x3 { grid-template-columns: repeat(3, minmax(48px, 80px)); }
+    .grid-12x4 { grid-template-columns: repeat(4, minmax(48px, 80px)); }
+    .cell { aspect-ratio: 1; font-size: 1.5rem; }
 }
 
 .cell {
     background: var(--cell-bg);
-    border: 1px solid var(--border-glass);
+    border: 1px solid var(--cell-border);
     border-radius: var(--radius-sm);
     display: flex;
     align-items: center;
@@ -406,8 +442,8 @@ body {
     transform: scale(1.04);
 }
 .cell.taken { cursor: default; }
-.cell.cat { color: var(--accent-cat); }
-.cell.dog { color: var(--accent-dog); }
+.cell.cat { color: var(--accent-cat); font-weight: bold; }
+.cell.dog { color: var(--accent-dog); font-weight: bold; }
 
 .cell.last-move {
     box-shadow: inset 0 0 0 2px var(--accent-warning);
@@ -424,11 +460,43 @@ body {
     to { transform: scale(1.06); }
 }
 
-/* Log Panel */
+/* Log Panel & Right Panel Controls Toolbar */
 .log-panel {
     display: flex;
     flex-direction: column;
     gap: 0.6rem;
+}
+
+.right-panel-toolbar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem;
+    margin-bottom: 0.2rem;
+}
+
+.btn-ctrl {
+    background: var(--bg-input);
+    border: 1px solid var(--border-glass);
+    color: var(--text-main);
+    padding: 0.4rem 0.6rem;
+    border-radius: var(--radius-md);
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+}
+.btn-ctrl:hover {
+    border-color: var(--primary);
+    transform: translateY(-1px);
+}
+.btn-ctrl.danger:hover {
+    border-color: var(--accent-danger);
+    color: var(--accent-danger);
 }
 
 .metrics-row { display: flex; gap: 0.4rem; }
@@ -450,7 +518,7 @@ body {
     padding: 0.6rem;
     font-family: var(--font-mono);
     font-size: 0.78rem;
-    height: min(420px, calc(75vh - 100px));
+    height: min(380px, calc(70vh - 120px));
     overflow-y: auto;
     display: flex;
     flex-direction: column;

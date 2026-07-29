@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CatDogs - AI Tic-Tac-Toe Workbench</title>
+    <title>CatDogs - AI Tic-Tac-Toe Workbench v1.0.3</title>
     <meta name="description" content="Modern AI Tic-Tac-Toe experimentation workbench comparing Minimax, MCTS, and OpenRouter LLMs.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,28 +12,24 @@
 </head>
 <body>
     <div class="app-container">
-        <!-- Top Compact Bar -->
+        <!-- Top Header Bar -->
         <header class="app-header glass-card">
             <div class="header-brand">
                 <div class="brand-logo">🐱🐶</div>
                 <div>
-                    <h1 class="brand-title">CatDogs <span class="badge-tag">v1.0.1</span></h1>
+                    <h1 class="brand-title">CatDogs <span class="badge-tag">v1.0.3</span></h1>
                     <p class="brand-subtitle" id="i18n-subtitle">Tic-Tac-Toe AI Platform</p>
                 </div>
-            </div>
-
-            <div class="header-status">
-                <div id="status-badge" class="status-badge live">Port 8004 • v1.0.1</div>
             </div>
 
             <div class="header-actions">
                 <!-- Language Selector -->
                 <select id="lang-select" class="icon-select" title="Language / Мова">
-                    <option value="en">🇬🇧 EN</option>
-                    <option value="be">🇧🇾 БЭ</option>
-                    <option value="pl">🇵🇱 PL</option>
-                    <option value="de">🇩🇪 DE</option>
-                    <option value="eo">🌐 EO</option>
+                    <option value="en">EN</option>
+                    <option value="be">BE</option>
+                    <option value="pl">PL</option>
+                    <option value="de">DE</option>
+                    <option value="eo">EO</option>
                 </select>
 
                 <!-- Sound Toggle -->
@@ -44,6 +40,9 @@
 
                 <!-- Help Button -->
                 <button id="btn-help" class="icon-btn help-btn" title="Help / Rules">❓ <span id="i18n-btn-help">Help</span></button>
+
+                <!-- Status Badge (Top Right Corner) -->
+                <div id="status-badge" class="status-badge status-idle">:8004 • Ready</div>
             </div>
         </header>
 
@@ -63,100 +62,28 @@
                         </select>
                     </div>
 
-                    <!-- Player 1 -->
-                    <div class="player-config-box">
-                        <div class="form-group">
-                            <label for="p1-type" id="i18n-label-p1">Player 1 (Cat 🐱)</label>
-                            <select id="p1-type" class="custom-select">
-                                <option value="Human" selected>Human</option>
-                                <option value="Server">Server AI</option>
-                                <option value="OpenRouter">OpenRouter LLM</option>
-                            </select>
-                        </div>
-                        <div class="form-group" id="p1-algo-group" style="display: none;">
-                            <label for="p1-algo" id="i18n-label-algo-1">P1 Algorithm</label>
-                            <select id="p1-algo" class="custom-select">
-                                <option value="Minimax" selected>Minimax</option>
-                                <option value="MCTS">MCTS (Monte Carlo)</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- Player 2 -->
-                    <div class="player-config-box">
-                        <div class="form-group">
-                            <label for="p2-type" id="i18n-label-p2">Player 2 (Dog 🐶)</label>
-                            <select id="p2-type" class="custom-select">
-                                <option value="Server" selected>Server AI</option>
-                                <option value="Human">Human</option>
-                                <option value="OpenRouter">OpenRouter LLM</option>
-                            </select>
-                        </div>
-                        <div class="form-group" id="p2-algo-group">
-                            <label for="p2-algo" id="i18n-label-algo-2">P2 Algorithm</label>
-                            <select id="p2-algo" class="custom-select">
-                                <option value="Minimax" selected>Minimax</option>
-                                <option value="MCTS">MCTS (Monte Carlo)</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- LLM Config Section -->
-                <div class="panel-section" id="llm-config-section" style="display: none;">
-                    <h2 class="section-title" id="i18n-title-llm">🤖 OpenRouter Settings</h2>
+                    <!-- Tournament Target -->
                     <div class="form-group">
-                        <label for="model-select" id="i18n-label-model">AI Model</label>
-                        <select id="model-select" class="custom-select">
-                            <option value="google/gemini-2.5-flash">Gemini 2.5 Flash (Ultra Fast)</option>
-                            <option value="anthropic/claude-3.5-haiku">Claude 3.5 Haiku (Fast & Intelligent)</option>
-                            <option value="openai/gpt-4o-mini">GPT-4o Mini (Lightweight)</option>
-                            <option value="meta-llama/llama-3.3-70b-instruct">Llama 3.3 70B Instruct</option>
-                            <option value="deepseek/deepseek-r1-distill-llama-70b">DeepSeek R1 70B (CoT)</option>
-                            <option value="qwen/qwen-2.5-coder-32b-instruct">Qwen 2.5 Coder 32B</option>
-                            <option value="custom">Custom Model (Paste ID)...</option>
+                        <label for="tournament-target-select" id="i18n-label-tournament">Tournament Target</label>
+                        <select id="tournament-target-select" class="custom-select">
+                            <option value="1">1 Match (Single Game)</option>
+                            <option value="3" selected>First to 3 Wins</option>
+                            <option value="5">First to 5 Wins</option>
+                            <option value="7">First to 7 Wins</option>
+                            <option value="11">First to 11 Wins</option>
                         </select>
                     </div>
 
-                    <div class="form-group" id="custom-model-group" style="display: none;">
-                        <label for="custom-model-input" id="i18n-label-custom-model">Custom OpenRouter Model ID</label>
-                        <input type="text" id="custom-model-input" class="custom-input" placeholder="e.g. google/gemini-flash-1.5-8b">
+                    <!-- Autoplay Switch -->
+                    <div class="form-group checkbox-group">
+                        <label class="switch-label">
+                            <input type="checkbox" id="auto-advance-check" checked>
+                            <span class="slider round"></span>
+                            <span id="i18n-label-auto-advance">⚡ Auto-Advance Rounds</span>
+                        </label>
                     </div>
 
-                    <div class="form-group">
-                        <div class="slider-header">
-                            <label for="temp-slider" id="i18n-label-temp">Temperature</label>
-                            <span id="temp-val" class="slider-val">0.2</span>
-                        </div>
-                        <input type="range" id="temp-slider" min="0.0" max="1.0" step="0.05" value="0.2" class="custom-slider">
-                    </div>
-                </div>
-
-                <!-- Algorithm Tuning Section -->
-                <div class="panel-section">
-                    <h2 class="section-title" id="i18n-title-tuning">🧠 Algorithm Tuning</h2>
-
-                    <!-- Minimax Slider -->
-                    <div class="form-group" id="minimax-slider-group">
-                        <div class="slider-header">
-                            <label for="depth-slider" id="i18n-label-depth">Minimax Search Depth</label>
-                            <span id="depth-val" class="slider-val">4</span>
-                        </div>
-                        <input type="range" id="depth-slider" min="1" max="9" step="1" value="4" class="custom-slider">
-                        <small id="depth-warning" class="hint-text" style="display: none; color: var(--accent-warning);">
-                            ⚠️ Depths > 5 require deep tree calculations (~1-10s per turn).
-                        </small>
-                    </div>
-
-                    <!-- MCTS Slider -->
-                    <div class="form-group" id="mcts-slider-group" style="display: none;">
-                        <div class="slider-header">
-                            <label for="mcts-slider" id="i18n-label-mcts">MCTS Simulations</label>
-                            <span id="mcts-val" class="slider-val">1000</span>
-                        </div>
-                        <input type="range" id="mcts-slider" min="100" max="3000" step="100" value="1000" class="custom-slider">
-                    </div>
-
+                    <!-- Shared Centaur Mode -->
                     <div class="form-group checkbox-group">
                         <label class="switch-label">
                             <input type="checkbox" id="centaur-check">
@@ -166,29 +93,130 @@
                     </div>
                 </div>
 
+                <!-- Player 1 Config Card -->
+                <div class="player-config-card">
+                    <h3 class="player-card-title cat-title">🐱 Player 1 (Cat)</h3>
+                    
+                    <div class="form-group">
+                        <label for="p1-type" id="i18n-label-p1-type">Agent Type</label>
+                        <select id="p1-type" class="custom-select">
+                            <option value="Human" selected>Human</option>
+                            <option value="Server">Server AI</option>
+                            <option value="OpenRouter">OpenRouter LLM</option>
+                        </select>
+                    </div>
+
+                    <!-- P1 Server Algo -->
+                    <div class="form-group" id="p1-algo-group" style="display: none;">
+                        <label for="p1-algo">Algorithm</label>
+                        <select id="p1-algo" class="custom-select">
+                            <option value="Minimax" selected>Minimax</option>
+                            <option value="MCTS">MCTS (Monte Carlo)</option>
+                        </select>
+                    </div>
+
+                    <!-- P1 Minimax Depth Slider -->
+                    <div class="form-group" id="p1-depth-group" style="display: none;">
+                        <div class="slider-header">
+                            <label for="p1-depth-slider">Minimax Depth</label>
+                            <span id="p1-depth-val" class="slider-val">4</span>
+                        </div>
+                        <input type="range" id="p1-depth-slider" min="1" max="9" step="1" value="4" class="custom-slider">
+                    </div>
+
+                    <!-- P1 MCTS Sims Slider -->
+                    <div class="form-group" id="p1-mcts-group" style="display: none;">
+                        <div class="slider-header">
+                            <label for="p1-mcts-slider">MCTS Sims</label>
+                            <span id="p1-mcts-val" class="slider-val">1000</span>
+                        </div>
+                        <input type="range" id="p1-mcts-slider" min="100" max="3000" step="100" value="1000" class="custom-slider">
+                    </div>
+
+                    <!-- P1 OpenRouter Model -->
+                    <div class="form-group" id="p1-model-group" style="display: none;">
+                        <label for="p1-model-select">LLM Model</label>
+                        <select id="p1-model-select" class="custom-select model-dropdown-list">
+                            <!-- Populated dynamically -->
+                        </select>
+                        <input type="text" id="p1-custom-model-input" class="custom-input" placeholder="Custom Model ID..." style="display: none; margin-top: 0.3rem;">
+                    </div>
+                </div>
+
+                <!-- Player 2 Config Card -->
+                <div class="player-config-card">
+                    <h3 class="player-card-title dog-title">🐶 Player 2 (Dog)</h3>
+                    
+                    <div class="form-group">
+                        <label for="p2-type" id="i18n-label-p2-type">Agent Type</label>
+                        <select id="p2-type" class="custom-select">
+                            <option value="Server" selected>Server AI</option>
+                            <option value="Human">Human</option>
+                            <option value="OpenRouter">OpenRouter LLM</option>
+                        </select>
+                    </div>
+
+                    <!-- P2 Server Algo -->
+                    <div class="form-group" id="p2-algo-group">
+                        <label for="p2-algo">Algorithm</label>
+                        <select id="p2-algo" class="custom-select">
+                            <option value="Minimax" selected>Minimax</option>
+                            <option value="MCTS">MCTS (Monte Carlo)</option>
+                        </select>
+                    </div>
+
+                    <!-- P2 Minimax Depth Slider -->
+                    <div class="form-group" id="p2-depth-group">
+                        <div class="slider-header">
+                            <label for="p2-depth-slider">Minimax Depth</label>
+                            <span id="p2-depth-val" class="slider-val">4</span>
+                        </div>
+                        <input type="range" id="p2-depth-slider" min="1" max="9" step="1" value="4" class="custom-slider">
+                    </div>
+
+                    <!-- P2 MCTS Sims Slider -->
+                    <div class="form-group" id="p2-mcts-group" style="display: none;">
+                        <div class="slider-header">
+                            <label for="p2-mcts-slider">MCTS Sims</label>
+                            <span id="p2-mcts-val" class="slider-val">1000</span>
+                        </div>
+                        <input type="range" id="p2-mcts-slider" min="100" max="3000" step="100" value="1000" class="custom-slider">
+                    </div>
+
+                    <!-- P2 OpenRouter Model -->
+                    <div class="form-group" id="p2-model-group" style="display: none;">
+                        <label for="p2-model-select">LLM Model</label>
+                        <select id="p2-model-select" class="custom-select model-dropdown-list">
+                            <!-- Populated dynamically -->
+                        </select>
+                        <input type="text" id="p2-custom-model-input" class="custom-input" placeholder="Custom Model ID..." style="display: none; margin-top: 0.3rem;">
+                    </div>
+                </div>
+
                 <div class="action-buttons">
-                    <button id="btn-new-game" class="btn btn-primary">🎮 <span id="i18n-btn-new">Start New Game</span></button>
+                    <button id="btn-new-game" class="btn btn-primary">🎮 <span id="i18n-btn-new">Start Tournament</span></button>
                     <button id="btn-suggest" class="btn btn-secondary" disabled>💡 <span id="i18n-btn-suggest">AI Hint (Centaur)</span></button>
                 </div>
             </aside>
 
-            <!-- Center: Compact Widescreen Board Area -->
+            <!-- Center: Compact Board Area + Unified Score Header -->
             <section class="game-area glass-card">
-                <div class="compact-game-header">
+                <!-- Unified Header Bar (Cat Score | Turn Pill | Dog Score) -->
+                <div class="unified-header-bar">
                     <div id="player-cat-card" class="player-card cat-card active">
                         <span class="avatar">🐱</span>
                         <span class="player-name">Cat</span>
-                        <span id="p1-type-badge" class="player-badge">Human</span>
+                        <span class="score-badge" id="cat-wins-count">0</span>
                     </div>
 
-                    <div class="compact-turn-banner" id="turn-banner">
+                    <div class="unified-turn-pill" id="turn-banner">
                         <span id="i18n-turn-prefix">Turn:</span> <strong id="current-player-text">Cat 🐱</strong>
                     </div>
 
                     <div id="player-dog-card" class="player-card dog-card">
-                        <span class="avatar">🐶</span>
+                        <span class="score-badge" id="dog-wins-count">0</span>
                         <span class="player-name">Dog</span>
-                        <span id="p2-type-badge" class="player-badge">Minimax</span>
+                        <span class="avatar">🐶</span>
                     </div>
                 </div>
 
@@ -200,9 +228,20 @@
                 </div>
             </section>
 
-            <!-- Right: Real-Time Log Panel -->
+            <!-- Right: Real-Time Log Panel + Relocated Control Toolbar -->
             <aside class="log-panel glass-card">
-                <h2 class="section-title" id="i18n-title-log">📊 Real-Time Log</h2>
+                <div class="log-header-row">
+                    <h2 class="section-title" id="i18n-title-log">📊 Log & Toolbar</h2>
+                </div>
+
+                <!-- Relocated Controls Toolbar (Top of Right Panel) -->
+                <div class="right-panel-toolbar">
+                    <button id="btn-pause" class="btn-ctrl" title="Pause Game">⏸️ <span id="i18n-btn-pause">Pause</span></button>
+                    <button id="btn-resume" class="btn-ctrl" title="Resume Game" style="display: none;">▶️ <span id="i18n-btn-resume">Resume</span></button>
+                    <button id="btn-stop" class="btn-ctrl danger" title="Stop Match">⏹️ <span id="i18n-btn-stop">Stop Match</span></button>
+                    <button id="btn-reset-tourney" class="btn-ctrl" title="Reset Tournament Score">🔄 <span id="i18n-btn-reset-tourney">Reset Score</span></button>
+                </div>
+
                 <div class="metrics-row">
                     <div class="metric-box">
                         <div class="metric-label" id="i18n-label-latency">Latency</div>
@@ -213,8 +252,9 @@
                         <div id="metric-fallback" class="metric-value">None</div>
                     </div>
                 </div>
+                
                 <div id="log-container" class="log-container">
-                    <div class="log-entry sys">Console initialized. Select settings & press 'Start New Game'.</div>
+                    <div class="log-entry sys">Console initialized. Select settings & press 'Start Tournament'.</div>
                 </div>
             </aside>
         </main>
@@ -228,22 +268,23 @@
                 <button id="btn-close-modal" class="close-btn">&times;</button>
             </div>
             <div class="modal-body" id="i18n-modal-body">
-                <h3>🎮 Game Rules</h3>
+                <h3>🎮 Game Rules & Tournaments</h3>
                 <ul>
                     <li><strong>15x3 Grid Variant</strong>: Connect 4 tokens vertically, or 3 tokens horizontally/diagonally to win.</li>
                     <li><strong>12x4 Grid Variant</strong>: Connect 4 tokens in any direction (horizontal, vertical, diagonal) to win.</li>
+                    <li><strong>Tournament Mode</strong>: Play best-of rounds (1, 3, 5, 7, 11 wins) to determine the overall Champion!</li>
                 </ul>
 
                 <h3>🤖 AI Competitors</h3>
                 <ul>
-                    <li><strong>Minimax</strong>: Mathematical search tree with alpha-beta pruning. Higher depth = stronger play.</li>
-                    <li><strong>MCTS</strong>: Monte Carlo Tree Search simulating thousands of random game rollouts.</li>
-                    <li><strong>OpenRouter LLM</strong>: Cloud AI models (Gemini, Claude, GPT, Llama, DeepSeek) evaluating positional strategy via text reasoning.</li>
+                    <li><strong>Server AI (Minimax)</strong>: Mathematical search tree with alpha-beta pruning. Higher depth = stronger play.</li>
+                    <li><strong>Server AI (MCTS)</strong>: Monte Carlo Tree Search simulating thousands of random game rollouts.</li>
+                    <li><strong>OpenRouter LLM</strong>: Cloud AI models evaluating positional strategy via text reasoning.</li>
                 </ul>
 
-                <h3>💡 Special Features</h3>
+                <h3>💡 Controls & Sound</h3>
                 <ul>
-                    <li><strong>Centaur Mode</strong>: Click 'AI Hint' during your turn to get recommended moves from Minimax.</li>
+                    <li><strong>Right Panel Controls</strong>: Use ⏸️ Pause, ▶️ Resume, ⏹️ Stop Match, and 🔄 Reset Score to manage games.</li>
                     <li><strong>Sound Effects</strong>: Toggling sound plays interactive cat meows, dog barks, and victory fanfares.</li>
                 </ul>
             </div>
