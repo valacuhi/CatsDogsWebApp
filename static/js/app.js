@@ -56,8 +56,22 @@ const TRANSLATIONS = {
         modalBody: `
             <h3>🎮 Правілы Гульні і Турніры</h3>
             <ul>
-                <li><strong>Варыянт 15x3</strong>: Злучыце 4 па вертыкалі або 3 па гарызанталі/дыяганалі.</li>
-                <li><strong>Варыянт 12x4</strong>: Злучыце 4 у любым напрамку.</li>
+                <li><strong>Варыянт 15x3</strong>: Злучыце 4 па вертыкалі або 3 па гарызанталі/дыяганалі, каб перамагчы.</li>
+                <li><strong>Варыянт 12x4</strong>: Злучыце 4 у любым напрамку (гарызанталь, вертыкаль, дыяганаль).</li>
+                <li><strong>Рэжым Турніру</strong>: Гуляйце серыю раундаў (1, 3, 5, 7, 11 перамог), каб вызначыць чэмпіёна!</li>
+            </ul>
+            <h3>🤖 Тыпы ШІ</h3>
+            <ul>
+                <li><strong>Server AI (Minimax)</strong>: Матэматычнае дрэва пошуку з альфа-бэта-абрэзкай. Большая глыбіня = мацнейшая гульня.</li>
+                <li><strong>Server AI (MCTS)</strong>: Метад Монтэ-Карла з тысячамі сімуляцый выпадковых партый.</li>
+                <li><strong>OpenRouter LLM</strong>: Воблачныя мадэлі ШІ, якія ацэньваюць пазіцыі праз тэкставыя разважанні.</li>
+            </ul>
+            <h3>💡 Кіраванне і Гук</h3>
+            <ul>
+                <li><strong>Дынамічная кнопка</strong>: Выкарыстоўвайце галоўную кнопку для Старту, Паўзы або Адваўлення раунда.</li>
+                <li><strong>Кнопка скіду (🔄)</strong>: Скінуць лічбу перамог у турніры.</li>
+                <li><strong>Кнопка падказкі (💡)</strong>: Атрымаць прапанову ходу ад Minimax ШІ ў любы момант.</li>
+                <li><strong>Рэжым Падказак</strong>: Аўтаматычна паказваць падказкі пасля кожнага ходу ворага.</li>
             </ul>
         `
     },
@@ -83,7 +97,22 @@ const TRANSLATIONS = {
         modalBody: `
             <h3>🎮 Zasady i Turnieje</h3>
             <ul>
-                <li><strong>15x3 / 12x4</strong>: Połącz symbole w linie.</li>
+                <li><strong>Wariant 15x3</strong>: Połącz 4 tokeny pionowo lub 3 poziomo/po skosie, aby wygrać.</li>
+                <li><strong>Wariant 12x4</strong>: Połącz 4 tokeny w dowolnym kierunku (poziomo, pionowo, po skosie).</li>
+                <li><strong>Tryb Turnieju</strong>: Graj serie rund (1, 3, 5, 7, 11 wygranych), aby wyłonić Mistrza!</li>
+            </ul>
+            <h3>🤖 Typy AI</h3>
+            <ul>
+                <li><strong>Server AI (Minimax)</strong>: Matematyczne drzewo przeszukiwań z cięciem alfa-beta. Większa głębokość = silniejsza gra.</li>
+                <li><strong>Server AI (MCTS)</strong>: Monte Carlo Tree Search symulujący tysiące losowych partii.</li>
+                <li><strong>OpenRouter LLM</strong>: Modele AI w chmurze oceniające pozycje przez rozumowanie tekstowe.</li>
+            </ul>
+            <h3>💡 Sterowanie i Dźwięk</h3>
+            <ul>
+                <li><strong>Dynamiczny przycisk</strong>: Użyj głównego przycisku do Startu, Pauzy lub Wznowienia meczu.</li>
+                <li><strong>Przycisk resetu (🔄)</strong>: Resetuje wynik turnieju do 0–0.</li>
+                <li><strong>Przycisk podpowiedzi (💡)</strong>: Otrzymaj sugestię ruchu od Minimax AI w dowolnym momencie.</li>
+                <li><strong>Tryb Podpowiedzi</strong>: Automatycznie wyświetla podpowiedzi po każdym ruchu przeciwnika.</li>
             </ul>
         `
     },
@@ -109,7 +138,22 @@ const TRANSLATIONS = {
         modalBody: `
             <h3>🎮 Spielregeln & Turniere</h3>
             <ul>
-                <li><strong>Turnier-Modus</strong>: Gewinne Runden.</li>
+                <li><strong>15x3 Variante</strong>: Verbinde 4 Steine vertikal oder 3 horizontal/diagonal, um zu gewinnen.</li>
+                <li><strong>12x4 Variante</strong>: Verbinde 4 Steine in beliebiger Richtung (horizontal, vertikal, diagonal).</li>
+                <li><strong>Turnier-Modus</strong>: Spiele Runden-Serien (1, 3, 5, 7, 11 Siege), um den Champion zu ermitteln!</li>
+            </ul>
+            <h3>🤖 KI-Typen</h3>
+            <ul>
+                <li><strong>Server KI (Minimax)</strong>: Mathematischer Suchbaum mit Alpha-Beta-Pruning. Größere Tiefe = stärkeres Spiel.</li>
+                <li><strong>Server KI (MCTS)</strong>: Monte Carlo Tree Search mit tausenden zufälligen Spielsimulationen.</li>
+                <li><strong>OpenRouter LLM</strong>: Cloud-KI-Modelle, die Positionen durch Textreasoning bewerten.</li>
+            </ul>
+            <h3>💡 Steuerung & Sound</h3>
+            <ul>
+                <li><strong>Dynamische Schaltfläche</strong>: Haupttaste zum Starten, Pausieren oder Fortsetzen des Matches.</li>
+                <li><strong>Reset-Taste (🔄)</strong>: Turnierpunktestand auf 0–0 zurücksetzen.</li>
+                <li><strong>Hinweis-Taste (💡)</strong>: Zugvorschlag vom Minimax-KI jederzeit abrufen.</li>
+                <li><strong>Hinweis-Modus</strong>: Automatisch Hinweise nach jedem gegnerischen Zug anzeigen.</li>
             </ul>
         `
     },
@@ -135,7 +179,22 @@ const TRANSLATIONS = {
         modalBody: `
             <h3>🎮 Ludreguloj kaj Turniroj</h3>
             <ul>
-                <li><strong>Turniro</strong>: Ludu vicojn.</li>
+                <li><strong>Varianto 15x3</strong>: Konektu 4 ĵetonojn vertikale aŭ 3 horizontale/diagonale por venki.</li>
+                <li><strong>Varianto 12x4</strong>: Konektu 4 ĵetonojn en iu ajn direkto (horizontale, vertikale, diagonale).</li>
+                <li><strong>Turnira Reĝimo</strong>: Ludu rundovojn (1, 3, 5, 7, 11 venkoj) por determini la Ĉampionon!</li>
+            </ul>
+            <h3>🤖 Tipoj de AI</h3>
+            <ul>
+                <li><strong>Servila AI (Minimax)</strong>: Matematika serĉarbo kun alfa-beta-fortranĉado. Pli granda profundo = pli forta ludo.</li>
+                <li><strong>Servila AI (MCTS)</strong>: Monte Carlo Tree Search kun miloj da hazardaj simulaĵoj.</li>
+                <li><strong>OpenRouter LLM</strong>: Nuba AI taksanta poziciojn per teksta rezonado.</li>
+            </ul>
+            <h3>💡 Regiloj kaj Sono</h3>
+            <ul>
+                <li><strong>Dinamika Butono</strong>: Uzu la ĉefan butonon por Komenci, Paŭzi aŭ Rekomenci la maĉon.</li>
+                <li><strong>Nuligo-Butono (🔄)</strong>: Rekomenci turniron al 0–0.</li>
+                <li><strong>Indika Butono (💡)</strong>: Ricevi movsugeston de Minimax AI iam ajn.</li>
+                <li><strong>Sugesta Reĝimo</strong>: Aŭtomate montri sugestojn post ĉiu movo de la kontraŭulo.</li>
             </ul>
         `
     }
@@ -696,7 +755,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         } else {
             currentPlayerText.textContent = isCatTurn ? 'Cat 🐱' : 'Dog 🐶';
-            btnSuggest.disabled = !centaurCheck.checked;
+            btnSuggest.disabled = false;
         }
     }
 

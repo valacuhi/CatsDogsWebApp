@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# CatDogs Full Deployment Script (v1.0.6)
+# Use this for first-time setup or after dependency/environment changes.
+# For routine code updates use: bash update_catdogs.sh
 set -e
 
 VPS_USER="debian"
@@ -6,19 +9,35 @@ VPS_HOST="15.204.82.82"
 REMOTE_TMP="/tmp/catdogs_update"
 REMOTE_DEST="/var/www/catdogs"
 
-echo "🚀 Syncing updated CatDogs codebase to VPS (${VPS_HOST})..."
+# Load local .env to pass API key to VPS
+if [ -f ".env" ]; then
+    export $(grep -v '^#' .env | xargs)
+fi
 
+echo "🎵 Syncing audio assets to VPS..."
+if [ -d "temp_repo/Audio" ]; then
+    rsync -avz \
+        temp_repo/Audio/ ${VPS_USER}@${VPS_HOST}:${REMOTE_DEST}/static/audio/
+    echo "✅ Audio assets synced to /var/www/catdogs/static/audio/"
+else
+    echo "⚠️  temp_repo/Audio not found locally — audio assets NOT synced."
+fi
+
+echo "🚀 Syncing CatDogs codebase to VPS (${VPS_HOST})..."
 rsync -avz --delete \
     --exclude='venv' \
     --exclude='__pycache__' \
     --exclude='.git' \
     --exclude='temp_repo' \
+    --exclude='.env' \
+    --exclude='static/audio' \
+    --exclude='*.db' \
     ./ ${VPS_USER}@${VPS_HOST}:${REMOTE_TMP}/
 
 echo "⚙️ Applying updates, installing dependencies & restarting catdogs.service on VPS..."
 
-ssh ${VPS_USER}@${VPS_HOST} << 'EOF'
-    sudo mkdir -p /var/www/catdogs
+ssh ${VPS_USER}@${VPS_HOST} << EOF
+    sudo mkdir -p /var/www/catdogs/static/audio
     sudo cp -r /tmp/catdogs_update/* /var/www/catdogs/
     sudo rm -rf /tmp/catdogs_update
 
@@ -31,10 +50,14 @@ ssh ${VPS_USER}@${VPS_HOST} << 'EOF'
     sudo /var/www/catdogs/venv/bin/pip install --upgrade pip
     sudo /var/www/catdogs/venv/bin/pip install -r /var/www/catdogs/requirements.txt
 
-    # Copy audio assets if present in temp_repo on VPS
-    if [ -d "/var/www/catdogs/temp_repo/Audio" ]; then
-        sudo mkdir -p /var/www/catdogs/static/audio
-        sudo cp -n /var/www/catdogs/temp_repo/Audio/* /var/www/catdogs/static/audio/ 2>/dev/null || true
+    # Create .env on VPS only if it does not already exist
+    if [ ! -f "/var/www/catdogs/.env" ]; then
+        echo "OPENROUTER_API_KEY=${OPENROUTER_API_KEY}" | sudo tee /var/www/catdogs/.env > /dev/null
+        sudo chmod 600 /var/www/catdogs/.env
+        sudo chown www-data:www-data /var/www/catdogs/.env
+        echo "✅ .env created on VPS"
+    else
+        echo "ℹ️  .env already exists on VPS — not overwritten"
     fi
 
     # Set permissions
@@ -53,4 +76,4 @@ ssh ${VPS_USER}@${VPS_HOST} << 'EOF'
     fi
 EOF
 
-echo "🎉 Deployment complete! Updated App live at http://${VPS_HOST}:8004"
+echo "🎉 Deployment complete! App live at http://${VPS_HOST}:8004"

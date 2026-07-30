@@ -1,0 +1,209 @@
+# CatDogs AI Workbench — MEMORY.md
+
+> **For AI coding assistants**: Read this file first. It is the authoritative single-source-of-truth for this project's architecture, decisions, and known patterns.
+
+---
+
+## Project Identity
+
+| Key | Value |
+|---|---|
+| **Name** | CatDogs AI Workbench |
+| **Current Version** | v1.0.6 |
+| **Type** | Full-stack web app (FastAPI backend + vanilla JS frontend) |
+| **Port** | 8004 |
+| **VPS** | `debian@15.204.82.82` → `/var/www/catdogs` |
+| **Service** | `catdogs.service` (systemd, `User=www-data`) |
+| **Local Root** | `/home/emax/Documents/eduAI/CatDogs/` |
+
+---
+
+## Architecture Overview
+
+```
+CatDogs/
+├── app/
+│   ├── main.py        # FastAPI app, all API endpoints, session store
+│   └── schemas.py     # Pydantic request/response models
+├── agents/
+│   ├── minimax_agent.py  # Alpha-beta Minimax (configurable depth)
+│   ├── mcts_agent.py     # Monte Carlo Tree Search
+│   ├── llm_agent.py      # OpenRouter LLM agent (load_dotenv → OPENROUTER_API_KEY)
+│   ├── human_agent.py
+│   └── base_agent.py
+├── static/
+│   ├── index.html     # Single-page frontend
+│   ├── css/main.css
+│   ├── js/app.js      # All frontend logic + i18n TRANSLATIONS dict
+│   └── audio/         # MP3 sound assets (deployed separately, NOT in git)
+├── game_logic.py      # GameState class (board, win check, available moves)
+├── requirements.txt   # fastapi, uvicorn, pydantic, python-dotenv, httpx, requests
+├── .env               # OPENROUTER_API_KEY (never synced via rsync, managed on VPS)
+├── temp_repo/         # Git clone of upstream repo (Audio/ assets live here)
+│   └── Audio/         # Source of MP3 files → deployed to static/audio/
+├── deploy_catdogs.sh  # Full deploy: rsync code + audio + create .env on VPS
+└── update_catdogs.sh  # Quick update: rsync code only (preserves audio + .env)
+```
+
+### API Endpoints
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/` | Serves `static/index.html` |
+| GET | `/api/config` | Returns board variants, AI models, tournament targets |
+| POST | `/api/game/new` | Creates a new game session (in-memory) |
+| POST | `/api/game/move` | Executes a human move |
+| POST | `/api/game/step-ai` | Executes one AI move |
+| POST | `/api/game/ai-suggest` | Returns Minimax depth-3 suggested move (hint) |
+| GET | `/static/*` | Static file serving |
+
+---
+
+## Game Variants
+
+| Variant | Grid | Win Condition |
+|---|---|---|
+| `15x3` | 15 rows × 3 cols | 4 vertical, 3 horizontal/diagonal |
+| `12x4` | 12 rows × 4 cols | 4 in any direction |
+
+---
+
+## Player / Agent Types
+
+| Type | Key | Notes |
+|---|---|---|
+| Human | `"Human"` | Frontend handles clicks, calls `/api/game/move` |
+| Server AI | `"Server"` | `MinimaxAgent` or `MCTSAgent`, runs synchronously |
+| OpenRouter LLM | `"OpenRouter"` | `LLMAgent`, calls OpenRouter API with `OPENROUTER_API_KEY` |
+
+---
+
+## i18n Translations
+
+All translations live in `static/js/app.js` → `const TRANSLATIONS = { en, be, pl, de, eo }`.
+
+The `modalBody` key contains the **full Help modal HTML** for each language.  
+**Rule**: All languages must have the same keys and same Help modal content depth as `en`.  
+Languages: English (`en`), Belarusian (`be`), Polish (`pl`), German (`de`), Esperanto (`eo`).
+
+When adding new UI strings, always add them to ALL 5 language dictionaries.
+
+---
+
+## Audio System
+
+- **Source**: `temp_repo/Audio/*.mp3` (git-cloned upstream repo, excluded from rsync)
+- **Target on VPS**: `/var/www/catdogs/static/audio/` (deployed once by `deploy_catdogs.sh`)
+- **Fallback**: Web Audio API synthesizer (`playSynthBeep()`) kicks in if MP3 fetch fails
+- **Files expected by JS** (from `app.js`):
+  - `cat_turn_01` to `cat_turn_08` (random 1-8; note `cat_turn_05` missing from source, JS picks 1-8 randomly)
+  - `dog_turn_01` to `dog_turn_03`
+  - `cat_win_round_01`, `dog_win_round_01`
+  - `cat_win_tournament_01`
+- **Never delete** `static/audio/` from VPS — `update_catdogs.sh` excludes it explicitly
+
+---
+
+## Secrets & Environment
+
+- **`.env`** is in `.gitignore` AND excluded from rsync (`--exclude='.env'`)
+- The `.env` on VPS is created **once** by `deploy_catdogs.sh` (only if it doesn't exist)
+- The local `.env` is sourced by `deploy_catdogs.sh` to pass the key to VPS via SSH heredoc
+- `agents/llm_agent.py` uses `load_dotenv()` — it reads `/var/www/catdogs/.env` at startup
+- The VPS `.env` has `chmod 600` and `chown www-data:www-data`
+
+---
+
+## Deployment Workflow
+
+### Full Deploy (first time or after environment changes)
+```bash
+bash deploy_catdogs.sh
+```
+Performs:
+1. Sources local `.env` to get `OPENROUTER_API_KEY`
+2. Rsyncs `temp_repo/Audio/` → VPS `/var/www/catdogs/static/audio/`
+3. Rsyncs code → VPS `/tmp/catdogs_update/` (excludes: `venv`, `__pycache__`, `.git`, `temp_repo`, `.env`, `static/audio`, `*.db`)
+4. SSH: copies tmp → `/var/www/catdogs/`, sets up venv, installs pip deps
+5. SSH: creates `.env` on VPS (if missing)
+6. SSH: `chown www-data`, `daemon-reload`, `enable`, `restart catdogs.service`
+
+### Quick Update (routine code/UI changes)
+```bash
+bash update_catdogs.sh
+```
+Performs:
+1. Rsyncs code only (excludes: `venv`, `__pycache__`, `.git`, `temp_repo`, `.env`, `static/audio`, `*.db`, `deploy_catdogs.sh`, `update_catdogs.sh`, `test_*`)
+2. SSH: copies, chowns, restarts service
+
+---
+
+## VPS Structure (as of 2026-07-30)
+
+```
+/var/www/catdogs/
+├── README.md
+├── MEMORY.md
+├── game_logic.py
+├── requirements.txt
+├── .env               # www-data:www-data, chmod 600
+├── __pycache__/
+├── agents/
+├── app/
+├── static/
+│   ├── css/
+│   ├── js/
+│   └── audio/         # MP3 assets (deployed by deploy_catdogs.sh)
+└── venv/              # Python 3.11 venv
+```
+
+Owner: `www-data:www-data` | Service: `catdogs.service` (systemd)
+
+---
+
+## Version History
+
+### v1.0.6 (2026-07-30)
+- **FIX**: `OPENROUTER_API_KEY` now correctly deployed to VPS via `deploy_catdogs.sh`
+- **FIX**: Audio MP3s now synced to VPS `static/audio/` (were missing; synth beeps were used as fallback)
+- **FIX**: Hint `💡` button now works independently of Hint Mode checkbox
+- **INFRA**: `.env` formally excluded from both rsync scripts (`--exclude='.env'`)
+- **INFRA**: `static/audio/` protected from `--delete` in `update_catdogs.sh`
+- **INFRA**: `*.db` excluded from `deploy_catdogs.sh` rsync
+- **DOCS**: Full Help modal content added to all 5 language translations (`be`, `pl`, `de`, `eo`)
+- **DOCS**: MEMORY.md created; README.md updated
+
+### v1.0.5 (2026-07-29)
+- Tournament match continuation with `▶️ Next Round`
+- OpenRouter Timeout & Fallback diagnostic toggle (per-player)
+- Single dynamic action button: `🎮 Start` → `▶️ Next Round` → `⏸️ Pause` → `▶️ Continue`
+- Inline Hint Mode (`💡`) & compact restart button (`🔄`)
+- Light mode cell contrast overhaul (dark slate background)
+- Status badge: `:8004 • Ready`, `:8004 • AI Thinking...`, `:8004 • Paused`
+
+---
+
+## Known Patterns & Rules
+
+- **Session store**: In-memory `dict[str, GameSession]` — sessions are lost on service restart
+- **AI step loop**: Frontend polls `/api/game/step-ai` in a JS `setTimeout` loop; `isProcessing` flag prevents re-entrancy
+- **Turn switching**: `game.current_turn` is mutated directly in the API after each move
+- **Fallback**: `LLMAgent` falls back to `MinimaxAgent(depth=3)` on timeout/error if `fallback_enabled=True`
+- **Static mount**: `app.mount("/static", ...)` must come AFTER all route definitions
+- **`copy_audio_assets()`**: Startup function in `main.py` — harmless no-op if `temp_repo/Audio/` absent on VPS
+- **CORS**: `allow_origins=["*"]` — intentional for multi-origin testing
+- **Hint button**: `btnSuggest.disabled = false` whenever game is in progress (not gated by Hint Mode checkbox)
+
+---
+
+## Files NEVER to Sync to VPS via rsync
+
+- `.env` — contains API keys
+- `venv/` — must be built on VPS with correct Python version
+- `__pycache__/` — platform-specific bytecode
+- `.git/` — version control
+- `temp_repo/` — upstream repo clone (audio deployed separately)
+- `static/audio/` — deployed once by full deploy, never overwritten by quick update
+- `*.db` — live database files
+- `deploy_catdogs.sh`, `update_catdogs.sh` — deployment scripts (excluded from quick update only)
+- `test_*` — local test files

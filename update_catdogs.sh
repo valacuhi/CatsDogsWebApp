@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# CatDogs Quick Update Script
-# Use this for routine code/UI updates without re-running full environment setup.
+# CatDogs Quick Update Script (v1.0.6)
+# Use this for routine code/UI/content updates.
+# Does NOT re-run pip install, does NOT touch .env or audio assets on VPS.
 
 set -e
 
@@ -16,6 +17,12 @@ rsync -avz --delete \
     --exclude='__pycache__' \
     --exclude='.git' \
     --exclude='temp_repo' \
+    --exclude='.env' \
+    --exclude='static/audio' \
+    --exclude='*.db' \
+    --exclude='deploy_catdogs.sh' \
+    --exclude='update_catdogs.sh' \
+    --exclude='test_*' \
     ./ ${VPS_USER}@${VPS_HOST}:${REMOTE_TMP}/
 
 echo "🔄 Applying code update & restarting catdogs.service..."
