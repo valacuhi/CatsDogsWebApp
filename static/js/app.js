@@ -217,6 +217,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const centaurCheck = document.getElementById('centaur-check');
     const btnSuggest = document.getElementById('btn-suggest');
     const btnExportLog = document.getElementById('btn-export-log');
+    const btnToggleConfig  = document.getElementById('btn-toggle-config');
+    const configCollapsible = document.getElementById('config-collapsible');
+    const btnToggleLog     = document.getElementById('btn-toggle-log');
+    const logCollapsible   = document.getElementById('log-collapsible');
 
     // Player 1 Elements
     const p1Type = document.getElementById('p1-type');
@@ -886,6 +890,22 @@ document.addEventListener('DOMContentLoaded', () => {
         a.click();
         URL.revokeObjectURL(url);
         addLog('Log exported to .txt file.', 'sys');
+    });
+
+    // Mobile: Config Panel Toggle
+    btnToggleConfig.addEventListener('click', () => {
+        const isOpen = configCollapsible.classList.toggle('open');
+        btnToggleConfig.setAttribute('aria-expanded', isOpen);
+        btnToggleConfig.textContent = isOpen ? '⚙️ Settings ▲' : '⚙️ Settings ▼';
+        btnToggleConfig.classList.toggle('open', isOpen);
+    });
+
+    // Mobile: Log Panel Toggle
+    btnToggleLog.addEventListener('click', () => {
+        const isOpen = logCollapsible.classList.toggle('open');
+        btnToggleLog.setAttribute('aria-expanded', isOpen);
+        btnToggleLog.textContent = isOpen ? '▲ Hide Log' : '▼ Show Log';
+        btnToggleLog.classList.toggle('open', isOpen);
     });
 
     startNewGame(true);

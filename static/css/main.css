@@ -563,3 +563,135 @@ body {
 }
 .modal-body h3 { font-size: 1rem; color: var(--primary); margin-top: 0.4rem; }
 .modal-body ul { padding-left: 1.2rem; }
+
+/* ─────────────────────────────────────────────────────────────────
+   MOBILE TOGGLE BUTTONS
+   Hidden on desktop; shown on mobile to collapse/expand panels
+   ───────────────────────────────────────────────────────────────── */
+.mobile-toggle-btn {
+    display: none; /* hidden on desktop */
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   DESKTOP: collapsible wrappers always open, toggle buttons hidden
+   ───────────────────────────────────────────────────────────────── */
+@media (min-width: 1024px) {
+    #config-collapsible { display: block !important; }
+    #log-collapsible    { display: block !important; }
+    .mobile-toggle-btn  { display: none !important; }
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   TABLET / MOBILE ≤ 1023px
+   ───────────────────────────────────────────────────────────────── */
+@media (max-width: 1023px) {
+
+    /* --- Layout: Board always first --- */
+    .workbench-layout {
+        display: flex;
+        flex-direction: column;
+    }
+    .game-area     { order: 1; }
+    .control-panel { order: 2; }
+    .log-panel     { order: 3; }
+
+    /* --- Mobile toggle buttons --- */
+    .mobile-toggle-btn {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        background: var(--bg-input);
+        border: 1px solid var(--border-glass);
+        color: var(--text-main);
+        padding: 0.65rem 1rem;
+        border-radius: var(--radius-md);
+        font-family: var(--font-sans);
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: border-color 0.2s;
+        margin-bottom: 0.3rem;
+    }
+    .mobile-toggle-btn:hover { border-color: var(--primary); }
+    .mobile-toggle-btn.open  { border-color: var(--primary); background: rgba(99,102,241,0.1); }
+
+    /* Log toggle: smaller, inline in header row */
+    .mobile-toggle-log {
+        width: auto;
+        flex: 1;
+        margin-bottom: 0;
+        font-size: 0.8rem;
+        padding: 0.4rem 0.7rem;
+    }
+
+    /* --- Collapsible panels: hidden by default on mobile --- */
+    #config-collapsible { display: none; }
+    #log-collapsible    { display: none; }
+    #config-collapsible.open { display: block; }
+    #log-collapsible.open    { display: block; }
+
+    /* --- Log header row: keep export button visible alongside toggle --- */
+    .log-header-row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .log-header-row h2 { flex: none; margin-bottom: 0; }
+
+    /* --- Touch targets: 44px minimum (Apple HIG / WCAG) --- */
+    .icon-btn {
+        min-width: 44px;
+        min-height: 44px;
+        justify-content: center;
+    }
+    .btn { padding: 0.85rem 1rem; }
+    .custom-slider { height: 28px; cursor: pointer; }
+    .switch-label  { min-height: 44px; }
+
+    /* --- Prevent iOS auto-zoom on input focus (requires font-size ≥ 16px) --- */
+    .custom-select,
+    .custom-input,
+    input[type="number"] {
+        font-size: 1rem;
+    }
+
+    /* --- Compact log --- */
+    .log-container { height: 200px; }
+
+    /* --- Board: fill available width, no horizontal scroll --- */
+    .grid-15x3 { grid-template-columns: repeat(3, calc((min(100vw, 640px) - 80px) / 3)); }
+    .grid-12x4 { grid-template-columns: repeat(4, calc((min(100vw, 640px) - 80px) / 4)); }
+    .cell {
+        aspect-ratio: 1;
+        font-size: clamp(1.1rem, 8vw, 1.8rem);
+    }
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   PHONE ≤ 600px  — extra compaction
+   ───────────────────────────────────────────────────────────────── */
+@media (max-width: 600px) {
+
+    body { padding: 0.5rem; }
+
+    /* Compact header */
+    .brand-subtitle { display: none; }
+    .brand-logo     { font-size: 1.3rem; padding: 0.15rem 0.35rem; }
+    .brand-title    { font-size: 1rem; }
+    #i18n-btn-help  { display: none; }   /* keep ❓ emoji, hide "Help" text */
+    .status-badge   { display: none; }   /* shown via game-area turn pill */
+
+    /* Tighter header layout */
+    .app-header { padding: 0.5rem 0.75rem; }
+    .header-actions { gap: 0.3rem; }
+
+    /* Full-width board cells on small phones */
+    .grid-15x3 { grid-template-columns: repeat(3, calc((100vw - 56px) / 3)); }
+    .grid-12x4 { grid-template-columns: repeat(4, calc((100vw - 56px) / 4)); }
+    .cell { font-size: clamp(1rem, 7vw, 1.5rem); }
+
+    /* Modal fits phone */
+    .modal-content { max-height: 92vh; }
+    .modal-body    { font-size: 0.85rem; }
+}

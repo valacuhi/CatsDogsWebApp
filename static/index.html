@@ -3,12 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cats vs Dogs - AI Tic-Tac-Toe Workbench v1.0.7</title>
+    <title>Cats vs Dogs - AI Tic-Tac-Toe Workbench v1.0.8</title>
     <meta name="description" content="Modern AI Tic-Tac-Toe experimentation workbench comparing Minimax, MCTS, and OpenRouter LLMs.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/css/main.css">
+    <!-- PWA -->
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="theme-color" content="#090d16">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="/static/icon-192.png">
 </head>
 <body>
     <div class="app-container">
@@ -17,7 +23,7 @@
             <div class="header-brand">
                 <div class="brand-logo">🐱🐶</div>
                 <div>
-                    <h1 class="brand-title">Cats vs Dogs <span class="badge-tag">v1.0.7</span></h1>
+                    <h1 class="brand-title">Cats vs Dogs <span class="badge-tag">v1.0.8</span></h1>
                     <p class="brand-subtitle" id="i18n-subtitle">Tic-Tac-Toe AI Platform</p>
                 </div>
             </div>
@@ -50,6 +56,11 @@
         <main class="workbench-layout">
             <!-- Left: Settings & Control Panel -->
             <aside class="control-panel glass-card">
+                <!-- Mobile-only: collapse/expand toggle for settings -->
+                <button id="btn-toggle-config" class="mobile-toggle-btn" aria-expanded="false">⚙️ Settings ▼</button>
+
+                <!-- Collapsible config body (hidden on mobile until toggled, always open on desktop) -->
+                <div id="config-collapsible">
                 <div class="panel-section">
                     <h2 class="section-title" id="i18n-title-config">⚙️ Configuration</h2>
                     
@@ -232,8 +243,9 @@
                         </div>
                     </div>
                 </div>
+                </div> <!-- /config-collapsible -->
 
-                <!-- Single Dynamic Action Button -->
+                <!-- Single Dynamic Action Button (always visible on mobile) -->
                 <div class="action-buttons">
                     <button id="btn-main-action" class="btn btn-primary">🎮 <span id="i18n-btn-main">Start Tournament</span></button>
                 </div>
@@ -278,9 +290,12 @@
             <aside class="log-panel glass-card">
                 <div class="log-header-row">
                     <h2 class="section-title" id="i18n-title-log">📊 Real-Time Log</h2>
+                    <button id="btn-toggle-log" class="mobile-toggle-btn mobile-toggle-log" aria-expanded="false">▼ Show Log</button>
                     <button id="btn-export-log" class="icon-btn" title="Export log to .txt">📥</button>
                 </div>
 
+                <!-- Collapsible log body (hidden on mobile until toggled) -->
+                <div id="log-collapsible">
                 <div class="metrics-row">
                     <div class="metric-box">
                         <div class="metric-label" id="i18n-label-latency">Latency</div>
@@ -291,10 +306,11 @@
                         <div id="metric-fallback" class="metric-value">None</div>
                     </div>
                 </div>
-                
+
                 <div id="log-container" class="log-container">
                     <div class="log-entry sys">Console initialized. Select settings & press 'Start Tournament'.</div>
                 </div>
+                </div> <!-- /log-collapsible -->
             </aside>
         </main>
     </div>
