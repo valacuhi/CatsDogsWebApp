@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CatDogs - AI Tic-Tac-Toe Workbench v1.0.4</title>
+    <title>CatDogs - AI Tic-Tac-Toe Workbench v1.0.5</title>
     <meta name="description" content="Modern AI Tic-Tac-Toe experimentation workbench comparing Minimax, MCTS, and OpenRouter LLMs.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,7 +17,7 @@
             <div class="header-brand">
                 <div class="brand-logo">🐱🐶</div>
                 <div>
-                    <h1 class="brand-title">CatDogs <span class="badge-tag">v1.0.4</span></h1>
+                    <h1 class="brand-title">CatDogs <span class="badge-tag">v1.0.5</span></h1>
                     <p class="brand-subtitle" id="i18n-subtitle">Tic-Tac-Toe AI Platform</p>
                 </div>
             </div>
@@ -245,7 +245,10 @@
                 <div class="unified-header-bar">
                     <div id="player-cat-card" class="player-card cat-card active">
                         <span class="avatar">🐱</span>
-                        <span class="player-name">Cat</span>
+                        <div>
+                            <span class="player-name">Cat</span>
+                            <span id="p1-type-badge" class="player-badge">Human</span>
+                        </div>
                         <span class="score-badge" id="cat-wins-count">0</span>
                     </div>
 
@@ -255,7 +258,10 @@
 
                     <div id="player-dog-card" class="player-card dog-card">
                         <span class="score-badge" id="dog-wins-count">0</span>
-                        <span class="player-name">Dog</span>
+                        <div>
+                            <span class="player-name">Dog</span>
+                            <span id="p2-type-badge" class="player-badge">Server</span>
+                        </div>
                         <span class="avatar">🐶</span>
                     </div>
                 </div>

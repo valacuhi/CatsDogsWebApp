@@ -206,6 +206,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const playerCatCard = document.getElementById('player-cat-card');
     const playerDogCard = document.getElementById('player-dog-card');
 
+    const p1TypeBadge = document.getElementById('p1-type-badge');
+    const p2TypeBadge = document.getElementById('p2-type-badge');
+
     const logContainer = document.getElementById('log-container');
     const metricLatency = document.getElementById('metric-latency');
     const metricFallback = document.getElementById('metric-fallback');
@@ -218,7 +221,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let gameState = null;
     let isProcessing = false;
     let isPaused = false;
-    let matchState = 'idle'; // 'idle', 'playing', 'paused'
+    let matchState = 'idle'; // 'idle', 'playing', 'paused', 'round_ended'
     let aiStepTimeout = null;
 
     let catWins = 0;
@@ -379,6 +382,9 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (matchState === 'paused') {
             btnMainAction.className = 'btn btn-primary';
             i18nBtnMain.textContent = `▶️ ${dict.btnContinue}`;
+        } else if (matchState === 'round_ended') {
+            btnMainAction.className = 'btn btn-primary';
+            i18nBtnMain.textContent = `▶️ ${dict.btnNextRound}`;
         } else {
             btnMainAction.className = 'btn btn-primary';
             i18nBtnMain.textContent = `🎮 ${dict.btnStart}`;
@@ -421,7 +427,6 @@ document.addEventListener('DOMContentLoaded', () => {
         updatePlayerCardVisibility(p1Type, p1Algo, p1AlgoGroup, p1DepthGroup, p1MctsGroup, p1ModelSelect, p1ModelGroup, p1CustomModelInput);
         updatePlayerCardVisibility(p2Type, p2Algo, p2AlgoGroup, p2DepthGroup, p2MctsGroup, p2ModelSelect, p2ModelGroup, p2CustomModelInput);
 
-        // Auto-Advance is shown ONLY when both players are non-humans!
         const p1IsAI = p1Type.value !== 'Human';
         const p2IsAI = p2Type.value !== 'Human';
         autoAdvanceGroup.style.display = (p1IsAI && p2IsAI) ? 'block' : 'none';
@@ -496,8 +501,8 @@ document.addEventListener('DOMContentLoaded', () => {
             gameState = await res.json();
             currentSessionId = gameState.session_id;
 
-            p1TypeBadge.textContent = payload.player1_type === 'Server' ? `Server (${payload.player1_algorithm})` : payload.player1_type;
-            p2TypeBadge.textContent = payload.player2_type === 'Server' ? `Server (${payload.player2_algorithm})` : payload.player2_type;
+            if (p1TypeBadge) p1TypeBadge.textContent = payload.player1_type === 'Server' ? `Server (${payload.player1_algorithm})` : payload.player1_type;
+            if (p2TypeBadge) p2TypeBadge.textContent = payload.player2_type === 'Server' ? `Server (${payload.player2_algorithm})` : payload.player2_type;
 
             addLog(`Round started (${payload.variant}). Target: ${targetWins} wins.`);
             setStatus('Ready', 'idle');
@@ -647,7 +652,6 @@ document.addEventListener('DOMContentLoaded', () => {
         dogWinsCount.textContent = dogWins;
 
         if (gameState.winner !== 0) {
-            setMatchState('idle');
             const winnerSymbol = gameState.winner === 1 ? 'Cat 🐱' : 'Dog 🐶';
             if (gameState.winner === 1) catWins++;
             else dogWins++;
@@ -656,18 +660,19 @@ document.addEventListener('DOMContentLoaded', () => {
             dogWinsCount.textContent = dogWins;
 
             if (catWins >= targetWins || dogWins >= targetWins) {
+                setMatchState('idle'); // Tournament finished! Next click starts new tournament.
                 const champ = catWins >= targetWins ? 'Cat 🐱' : 'Dog 🐶';
                 currentPlayerText.textContent = `🏆 ${champ} CHAMPION!`;
                 addLog(`🏆 CHAMPION: ${champ}! Final Score: Cat ${catWins} - ${dogWins} Dog`, 'win');
                 playSound('tourney_win');
                 setStatus('Tournament Complete', 'idle');
             } else {
+                setMatchState('round_ended'); // Round finished! Next click continues tournament with Next Round.
                 currentPlayerText.textContent = `🎉 ${winnerSymbol} Wins Round!`;
                 addLog(`Round Winner: ${winnerSymbol}. Score: Cat ${catWins} - ${dogWins} Dog`, 'win');
                 playSound(gameState.winner === 1 ? 'cat_win' : 'dog_win');
                 setStatus('Round Complete', 'idle');
 
-                // Auto-Advance if enabled and two AIs play
                 const bothAI = p1Type.value !== 'Human' && p2Type.value !== 'Human';
                 if (autoAdvanceCheck.checked && bothAI) {
                     setTimeout(() => {
@@ -677,7 +682,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             btnSuggest.disabled = true;
         } else if (gameState.is_draw) {
-            setMatchState('idle');
+            setMatchState('round_ended');
             currentPlayerText.textContent = '🤝 Game Draw!';
             addLog('Round ended in a draw.', 'sys');
             setStatus('Draw', 'idle');
@@ -739,24 +744,25 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Dynamic Main Action Button Click (Start -> Pause -> Continue)
+    // Dynamic Main Action Button Click
     btnMainAction.addEventListener('click', () => {
         if (matchState === 'playing') {
-            // Pause Match
             isPaused = true;
             if (aiStepTimeout) clearTimeout(aiStepTimeout);
             setMatchState('paused');
             setStatus('Paused', 'paused');
             addLog('Match paused.', 'sys');
         } else if (matchState === 'paused') {
-            // Continue Match
             isPaused = false;
             setMatchState('playing');
             setStatus('Resumed', 'idle');
             addLog('Match resumed.', 'sys');
             checkAndScheduleAITurn();
+        } else if (matchState === 'round_ended') {
+            // Start NEXT MATCH in ongoing tournament (preserving scores!)
+            startNewGame(false);
         } else {
-            // Start Tournament
+            // Start NEW TOURNAMENT (resetting scores to 0-0!)
             startNewGame(true);
         }
     });
@@ -767,10 +773,11 @@ document.addEventListener('DOMContentLoaded', () => {
         dogWins = 0;
         catWinsCount.textContent = '0';
         dogWinsCount.textContent = '0';
+        setMatchState('idle');
         addLog('Tournament score reset to 0 - 0.', 'sys');
     });
 
-    // AI Hint Button (💡)
+    // AI Hint Button
     btnSuggest.addEventListener('click', async () => {
         if (!currentSessionId || isProcessing) return;
         try {

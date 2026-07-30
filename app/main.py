@@ -18,7 +18,7 @@ from game_logic import GameState
 from agents import MinimaxAgent, MCTSAgent, LLMAgent
 from app.schemas import NewGameRequest, MoveRequest, AISuggestionRequest, GameStateResponse
 
-app = FastAPI(title="CatDogs AI Workbench API", version="1.0.4")
+app = FastAPI(title="CatDogs AI Workbench API", version="1.0.5")
 
 app.add_middleware(
     CORSMiddleware,
