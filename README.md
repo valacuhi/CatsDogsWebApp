@@ -1,8 +1,23 @@
-# CatDogs AI Workbench (v1.0.6)
+# Cats vs Dogs AI Workbench (v1.0.7)
 
 A modernized, high-performance, mobile-responsive **Tic-Tac-Toe AI Workbench** running 24/7 as a native Web Application on Port **8004** of your VPS (`15.204.82.82`).
 
 ---
+
+## What's New in v1.0.7
+
+- **FIX — Dog Tournament Win Now Plays Dog Sound**:
+  - `playSound('tourney_win')` was always playing `cat_win_tournament_01.mp3` regardless of who won the tournament. Now correctly routes to `dog_win_tournament_01.mp3` when Dogs win.
+- **FIX — Cat Move Sound No Longer 404s**:
+  - `cat_turn_05.mp3` is missing from the Audio folder; the random range `1-8` was hitting it ~12% of the time. Fixed to use the actual existing files: `01-04, 06-09`.
+- **AI Step Delay Increased (550ms → 800ms)**:
+  - Server AI waits 800ms before making its move, giving more time for previous move MP3 sounds to play without being cut off.
+- **Export Log Button (📥)**:
+  - Small export button next to the Real-Time Log header. Click to download all log entries as a timestamped `.txt` file.
+- **Brand Renamed: "CatDogs" → "Cats vs Dogs"**:
+  - Top-left header, browser tab title, API title, and all Help modal titles updated.
+- **Belarusian Translation Improved**:
+  - Subtitle, tournament label, button labels, and help modal text refined by the author.
 
 ## What's New in v1.0.6
 

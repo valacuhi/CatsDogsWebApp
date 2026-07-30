@@ -18,7 +18,7 @@ const TRANSLATIONS = {
         titleLog: "📊 Real-Time Log",
         labelLatency: "Latency",
         labelFallback: "Fallback",
-        modalTitle: "📖 CatDogs Game & Interface Guide",
+        modalTitle: "📖 Cats vs Dogs Game & Interface Guide",
         modalBody: `
             <h3>🎮 Game Rules & Tournaments</h3>
             <ul>
@@ -35,48 +35,48 @@ const TRANSLATIONS = {
         `
     },
     be: {
-        subtitle: "Платформа ІІ Красцікі-Нулікі",
+        subtitle: "Крыжыкі-Нулікі са Штучнікам",
         btnHelp: "Дапамога",
         titleConfig: "⚙️ Канфігурацыя",
         labelVariant: "Варыянт дошкі",
-        labelTournament: "Мэта Турніру",
+        labelTournament: "Колькасць Раўндаў",
         labelAutoAdvance: "⚡ Аўта-Пераход Раундаў",
         labelHintMode: "Рэжым Падказак",
         labelP1Type: "Тып Гульца 1",
         labelP2Type: "Тып Гульца 2",
         btnStart: "Пачаць Турнір",
         btnNextRound: "Наступны Раунд",
-        btnPause: "Паўза Раунда",
-        btnContinue: "Унавіць Раунд",
+        btnPause: "Паўза (Раунд)",
+        btnContinue: "Узнавіць Раунд",
         turnPrefix: "Ход:",
         titleLog: "📊 Журнал Падзей",
         labelLatency: "Затрымка",
         labelFallback: "Рэзерв",
-        modalTitle: "📖 Інструкцыя і Правілы CatDogs",
+        modalTitle: "📖 Інструкцыя і Правілы Cats vs Dogs",
         modalBody: `
             <h3>🎮 Правілы Гульні і Турніры</h3>
             <ul>
                 <li><strong>Варыянт 15x3</strong>: Злучыце 4 па вертыкалі або 3 па гарызанталі/дыяганалі, каб перамагчы.</li>
                 <li><strong>Варыянт 12x4</strong>: Злучыце 4 у любым напрамку (гарызанталь, вертыкаль, дыяганаль).</li>
-                <li><strong>Рэжым Турніру</strong>: Гуляйце серыю раундаў (1, 3, 5, 7, 11 перамог), каб вызначыць чэмпіёна!</li>
+                <li><strong>Рэжым Турніру</strong>: Згуляйце адну гульню ці серыю гульняў (да 3, 5, 7, 11 перамог), каб вызначыць чэмпіёна!</li>
             </ul>
             <h3>🤖 Тыпы ШІ</h3>
             <ul>
                 <li><strong>Server AI (Minimax)</strong>: Матэматычнае дрэва пошуку з альфа-бэта-абрэзкай. Большая глыбіня = мацнейшая гульня.</li>
                 <li><strong>Server AI (MCTS)</strong>: Метад Монтэ-Карла з тысячамі сімуляцый выпадковых партый.</li>
-                <li><strong>OpenRouter LLM</strong>: Воблачныя мадэлі ШІ, якія ацэньваюць пазіцыі праз тэкставыя разважанні.</li>
+                <li><strong>OpenRouter LLM</strong>: Воблачныя мадэлі ШІ (LLM), якія ацэньваюць пазіцыі праз тэкставыя разважанні.</li>
             </ul>
             <h3>💡 Кіраванне і Гук</h3>
             <ul>
-                <li><strong>Дынамічная кнопка</strong>: Выкарыстоўвайце галоўную кнопку для Старту, Паўзы або Адваўлення раунда.</li>
+                <li><strong>Дынамічная кнопка</strong>: Выкарыстоўвайце галоўную кнопку для Старту, Паўзы або Аднаўлення раунда.</li>
                 <li><strong>Кнопка скіду (🔄)</strong>: Скінуць лічбу перамог у турніры.</li>
-                <li><strong>Кнопка падказкі (💡)</strong>: Атрымаць прапанову ходу ад Minimax ШІ ў любы момант.</li>
-                <li><strong>Рэжым Падказак</strong>: Аўтаматычна паказваць падказкі пасля кожнага ходу ворага.</li>
+                <li><strong>Кнопка падказкі (💡)</strong>: Атрымаць прапанову ходу ад Minimax (Server AI) ў любы момант.</li>
+                <li><strong>Рэжым Падказак</strong>: Аўтаматычна паказваць падказкі пасля кожнага ходу апанента.</li>
             </ul>
         `
     },
     pl: {
-        subtitle: "Platforma AI Kółko i Krzyżyk",
+        subtitle: "Kółko i Krzyżyk ze Sztucznikiem",
         btnHelp: "Pomoc",
         titleConfig: "⚙️ Konfiguracja",
         labelVariant: "Wariant Planszy",
@@ -93,7 +93,7 @@ const TRANSLATIONS = {
         titleLog: "📊 Dziennik Zdarzeń",
         labelLatency: "Opóźnienie",
         labelFallback: "Tryb Awaryjny",
-        modalTitle: "📖 Zasady i Instrukcja CatDogs",
+        modalTitle: "📖 Zasady i Instrukcja Cats vs Dogs",
         modalBody: `
             <h3>🎮 Zasady i Turnieje</h3>
             <ul>
@@ -134,7 +134,7 @@ const TRANSLATIONS = {
         titleLog: "📊 Echtzeit-Protokoll",
         labelLatency: "Latenz",
         labelFallback: "Fallback",
-        modalTitle: "📖 CatDogs Anleitung & Regeln",
+        modalTitle: "📖 Cats vs Dogs Anleitung & Regeln",
         modalBody: `
             <h3>🎮 Spielregeln & Turniere</h3>
             <ul>
@@ -175,7 +175,7 @@ const TRANSLATIONS = {
         titleLog: "📊 Viva Protokolo",
         labelLatency: "Latenco",
         labelFallback: "Reprenas",
-        modalTitle: "📖 CatDogs Reguloj kaj Gvidilo",
+        modalTitle: "📖 Cats vs Dogs Reguloj kaj Gvidilo",
         modalBody: `
             <h3>🎮 Ludreguloj kaj Turniroj</h3>
             <ul>
@@ -216,6 +216,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const autoAdvanceCheck = document.getElementById('auto-advance-check');
     const centaurCheck = document.getElementById('centaur-check');
     const btnSuggest = document.getElementById('btn-suggest');
+    const btnExportLog = document.getElementById('btn-export-log');
 
     // Player 1 Elements
     const p1Type = document.getElementById('p1-type');
@@ -308,7 +309,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     selectEl.appendChild(opt);
                 });
             });
-        } catch (e) {}
+        } catch (e) { }
     }
     loadModelsConfig();
 
@@ -334,7 +335,7 @@ document.addEventListener('DOMContentLoaded', () => {
             gain.connect(audioCtx.destination);
             osc.start();
             osc.stop(audioCtx.currentTime + duration);
-        } catch (e) {}
+        } catch (e) { }
     }
 
     function playSound(type) {
@@ -342,7 +343,9 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             let soundFile = '';
             if (type === 'cat_move') {
-                const idx = Math.floor(Math.random() * 8) + 1;
+                // Available: 01-04, 06-09 (05 is missing from Audio folder)
+                const pool = [1, 2, 3, 4, 6, 7, 8, 9];
+                const idx = pool[Math.floor(Math.random() * pool.length)];
                 soundFile = `/static/audio/cat_turn_0${idx}.mp3`;
             } else if (type === 'dog_move') {
                 const idx = Math.floor(Math.random() * 3) + 1;
@@ -351,8 +354,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 soundFile = '/static/audio/cat_win_round_01.mp3';
             } else if (type === 'dog_win') {
                 soundFile = '/static/audio/dog_win_round_01.mp3';
-            } else if (type === 'tourney_win') {
+            } else if (type === 'tourney_cat_win') {
                 soundFile = '/static/audio/cat_win_tournament_01.mp3';
+            } else if (type === 'tourney_dog_win') {
+                soundFile = '/static/audio/dog_win_tournament_01.mp3';
             }
 
             if (soundFile) {
@@ -472,7 +477,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const isLLM = typeEl.value === 'OpenRouter';
 
         algoGroup.style.display = isServer ? 'block' : 'none';
-        
+
         const isMinimax = isServer && algoEl.value === 'Minimax';
         const isMCTS = isServer && algoEl.value === 'MCTS';
 
@@ -588,10 +593,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (currentAgent !== 'Human') {
             const statusText = currentAgent === 'OpenRouter' ? 'LLM Querying...' : 'AI Thinking...';
             setStatus(statusText, 'thinking');
-            
+
             aiStepTimeout = setTimeout(() => {
                 executeAIStep();
-            }, 550);
+            }, 800);
         } else {
             setStatus('Ready for Human Move', 'idle');
             if (centaurCheck.checked) {
@@ -619,7 +624,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     cell.style.boxShadow = '0 0 0 3px #10b981, inset 0 0 10px rgba(16,185,129,0.5)';
                 }
             }
-        } catch (e) {}
+        } catch (e) { }
     }
 
     // Execute ONE AI Step
@@ -723,7 +728,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const champ = catWins >= targetWins ? 'Cat 🐱' : 'Dog 🐶';
                 currentPlayerText.textContent = `🏆 ${champ} CHAMPION!`;
                 addLog(`🏆 CHAMPION: ${champ}! Final Score: Cat ${catWins} - ${dogWins} Dog`, 'win');
-                playSound('tourney_win');
+                playSound(catWins >= targetWins ? 'tourney_cat_win' : 'tourney_dog_win');
                 setStatus('Tournament Complete', 'idle');
             } else {
                 setMatchState('round_ended'); // Round finished! Next click continues tournament with Next Round.
@@ -860,6 +865,27 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (err) {
             addLog(`Hint error: ${err.message}`, 'fallback');
         }
+    });
+
+    // Export Log Button
+    btnExportLog.addEventListener('click', () => {
+        const entries = logContainer.querySelectorAll('.log-entry');
+        const now = new Date();
+        const dateStr = now.toISOString().slice(0, 16).replace('T', ' ');
+        let text = `[Cats vs Dogs Log Export - ${dateStr}]\n`;
+        text += '='.repeat(48) + '\n';
+        entries.forEach(el => {
+            const type = [...el.classList].find(c => c !== 'log-entry') || 'log';
+            text += `[${type.padEnd(8)}] ${el.textContent.trim()}\n`;
+        });
+        const blob = new Blob([text], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `catdogs_log_${now.toISOString().slice(0,10)}.txt`;
+        a.click();
+        URL.revokeObjectURL(url);
+        addLog('Log exported to .txt file.', 'sys');
     });
 
     startNewGame(true);

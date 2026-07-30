@@ -16,8 +16,12 @@ fi
 
 echo "🎵 Syncing audio assets to VPS..."
 if [ -d "temp_repo/Audio" ]; then
+    # Ensure the audio directory exists on VPS with correct ownership before rsync
+    ssh ${VPS_USER}@${VPS_HOST} "sudo mkdir -p ${REMOTE_DEST}/static/audio && sudo chown -R debian:debian ${REMOTE_DEST}/static/audio"
     rsync -avz \
         temp_repo/Audio/ ${VPS_USER}@${VPS_HOST}:${REMOTE_DEST}/static/audio/
+    # Restore www-data ownership on audio dir after sync
+    ssh ${VPS_USER}@${VPS_HOST} "sudo chown -R www-data:www-data ${REMOTE_DEST}/static/audio"
     echo "✅ Audio assets synced to /var/www/catdogs/static/audio/"
 else
     echo "⚠️  temp_repo/Audio not found locally — audio assets NOT synced."
