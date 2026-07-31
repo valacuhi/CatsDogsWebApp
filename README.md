@@ -1,10 +1,17 @@
 # 🐱 Cats vs Dogs AI Workbench (CatsDogsWebApp) 🐶
 
+[![Live Demo](https://img.shields.io/badge/Live--Demo-Online%2024%2F7-brightgreen?style=for-the-badge)](http://15.204.82.82:8004)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.100%2B-009688.svg)](https://fastapi.tiangolo.com/)
 
+> 🌐 **Try it Live (Online 24/7)**: You can test the application immediately in your browser without any installation: **[http://15.204.82.82:8004](http://15.204.82.82:8004)**
+
+![CatsDogsWebApp Overview](CatsDogsWebApp-overview.png)
+
+
 A modern, high-performance, mobile-responsive **Tic-Tac-Toe AI Workbench** featuring multiple AI engines (Minimax Alpha-Beta, Monte Carlo Tree Search, and OpenRouter LLMs), interactive sound effects, multilingual UI support, and customizable tournament play.
+
 
 ---
 
