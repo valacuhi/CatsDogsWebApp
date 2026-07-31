@@ -1,103 +1,152 @@
-# Cats vs Dogs AI Workbench (v1.0.7)
+# 🐱 Cats vs Dogs AI Workbench (CatsDogsWebApp) 🐶
 
-A modernized, high-performance, mobile-responsive **Tic-Tac-Toe AI Workbench** running 24/7 as a native Web Application on Port **8004** of your VPS (`15.204.82.82`).
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Python](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.100%2B-009688.svg)](https://fastapi.tiangolo.com/)
 
----
-
-## What's New in v1.0.7
-
-- **FIX — Dog Tournament Win Now Plays Dog Sound**:
-  - `playSound('tourney_win')` was always playing `cat_win_tournament_01.mp3` regardless of who won the tournament. Now correctly routes to `dog_win_tournament_01.mp3` when Dogs win.
-- **FIX — Cat Move Sound No Longer 404s**:
-  - `cat_turn_05.mp3` is missing from the Audio folder; the random range `1-8` was hitting it ~12% of the time. Fixed to use the actual existing files: `01-04, 06-09`.
-- **AI Step Delay Increased (550ms → 800ms)**:
-  - Server AI waits 800ms before making its move, giving more time for previous move MP3 sounds to play without being cut off.
-- **Export Log Button (📥)**:
-  - Small export button next to the Real-Time Log header. Click to download all log entries as a timestamped `.txt` file.
-- **Brand Renamed: "CatDogs" → "Cats vs Dogs"**:
-  - Top-left header, browser tab title, API title, and all Help modal titles updated.
-- **Belarusian Translation Improved**:
-  - Subtitle, tournament label, button labels, and help modal text refined by the author.
-
-## What's New in v1.0.6
-
-- **FIX — OpenRouter LLM Now Works on VPS**:
-  - `deploy_catdogs.sh` now sources the local `.env` and creates `/var/www/catdogs/.env` on the VPS (only if it doesn't already exist), so `OPENROUTER_API_KEY` is available to the service.
-  - `.env` is now formally excluded from rsync in both scripts (`--exclude='.env'`).
-- **FIX — Original MP3 Sounds Now Play on VPS**:
-  - `deploy_catdogs.sh` now includes a dedicated rsync step that syncs `temp_repo/Audio/` → `/var/www/catdogs/static/audio/` before deploying code.
-  - `update_catdogs.sh` excludes `static/audio` from `--delete`, so audio assets are preserved on every quick update.
-- **FIX — Hint Button (💡) Now Works Independently**:
-  - The `💡` hint button is now enabled whenever a game is active, regardless of whether the Hint Mode toggle is on.
-  - The hint API (Minimax depth-3) was always working; this was purely a UI enable/disable bug.
-- **INFRA — `*.db` Excluded from Deploy Rsync**:
-  - `deploy_catdogs.sh` now excludes `*.db` files to prevent local test databases from overwriting live data.
-- **DOCS — Full i18n Parity for All Language Help Modals**:
-  - All 5 language Help modals (`en`, `be`, `pl`, `de`, `eo`) now contain full content: Game Rules, AI Types, Controls & Sound sections.
-- **DOCS — MEMORY.md Created**:
-  - New `MEMORY.md` documents full project architecture, VPS setup, deployment workflows, version history, and known patterns for AI coding assistant reference.
+A modern, high-performance, mobile-responsive **Tic-Tac-Toe AI Workbench** featuring multiple AI engines (Minimax Alpha-Beta, Monte Carlo Tree Search, and OpenRouter LLMs), interactive sound effects, multilingual UI support, and customizable tournament play.
 
 ---
 
-## What's New in v1.0.5
+## 🎮 How to Play
 
-- **Tournament Match Continuation**:
-  - After a round/match ends, if the tournament target wins score has not been reached yet, the main button changes to `▶️ Next Round`.
-  - Clicking `▶️ Next Round` starts the next match of the active tournament while **preserving existing scores**!
-  - When the tournament is complete or after clicking `🔄 Reset`, the button returns to `🎮 Start Tournament` to begin a fresh 0-0 tournament.
-- **OpenRouter Timeout & Fallback Diagnostic Toggle**:
-  - Independent **Timeout (sec)** input for P1 and P2 LLMs (default 12 seconds).
-  - **Enable Minimax Fallback** checkbox for each LLM player.
-- **Single Dynamic Action Button**:
-  - Match control button: `🎮 Start Tournament` -> `▶️ Next Round` -> `⏸️ Pause Match` -> `▶️ Continue Match`.
-- **Inline Hint Mode (`💡`) & Restart Button (`🔄`)**:
-  - Inline hint mode controls and compact tournament score restart button.
-- **Light Mode Cell Contrast Overhaul**:
-  - Dark slate cell background (`rgba(30, 41, 59, 0.85)`) in Light Mode ensures Dog (`🐶`) and Cat (`🐱`) face outlines are crisp and 100% visible against soft slate page backgrounds.
-- **Status Indicator Text Format**:
-  - Header badge updated to `:8004 • Ready`, `:8004 • AI Thinking...`, `:8004 • Paused`.
+### 1. Game Overview
+- **Board Grid**: Classic 3x3 Tic-Tac-Toe layout.
+- **Players**: Cats (🐱) vs Dogs (🐶). 
+- **Objective**: Get 3 in a row horizontally, vertically, or diagonally to win the round!
+
+### 2. Player Configurations
+Choose who controls Player 1 (Cats) and Player 2 (Dogs):
+- **👤 Human**: Click any available cell on your turn to place a mark.
+- **⚡ Server AI (Minimax)**: Fast deterministic algorithm using Alpha-Beta pruning with customizable search depth.
+- **🎲 Server AI (MCTS)**: Stochastic Monte Carlo Tree Search algorithm with configurable simulation iterations.
+- **🧠 OpenRouter LLM**: AI driven by cutting-edge Large Language Models via OpenRouter API (requires an API key).
+
+### 3. Tournament Mode & Controls
+- **Single Match vs. Tournament**: Toggle tournament mode to play best-of-N matches (e.g. Best of 3, 5, or 10).
+- **Match Controls**:
+  - `🎮 Start Tournament` / `▶️ Next Round`: Advances the game round by round while preserving cumulative tournament scores.
+  - `⏸️ Pause Match` / `▶️ Continue Match`: Pause or resume continuous automated AI vs. AI battles.
+  - `🔄 Reset`: Resets current board and tournament scores to 0-0.
+- **Hint Mode (`💡`)**: Click the hint bulb anytime during a game to see the optimal move recommended by Minimax AI.
+
+### 4. Audio & Customization
+- Dynamic sound effects for moves, cat wins, dog wins, draws, and tournament victories.
+- Built-in Web Audio API synthesizer fallback if audio files are omitted.
+- Multilingual support: 🇬🇧 English, 🇧🇾 Belarusian, 🇵🇱 Polish, 🇩🇪 German, 🌐 Esperanto.
 
 ---
 
-## Deployment
+## 🚀 How to Run Locally (Localhost without Server)
 
-### First-Time / Full Deploy (sets up .env and audio on VPS)
+You do **not** need a remote server or VPS to run this app. It runs locally on your machine in Python.
+
+### Quick Start (3 Commands)
+
 ```bash
-bash deploy_catdogs.sh
+# 1. Install required packages
+pip install -r requirements.txt
+
+# 2. Start the local server
+uvicorn app.main:app --host 127.0.0.1 --port 8004 --reload
+
+# 3. Open in your browser:
+# http://localhost:8004
 ```
 
-### Routine Code Updates
-```bash
-bash update_catdogs.sh
-```
+### Detailed Step-by-Step Setup
 
-> **Note**: `update_catdogs.sh` preserves `.env` and `static/audio/` on the VPS — it only updates code files.
+1. **Clone the Repository**:
+   ```bash
+   git clone https://github.com/valacuhi/CatsDogsWebApp.git
+   cd CatsDogsWebApp
+   ```
+
+2. **Create & Activate a Virtual Environment** (Recommended):
+   - **Linux / macOS**:
+     ```bash
+     python3 -m venv venv
+     source venv/bin/activate
+     ```
+   - **Windows**:
+     ```cmd
+     python -m venv venv
+     venv\Scripts\activate
+     ```
+
+3. **Install Dependencies**:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. **Launch the Server**:
+   ```bash
+   uvicorn app.main:app --host 127.0.0.1 --port 8004 --reload
+   ```
+
+5. **Play in Browser**:
+   Navigate to [http://localhost:8004](http://localhost:8004) or [http://127.0.0.1:8004](http://127.0.0.1:8004).
 
 ---
 
-## Project Structure
+## 🔑 How to Add Your Own OpenRouter API Key
+
+Adding an OpenRouter API key allows you to play against or pit LLM models (e.g. OpenAI GPT-4o, Anthropic Claude, Meta Llama, Google Gemini) against each other!
+
+### Step-by-Step Instructions
+
+1. **Get an API Key**:
+   - Register or log in at [OpenRouter.ai](https://openrouter.ai/).
+   - Generate a key from [OpenRouter Keys](https://openrouter.ai/keys).
+
+2. **Create your `.env` file**:
+   - Copy the template file `.env_template` to `.env` in the root of the project folder:
+     ```bash
+     cp .env_template .env
+     ```
+   - Or create a new file named `.env` in the root folder.
+
+3. **Add your key**:
+   - Open `.env` in any text editor and insert your key:
+     ```env
+     OPENROUTER_API_KEY=sk-or-v1-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+     ```
+
+4. **Restart local server**:
+   - If `uvicorn` is already running with `--reload`, it will automatically detect the changes. Otherwise, restart the server.
+   - Now select **OpenRouter LLM** in the player options and test out LLM reasoning in real-time!
+
+> 🔒 **Security Note**: Never publish or commit your `.env` file to GitHub! The `.gitignore` file included in this repository already prevents `.env` from being tracked or uploaded.
+
+---
+
+## 📁 Project Structure
 
 ```
-CatDogs/
-├── app/main.py          # FastAPI backend (API endpoints, session store)
-├── app/schemas.py       # Pydantic models
-├── agents/              # AI agents: Minimax, MCTS, LLM (OpenRouter)
-├── static/              # Frontend (index.html, CSS, JS, audio/)
-├── game_logic.py        # Game board, win conditions
-├── requirements.txt
-├── MEMORY.md            # Architecture & AI assistant reference
-├── deploy_catdogs.sh    # Full VPS deploy
-└── update_catdogs.sh    # Quick code update
+CatsDogsWebApp/
+├── app/
+│   ├── main.py          # FastAPI server endpoints & session routing
+│   └── schemas.py       # Pydantic data schemas
+├── agents/              # AI Agents
+│   ├── base_agent.py    # Base agent class
+│   ├── minimax_agent.py # Minimax with Alpha-Beta pruning
+│   ├── mcts_agent.py    # Monte Carlo Tree Search
+│   └── llm_agent.py     # OpenRouter LLM integration
+├── static/              # Frontend Assets
+│   ├── index.html       # Single Page Application UI
+│   ├── css/main.css     # CSS styles & dark/light theme tokens
+│   ├── js/app.js        # Frontend game logic, sound engine & UI
+│   └── audio/           # MP3 audio effects
+├── game_logic.py        # Core Tic-Tac-Toe rules & victory checks
+├── .env_template        # Environment template file
+├── .gitignore           # Git ignore file
+├── LICENSE              # MIT License
+├── requirements.txt     # Python dependency list
+└── README.md            # Documentation
 ```
 
 ---
 
-## VPS
+## 📜 License
 
-| Property | Value |
-|---|---|
-| Host | `debian@15.204.82.82` |
-| Port | `8004` |
-| Path | `/var/www/catdogs` |
-| Service | `catdogs.service` (systemd) |
-| Python | 3.11 venv |
+This project is open-source software licensed under the [MIT License](LICENSE).
