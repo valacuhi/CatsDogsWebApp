@@ -15,3 +15,8 @@ temp_repo/
 .DS_Store
 .idea/
 .vscode/
+
+# Deployment scripts & VPS setup guides
+*.sh
+vps_multi_app_setup_guide.md
+
