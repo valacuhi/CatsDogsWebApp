@@ -659,12 +659,23 @@ body {
     /* --- Compact log --- */
     .log-container { height: 200px; }
 
-    /* --- Board: fill available width, no horizontal scroll --- */
-    .grid-15x3 { grid-template-columns: repeat(3, calc((min(100vw, 640px) - 80px) / 3)); }
-    .grid-12x4 { grid-template-columns: repeat(4, calc((min(100vw, 640px) - 80px) / 4)); }
+    /* --- Board: constrained by BOTH width AND height — whichever is smaller wins ---
+       58svh ≈ usable area below header + score bar + start button (~120px of chrome) */
+    .grid-15x3 {
+        grid-template-columns: repeat(3, min(
+            calc((100vw - 48px) / 3),
+            calc((58svh - 120px) / 15)
+        ));
+    }
+    .grid-12x4 {
+        grid-template-columns: repeat(4, min(
+            calc((100vw - 48px) / 4),
+            calc((58svh - 120px) / 12)
+        ));
+    }
     .cell {
         aspect-ratio: 1;
-        font-size: clamp(1.1rem, 8vw, 1.8rem);
+        font-size: clamp(1rem, 6vw, 1.8rem);
     }
 }
 
@@ -686,10 +697,20 @@ body {
     .app-header { padding: 0.5rem 0.75rem; }
     .header-actions { gap: 0.3rem; }
 
-    /* Full-width board cells on small phones */
-    .grid-15x3 { grid-template-columns: repeat(3, calc((100vw - 56px) / 3)); }
-    .grid-12x4 { grid-template-columns: repeat(4, calc((100vw - 56px) / 4)); }
-    .cell { font-size: clamp(1rem, 7vw, 1.5rem); }
+    /* Board: same height-constrained approach — fits portrait phone screens */
+    .grid-15x3 {
+        grid-template-columns: repeat(3, min(
+            calc((100vw - 40px) / 3),
+            calc((58svh - 120px) / 15)
+        ));
+    }
+    .grid-12x4 {
+        grid-template-columns: repeat(4, min(
+            calc((100vw - 40px) / 4),
+            calc((58svh - 120px) / 12)
+        ));
+    }
+    .cell { font-size: clamp(0.9rem, 5vw, 1.4rem); }
 
     /* Modal fits phone */
     .modal-content { max-height: 92vh; }

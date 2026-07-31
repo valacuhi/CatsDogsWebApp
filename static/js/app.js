@@ -520,6 +520,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (aiStepTimeout) clearTimeout(aiStepTimeout);
         isProcessing = false;
         isPaused = false;
+        btnMainAction.disabled = true; // Prevent double-clicks during async init
         setMatchState('playing');
 
         if (isNewTournament) {
@@ -582,6 +583,8 @@ document.addEventListener('DOMContentLoaded', () => {
             addLog(`Error initializing round: ${err.message}`, 'fallback');
             setStatus('Connection Error', 'error');
             setMatchState('idle');
+        } finally {
+            btnMainAction.disabled = false; // Re-enable after init completes
         }
     }
 
@@ -700,6 +703,23 @@ document.addEventListener('DOMContentLoaded', () => {
                     cell.classList.add('winning-cell');
                 }
 
+                gridContainer.appendChild(cell);
+            }
+        }
+    }
+
+    // Render empty placeholder board (before game starts, or when variant changes)
+    function renderInitialBoard() {
+        if (gameState) return; // Don't overwrite a live game
+        const variant = variantSelect.value;
+        const rows = variant === '12x4' ? 12 : 15;
+        const cols = variant === '12x4' ? 4 : 3;
+        gridContainer.innerHTML = '';
+        gridContainer.className = `grid-container grid-${rows}x${cols}`;
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
                 gridContainer.appendChild(cell);
             }
         }
@@ -837,12 +857,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Reset Tournament Score Icon Button (🔄)
     btnResetTourney.addEventListener('click', () => {
+        if (aiStepTimeout) clearTimeout(aiStepTimeout);
+        isProcessing = false;
+        isPaused = false;
         catWins = 0;
         dogWins = 0;
         catWinsCount.textContent = '0';
         dogWinsCount.textContent = '0';
+        gameState = null;
+        currentSessionId = null;
         setMatchState('idle');
-        addLog('Tournament score reset to 0 - 0.', 'sys');
+        renderInitialBoard();
+        addLog('Tournament score reset to 0–0. Configure & press Start.', 'sys');
+        setStatus('Ready — configure players & press Start', 'idle');
     });
 
     // AI Hint Button
@@ -908,5 +935,8 @@ document.addEventListener('DOMContentLoaded', () => {
         btnToggleLog.classList.toggle('open', isOpen);
     });
 
-    startNewGame(true);
+    // Show empty board on load; update when variant changes
+    variantSelect.addEventListener('change', renderInitialBoard);
+    renderInitialBoard();
+    setStatus('Ready — configure players & press Start', 'idle');
 });
