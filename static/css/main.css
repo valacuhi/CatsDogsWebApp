@@ -563,6 +563,8 @@ body {
 }
 .modal-body h3 { font-size: 1rem; color: var(--primary); margin-top: 0.4rem; }
 .modal-body ul { padding-left: 1.2rem; }
+.modal-body p  { color: var(--text-muted); font-size: 0.88rem; }
+.modal-body a  { color: var(--primary); text-decoration: underline; }
 
 /* ─────────────────────────────────────────────────────────────────
    MOBILE TOGGLE BUTTONS

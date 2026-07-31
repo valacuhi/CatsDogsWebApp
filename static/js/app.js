@@ -32,6 +32,16 @@ const TRANSLATIONS = {
                 <li><strong>Server AI (MCTS)</strong>: Monte Carlo Tree Search simulating thousands of random game rollouts.</li>
                 <li><strong>OpenRouter LLM</strong>: Cloud AI models evaluating positional strategy via text reasoning.</li>
             </ul>
+            <h3>💡 Controls &amp; Sound</h3>
+            <ul>
+                <li><strong>Dynamic Button</strong>: Use the main action button to Start, Pause, or Resume match turns.</li>
+                <li><strong>Restart Button (🔄)</strong>: Click next to Tournament Target to reset tournament scores to 0–0.</li>
+                <li><strong>Hint Button (💡)</strong>: Click anytime during a game to get an AI move suggestion highlighted on the board (Minimax depth-3).</li>
+                <li><strong>Hint Mode</strong>: Enable the toggle to automatically show a hint after every opponent move.</li>
+                <li><strong>Sound Toggle (🔊)</strong>: Mute or unmute game sounds. Original MP3 sounds play on moves and wins; synthesized beeps as fallback.</li>
+            </ul>
+            <h3>📧 Contact</h3>
+            <p>Found a bug or have a suggestion? Email: <a href="mailto:valacuhi@gmail.com" style="color:var(--primary)">valacuhi@gmail.com</a></p>
         `
     },
     be: {
@@ -73,6 +83,8 @@ const TRANSLATIONS = {
                 <li><strong>Кнопка падказкі (💡)</strong>: Атрымаць прапанову ходу ад Minimax (Server AI) ў любы момант.</li>
                 <li><strong>Рэжым Падказак</strong>: Аўтаматычна паказваць падказкі пасля кожнага ходу апанента.</li>
             </ul>
+            <h3>📧 Звязацца</h3>
+            <p>Знайшлі памылку або есць прапанова? Напішыце: <a href="mailto:valacuhi@gmail.com" style="color:var(--primary)">valacuhi@gmail.com</a></p>
         `
     },
     pl: {
@@ -114,6 +126,8 @@ const TRANSLATIONS = {
                 <li><strong>Przycisk podpowiedzi (💡)</strong>: Otrzymaj sugestię ruchu od Minimax AI w dowolnym momencie.</li>
                 <li><strong>Tryb Podpowiedzi</strong>: Automatycznie wyświetla podpowiedzi po każdym ruchu przeciwnika.</li>
             </ul>
+            <h3>📧 Kontakt</h3>
+            <p>Znalazłeś błąd lub masz propozycję? Napisz: <a href="mailto:valacuhi@gmail.com" style="color:var(--primary)">valacuhi@gmail.com</a></p>
         `
     },
     de: {
@@ -155,6 +169,8 @@ const TRANSLATIONS = {
                 <li><strong>Hinweis-Taste (💡)</strong>: Zugvorschlag vom Minimax-KI jederzeit abrufen.</li>
                 <li><strong>Hinweis-Modus</strong>: Automatisch Hinweise nach jedem gegnerischen Zug anzeigen.</li>
             </ul>
+            <h3>📧 Kontakt</h3>
+            <p>Fehler gefunden oder Vorschlag? Schreib uns: <a href="mailto:valacuhi@gmail.com" style="color:var(--primary)">valacuhi@gmail.com</a></p>
         `
     },
     eo: {
@@ -196,6 +212,8 @@ const TRANSLATIONS = {
                 <li><strong>Indika Butono (💡)</strong>: Ricevi movsugeston de Minimax AI iam ajn.</li>
                 <li><strong>Sugesta Reĝimo</strong>: Aŭtomate montri sugestojn post ĉiu movo de la kontraŭulo.</li>
             </ul>
+            <h3>📧 Kontakto</h3>
+            <p>Trovis cimon aŭ havas sugestojn? Skribu: <a href="mailto:valacuhi@gmail.com" style="color:var(--primary)">valacuhi@gmail.com</a></p>
         `
     }
 };
