@@ -1,6 +1,6 @@
 # Cats vs Dogs — Technical Architecture & Code Guide
 
-> **Version:** 1.2.0 · **Stack:** Python / FastAPI / uvicorn / Vanilla JS · **VPS:** Debian 12 @ 15.204.82.82:8004
+> **Version:** 1.2.1 · **Stack:** Python / FastAPI / uvicorn / Vanilla JS · **VPS:** Debian 12 @ 15.204.82.82:8004
 
 ---
 

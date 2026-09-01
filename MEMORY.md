@@ -9,7 +9,7 @@
 | Key | Value |
 |---|---|
 | **Name** | CatDogs AI Workbench |
-| **Current Version** | v1.2.0 |
+| **Current Version** | v1.2.1 |
 | **Type** | Full-stack web app (FastAPI backend + vanilla JS frontend) |
 | **Port** | 8004 |
 | **VPS** | `debian@15.204.82.82` → `/var/www/catdogs` |
@@ -162,6 +162,12 @@ Owner: `www-data:www-data` | Service: `catdogs.service` (systemd)
 ---
 
 ## Version History
+
+### v1.2.1 (2026-09-01)
+- **UI / HEADER RESTORATION**: Restored exact polished header design from v1.0.9 / 09-17 screenshot: `.glass-card` header container, `🐱🐶` logo icon badge, gradient version tag `v1.2.1`, clean icon buttons, and green status pill.
+- **UI / LAYOUT STABILITY**: Converted Pie Rule swap notification banner to **Option A (Floating HUD Overlay Pill)** positioned absolutely over the upper board area. Zero layout shifts or board jumping when swap banners appear or disappear.
+- **UI / WORKFLOW**: Relocated `[🎮 Start Tournament]` action button directly to the top-left of the center game area (left of the Cat card), unifying controls with the score banner.
+- **GAMEPLAY / INTERACTION**: Enabled **second-click quick start**: clicking an idle cell opens the prompt chip; clicking that same cell a second time immediately starts the tournament and places the opening stone.
 
 ### v1.2.0 (2026-09-01)
 - **GAMEPLAY / BALANCING**: Added complete **Pie Rule Suite** (all enforcing Loser Starts):

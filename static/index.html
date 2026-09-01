@@ -16,22 +16,19 @@
 <body>
     <!-- App Container -->
     <div class="app-container">
-        <!-- Top Navigation / Header -->
-        <header class="app-header glass-header">
-            <div class="header-left">
-                <span class="logo-emoji">🐱🐶</span>
+        <!-- Top Navigation / Header (Exact Card Style) -->
+        <header class="app-header glass-card">
+            <div class="header-brand">
+                <div class="brand-logo">🐱🐶</div>
                 <div>
-                    <div class="title-row">
-                        <h1 class="app-title">Cats vs Dogs</h1>
-                        <span class="version-badge">v1.2.0</span>
-                    </div>
-                    <p class="app-subtitle" id="i18n-subtitle">Tic-Tac-Toe AI Platform</p>
+                    <h1 class="brand-title">Cats vs Dogs <span class="badge-tag">v1.2.1</span></h1>
+                    <p class="brand-subtitle" id="i18n-subtitle">Tic-Tac-Toe AI Platform</p>
                 </div>
             </div>
 
-            <div class="header-right">
+            <div class="header-actions">
                 <!-- Multi-Language Selector -->
-                <select id="lang-select" class="lang-select" title="Select Language">
+                <select id="lang-select" class="icon-select lang-select" title="Select Language">
                     <option value="en">EN 🇬🇧</option>
                     <option value="be">BE 🇧🇾</option>
                     <option value="pl">PL 🇵🇱</option>
@@ -49,7 +46,7 @@
                 <button id="btn-help" class="icon-btn help-btn" title="Help / Rules">❓ <span id="i18n-btn-help">Help</span></button>
 
                 <!-- Status Badge (Top Right Corner) -->
-                <div id="status-badge" class="status-badge status-idle">:8004 • Ready</div>
+                <div id="status-badge" class="status-badge status-idle">:8004 • Ready — configure players &amp; press Start</div>
             </div>
         </header>
 
@@ -299,17 +296,15 @@
                     </div>
                 </div>
                 </div> <!-- /config-collapsible -->
-
-                <!-- Single Dynamic Action Button (always visible on mobile) -->
-                <div class="action-buttons">
-                    <button id="btn-main-action" class="btn btn-primary">🎮 <span id="i18n-btn-main">Start Tournament</span></button>
-                </div>
             </aside>
 
             <!-- Center: Compact Board Area + Unified Score Header -->
             <section class="game-area glass-card">
-                <!-- Unified Header Bar (Cat Score | Turn Pill | Dog Score) -->
+                <!-- Unified Header Bar (Main Action | Cat Score | Turn Pill | Dog Score) -->
                 <div class="unified-header-bar">
+                    <!-- Main Dynamic Action Button positioned at top-left of central area -->
+                    <button id="btn-main-action" class="btn btn-primary btn-header-action">🎮 <span id="i18n-btn-main">Start Tournament</span></button>
+
                     <div id="player-cat-card" class="player-card cat-card active">
                         <span class="avatar">🐱</span>
                         <div>
@@ -336,7 +331,7 @@
                 <!-- Floating Toast Chip for 3D Swap Notification -->
                 <div id="swap-toast-chip" class="swap-toast-chip" style="display: none;"></div>
 
-                <!-- Pie Rule Prompt Banner -->
+                <!-- Pie Rule Prompt Banner (Floating HUD Overlay - Option A) -->
                 <div id="pie-rule-banner" class="pie-rule-banner" style="display: none;">
                     <span class="pie-banner-text" id="i18n-pie-prompt">🥧 <strong>Pie Rule:</strong> Opening stone placed. Swap marks or continue?</span>
                     <div class="pie-btn-row">

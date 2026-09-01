@@ -1255,7 +1255,13 @@ document.addEventListener('DOMContentLoaded', () => {
     // Handle Human Cell Click
     async function handleCellClick(r, c) {
         if (matchState === 'idle' || !gameState) {
-            // Interactive Quick-Start Tile Prompt
+            // Interactive Quick-Start Tile Prompt: 2nd click on same tile starts match immediately
+            if (pendingQuickStartMove && pendingQuickStartMove.initialRow === r && pendingQuickStartMove.initialCol === c) {
+                const initialMove = { ...pendingQuickStartMove };
+                hideQuickStartChip();
+                startNewGame(true, initialMove);
+                return;
+            }
             const cell = gridContainer.querySelector(`.cell[data-row="${r}"][data-col="${c}"]`);
             if (cell) showQuickStartChip(cell, r, c);
             return;
