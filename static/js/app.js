@@ -702,18 +702,18 @@ document.addEventListener('DOMContentLoaded', () => {
             let soundFile = null;
             if (type === 'cat_move') {
                 const variants = ['cat_turn_01.mp3', 'cat_turn_02.mp3', 'cat_turn_03.mp3', 'cat_turn_04.mp3', 'cat_turn_06.mp3', 'cat_turn_07.mp3', 'cat_turn_08.mp3', 'cat_turn_09.mp3'];
-                soundFile = `static/Audio/${variants[Math.floor(Math.random() * variants.length)]}`;
+                soundFile = `Audio/${variants[Math.floor(Math.random() * variants.length)]}`;
             } else if (type === 'dog_move') {
                 const variants = ['dog_turn_01.mp3', 'dog_turn_02.mp3', 'dog_turn_03.mp3'];
-                soundFile = `static/Audio/${variants[Math.floor(Math.random() * variants.length)]}`;
+                soundFile = `Audio/${variants[Math.floor(Math.random() * variants.length)]}`;
             } else if (type === 'cat_win') {
-                soundFile = 'static/Audio/cat_win_round_01.mp3';
+                soundFile = 'Audio/cat_win_round_01.mp3';
             } else if (type === 'dog_win') {
-                soundFile = 'static/Audio/dog_win_round_01.mp3';
+                soundFile = 'Audio/dog_win_round_01.mp3';
             } else if (type === 'tourney_cat_win') {
-                soundFile = 'static/Audio/cat_win_tournament_01.mp3';
+                soundFile = 'Audio/cat_win_tournament_01.mp3';
             } else if (type === 'tourney_dog_win') {
-                soundFile = 'static/Audio/dog_win_tournament_01.mp3';
+                soundFile = 'Audio/dog_win_tournament_01.mp3';
             } else if (type === 'swap') {
                 playSynthBeep(640, 0.18, 'triangle');
                 setTimeout(() => playSynthBeep(880, 0.22, 'sine'), 80);
@@ -725,7 +725,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 audio.volume = 0.65;
                 audio.play().catch(() => {
                     // Fallback to lowercase path
-                    const fallbackAudio = new Audio(soundFile.replace('static/Audio/', 'static/audio/'));
+                    const fallbackAudio = new Audio(soundFile.replace('Audio/', 'audio/'));
                     fallbackAudio.volume = 0.65;
                     fallbackAudio.play().catch(() => {
                         if (type === 'cat_move') playSynthBeep(580, 0.12, 'triangle');
