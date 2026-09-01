@@ -5,7 +5,7 @@
 [![Python](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.100%2B-009688.svg)](https://fastapi.tiangolo.com/)
 
-> 🌐 **Try it Live (Online 24/7)**: You can test the application immediately in your browser without any installation: **[http://15.204.82.82:8004](http://15.204.82.82:8004)**
+> 🌐 **Try it Live (Online 24/7)**: You can test the application immediately in your browser without any installation: **[http://15.204.82.82/catdogs/](http://15.204.82.82/catdogs/)**
 
 ![CatsDogsWebApp Overview](CatsDogsWebApp-overview.png)
 
