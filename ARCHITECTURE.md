@@ -1,6 +1,6 @@
 # Cats vs Dogs — Technical Architecture & Code Guide
 
-> **Version:** 1.1.0 · **Stack:** Python / FastAPI / uvicorn / Vanilla JS · **VPS:** Debian 12 @ 15.204.82.82:8004
+> **Version:** 1.2.0 · **Stack:** Python / FastAPI / uvicorn / Vanilla JS · **VPS:** Debian 12 @ 15.204.82.82:8004
 
 ---
 
@@ -199,12 +199,19 @@ A variable called `matchState` has 4 possible values. The same single button cha
 
 ### First Move Modes & Tournament Balancing
 
-The workbench supports 6 configurable first-move modes to balance tournament play:
+The workbench supports 8 configurable first-move modes to balance tournament play (all Pie rules enforce Loser Starts on subsequent rounds):
 1. `loser_alt` (**Default**): Round 1 starts with Cat. Subsequent rounds are started by the previous round's loser (alternates on draw).
 2. `cat` / `dog`: Fixed starter.
 3. `alternate`: Strict round-by-round rotation.
 4. `random`: 50/50 randomized opener.
-5. `pie`: Classic **Pie Rule (Swap)**. Cat places opening move (Move 1). Dog can either make a regular move or call `POST /api/game/pie-swap` to convert the opening stone to Dog's mark (forcing Cat to play as second mover).
+5. `pie`: **Pie Rule (1-Move Swap)**. Opener places Move 1. Opponent can Swap or play Move 2.
+6. `big_pie`: **Big Pie Rule (2-Move Swap)**. Opener plays Move 1, Opponent plays Move 2, then Opponent can Swap all marks (`🐱 ↔ 🐶`) or keep playing.
+7. `grand_pie`: **Grand Pie Rule (Gomoku Swap2)**. Opener plays Move 1, Opponent can Swap immediately OR place Move 2. If Move 2 placed, Opener can Swap all marks (`🐱 ↔ 🐶`) on Move 3 or play normally.
+
+### 3D Stylized Bone Walls (`🦴`)
+
+- **Orthogonal Lines**: Blocked by a single bone wall between adjacent cells.
+- **Diagonal Streaks**: Blocked **only if two or more bone walls meet at the shared corner vertex (a walled corner junction)**.
 
 ---
 

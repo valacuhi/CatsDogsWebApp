@@ -3,7 +3,8 @@ import sys
 import shutil
 import time
 import uuid
-from typing import Dict, Optional
+import random
+from typing import Dict, Optional, List
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -16,9 +17,12 @@ if BASE_DIR not in sys.path:
 
 from game_logic import GameState
 from agents import MinimaxAgent, MCTSAgent, LLMAgent
-from app.schemas import NewGameRequest, MoveRequest, PieSwapRequest, AISuggestionRequest, GameStateResponse
+from app.schemas import (
+    NewGameRequest, MoveRequest, PieSwapRequest, WallPlacementRequest,
+    UpdateOpponentsRequest, AISuggestionRequest, GameStateResponse
+)
 
-app = FastAPI(title="Cats vs Dogs AI Workbench API", version="1.1.0")
+app = FastAPI(title="Cats vs Dogs AI Workbench API", version="1.2.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -47,29 +51,71 @@ copy_audio_assets()
 def startup_event():
     copy_audio_assets()
 
+def generate_random_walls(rows: int, cols: int, count: int) -> List[List[int]]:
+    all_edges = []
+    # Horizontal edges: between (r, c) and (r+1, c)
+    for r in range(rows - 1):
+        for c in range(cols):
+            all_edges.append([r, c, r + 1, c])
+    # Vertical edges: between (r, c) and (r, c+1)
+    for r in range(rows):
+        for c in range(cols - 1):
+            all_edges.append([r, c, r, c + 1])
+    
+    # Avoid outermost rows, prefer central tactical areas
+    central_edges = [e for e in all_edges if 1 <= e[0] < rows - 2 or 1 <= e[2] < rows - 2]
+    pool = central_edges if len(central_edges) >= count else all_edges
+    return random.sample(pool, min(count, len(pool)))
+
 # In-memory storage for active game sessions
 class GameSession:
     def __init__(self, session_id: str, req: NewGameRequest):
         self.session_id = session_id
         self.config = req
         start_p = req.starting_player if req.starting_player in (1, 2) else 1
+        
+        initial_walls = []
+        rows = 12 if req.variant == "12x4" else 15
+        cols = 4 if req.variant == "12x4" else 3
+        if req.walls_mode == "1_random":
+            initial_walls = generate_random_walls(rows, cols, 1)
+        elif req.walls_mode == "3_random":
+            initial_walls = generate_random_walls(rows, cols, 3)
+
         if req.variant == "12x4":
-            self.game = GameState(rows=12, cols=4, win_v=4, win_h=4, win_d=4, starting_player=start_p)
+            self.game = GameState(rows=12, cols=4, win_v=4, win_h=4, win_d=4, starting_player=start_p, walls=initial_walls)
         else:
-            self.game = GameState(rows=15, cols=3, win_v=4, win_h=3, win_d=3, starting_player=start_p)
+            self.game = GameState(rows=15, cols=3, win_v=4, win_h=3, win_d=3, starting_player=start_p, walls=initial_walls)
+        
+        self.wall_placement_pending = (req.walls_mode == "player_1")
         p_name = "Cat 🐱" if start_p == 1 else "Dog 🐶"
         self.last_log = f"Game initialized. {p_name} makes the first move."
+        if self.wall_placement_pending:
+            self.last_log += " (Place 1 Wall 🦴 first)."
         self.last_latency_ms = 0.0
         self.fallback_used = None
 
+    def get_pie_stage(self) -> str:
+        """
+        Determines the current pie swap stage.
+        Returns 'none', 'pie_move1', 'big_pie_move2', 'grand_pie_move1', or 'grand_pie_move2'.
+        """
+        if self.game.pie_swapped or self.game.check_win()[0] != 0 or self.game.is_draw():
+            return "none"
+        mode = self.config.first_move_mode
+        if mode == "pie" and self.game.move_count == 1 and self.game.current_turn == 2:
+            return "pie_move1"
+        if mode == "big_pie" and self.game.move_count == 2 and self.game.current_turn == 1:
+            return "big_pie_move2"
+        if mode == "grand_pie":
+            if self.game.move_count == 1 and self.game.current_turn == 2:
+                return "grand_pie_move1"
+            if self.game.move_count == 2 and self.game.current_turn == 1:
+                return "grand_pie_move2"
+        return "none"
+
     def is_pie_available(self) -> bool:
-        return (
-            self.config.first_move_mode == "pie"
-            and self.game.move_count == 1
-            and not self.game.pie_swapped
-            and self.game.current_turn == 2
-            and self.game.check_win()[0] == 0
-        )
+        return self.get_pie_stage() != "none"
 
 sessions: Dict[str, GameSession] = {}
 
@@ -116,6 +162,8 @@ def get_config():
         "player_options": ["Human", "Server", "OpenRouter"],
         "server_algorithms": ["Minimax", "MCTS"],
         "tournament_targets": [1, 3, 5, 7, 11],
+        "walls_presets": ["none", "1_random", "3_random", "player_1"],
+        "first_move_modes": ["loser_alt", "cat", "dog", "alternate", "random", "pie", "big_pie", "grand_pie"],
         "openrouter_models": [
             {"id": "google/gemini-2.5-flash-lite", "name": "Gemini 2.5 Flash Lite"},
             {"id": "openai/gpt-4o-mini", "name": "GPT-4o Mini"},
@@ -142,9 +190,61 @@ def create_game(req: NewGameRequest):
     dict_res.update({
         "session_id": session_id,
         "pie_rule_available": session.is_pie_available(),
+        "pie_stage": session.get_pie_stage(),
+        "wall_placement_pending": session.wall_placement_pending,
         "last_action_log": session.last_log,
         "last_latency_ms": session.last_latency_ms,
         "fallback_used": session.fallback_used
+    })
+    return dict_res
+
+@app.post("/api/game/update-opponents", response_model=GameStateResponse)
+def update_opponents(req: UpdateOpponentsRequest):
+    if req.session_id not in sessions:
+        raise HTTPException(status_code=404, detail="Game session not found.")
+    session = sessions[req.session_id]
+    cfg = session.config
+    
+    # Update provided fields
+    for field, val in req.dict(exclude_unset=True).items():
+        if field != "session_id" and hasattr(cfg, field):
+            setattr(cfg, field, val)
+    
+    session.last_log = "Opponent settings updated live for subsequent moves."
+    dict_res = session.game.to_dict()
+    dict_res.update({
+        "session_id": req.session_id,
+        "pie_rule_available": session.is_pie_available(),
+        "pie_stage": session.get_pie_stage(),
+        "wall_placement_pending": session.wall_placement_pending,
+        "last_action_log": session.last_log,
+        "last_latency_ms": session.last_latency_ms,
+        "fallback_used": session.fallback_used
+    })
+    return dict_res
+
+@app.post("/api/game/place-wall", response_model=GameStateResponse)
+def place_wall(req: WallPlacementRequest):
+    if req.session_id not in sessions:
+        raise HTTPException(status_code=404, detail="Game session not found.")
+    session = sessions[req.session_id]
+    game = session.game
+    
+    if not game.add_wall(req.r1, req.c1, req.r2, req.c2):
+        raise HTTPException(status_code=400, detail="Invalid wall placement coordinates.")
+    
+    session.wall_placement_pending = False
+    session.last_log = f"Player placed Bone Wall 🦴 between ({req.r1}, {req.c1}) and ({req.r2}, {req.c2})."
+    
+    dict_res = game.to_dict()
+    dict_res.update({
+        "session_id": req.session_id,
+        "pie_rule_available": session.is_pie_available(),
+        "pie_stage": session.get_pie_stage(),
+        "wall_placement_pending": False,
+        "last_action_log": session.last_log,
+        "last_latency_ms": 0.0,
+        "fallback_used": None
     })
     return dict_res
 
@@ -162,6 +262,9 @@ def execute_ai_step(req: MoveRequest):
         dict_res = game.to_dict()
         dict_res.update({
             "session_id": req.session_id,
+            "pie_rule_available": False,
+            "pie_stage": "none",
+            "wall_placement_pending": False,
             "last_action_log": "Round is already finished.",
             "last_latency_ms": 0.0,
             "fallback_used": None
@@ -180,22 +283,63 @@ def execute_ai_step(req: MoveRequest):
 
     t0 = time.time()
 
-    # Intelligent AI decision for Pie Rule Swap
-    if session.is_pie_available() and current_player == 2:
-        # Evaluate if opening move is in a dominant position (e.g. center column)
+    # If AI needs to place a wall first
+    if session.wall_placement_pending:
+        # Place a central tactical wall
+        all_edges = []
+        for r in range(game.rows - 1):
+            for c in range(game.cols):
+                all_edges.append((r, c, r + 1, c))
+        for r in range(game.rows):
+            for c in range(game.cols - 1):
+                all_edges.append((r, c, r, c + 1))
+        # Choose a center edge
+        center_r = game.rows // 2
+        center_c = game.cols // 2
+        best_edge = min(all_edges, key=lambda e: abs(e[0] - center_r) + abs(e[1] - center_c))
+        game.add_wall(best_edge[0], best_edge[1], best_edge[2], best_edge[3])
+        session.wall_placement_pending = False
+        session.last_log = f"P{current_player} ({agent.name}) placed Bone Wall 🦴 at ({best_edge[0]},{best_edge[1]})-({best_edge[2]},{best_edge[3]})."
+        dict_res = game.to_dict()
+        dict_res.update({
+            "session_id": req.session_id,
+            "pie_rule_available": session.is_pie_available(),
+            "pie_stage": session.get_pie_stage(),
+            "wall_placement_pending": False,
+            "last_action_log": session.last_log,
+            "last_latency_ms": round((time.time() - t0) * 1000, 2),
+            "fallback_used": None
+        })
+        return dict_res
+
+    pie_stage = session.get_pie_stage()
+    # Intelligent AI decision for Pie Rule Swaps
+    if pie_stage != "none":
+        should_swap = False
         last_r, last_c = game.last_move if game.last_move else (0, 0)
         is_center_col = (game.cols == 3 and last_c == 1) or (game.cols == 4 and last_c in (1, 2))
         is_center_row = (game.rows // 4 <= last_r <= (game.rows * 3) // 4)
-        
-        # If advantageous position, AI executes the swap
-        if is_center_col and is_center_row:
-            game.pie_swap()
+
+        if pie_stage in ("pie_move1", "grand_pie_move1"):
+            # If opening stone is in center dominant zone, swap!
+            if is_center_col and is_center_row:
+                should_swap = True
+        elif pie_stage in ("big_pie_move2", "grand_pie_move2"):
+            # Evaluate after 2 moves
+            if is_center_col and is_center_row:
+                should_swap = True
+
+        if should_swap:
+            target_next = 1 if pie_stage in ("pie_move1", "grand_pie_move1", "big_pie_move2") else 2
+            game.pie_swap(next_turn=target_next)
             session.last_latency_ms = round((time.time() - t0) * 1000, 2)
-            session.last_log = f"P2 ({agent.name}) evaluated opening move at ({last_r}, {last_c}) as strong and executed Pie Rule Swap! Cat 🐱 to move."
+            session.last_log = f"P{current_player} ({agent.name}) executed Pie Rule Swap ({pie_stage})! Turn passes."
             dict_res = game.to_dict()
             dict_res.update({
                 "session_id": req.session_id,
                 "pie_rule_available": False,
+                "pie_stage": "none",
+                "wall_placement_pending": False,
                 "last_action_log": session.last_log,
                 "last_latency_ms": session.last_latency_ms,
                 "fallback_used": None
@@ -211,6 +355,8 @@ def execute_ai_step(req: MoveRequest):
         dict_res.update({
             "session_id": req.session_id,
             "pie_rule_available": session.is_pie_available(),
+            "pie_stage": session.get_pie_stage(),
+            "wall_placement_pending": session.wall_placement_pending,
             "last_action_log": session.last_log,
             "last_latency_ms": session.last_latency_ms,
             "fallback_used": "FAILED"
@@ -230,6 +376,8 @@ def execute_ai_step(req: MoveRequest):
     dict_res.update({
         "session_id": req.session_id,
         "pie_rule_available": session.is_pie_available(),
+        "pie_stage": session.get_pie_stage(),
+        "wall_placement_pending": session.wall_placement_pending,
         "last_action_log": session.last_log,
         "last_latency_ms": session.last_latency_ms,
         "fallback_used": session.fallback_used
@@ -242,12 +390,16 @@ def execute_pie_swap(req: PieSwapRequest):
         raise HTTPException(status_code=404, detail="Game session not found.")
     session = sessions[req.session_id]
     game = session.game
-    if session.config.first_move_mode != "pie":
-        raise HTTPException(status_code=400, detail="Pie rule is not enabled for this game.")
-    if not game.pie_swap():
-        raise HTTPException(status_code=400, detail="Pie swap is only available on Move 1.")
+    pie_stage = session.get_pie_stage()
+    if pie_stage == "none":
+        raise HTTPException(status_code=400, detail="Pie swap is not available at this turn.")
     
-    session.last_log = "Pie Rule executed: Player 2 (Dog 🐶) swapped opening stone! Cat 🐱 turn."
+    target_next = 1 if pie_stage in ("pie_move1", "grand_pie_move1", "big_pie_move2") else 2
+    if not game.pie_swap(next_turn=target_next):
+        raise HTTPException(status_code=400, detail="Pie swap failed.")
+    
+    next_p_emoji = "Cat 🐱" if target_next == 1 else "Dog 🐶"
+    session.last_log = f"Pie Rule ({pie_stage}) executed! Marks swapped. {next_p_emoji} to move."
     session.last_latency_ms = 0.0
     session.fallback_used = None
     
@@ -255,6 +407,8 @@ def execute_pie_swap(req: PieSwapRequest):
     dict_res.update({
         "session_id": req.session_id,
         "pie_rule_available": False,
+        "pie_stage": "none",
+        "wall_placement_pending": False,
         "last_action_log": session.last_log,
         "last_latency_ms": session.last_latency_ms,
         "fallback_used": session.fallback_used
@@ -275,6 +429,9 @@ def execute_move(req: MoveRequest):
         dict_res = game.to_dict()
         dict_res.update({
             "session_id": req.session_id,
+            "pie_rule_available": False,
+            "pie_stage": "none",
+            "wall_placement_pending": False,
             "last_action_log": "Round is already finished.",
             "last_latency_ms": 0.0,
             "fallback_used": None
@@ -299,6 +456,8 @@ def execute_move(req: MoveRequest):
     dict_res.update({
         "session_id": req.session_id,
         "pie_rule_available": session.is_pie_available(),
+        "pie_stage": session.get_pie_stage(),
+        "wall_placement_pending": session.wall_placement_pending,
         "last_action_log": session.last_log,
         "last_latency_ms": session.last_latency_ms,
         "fallback_used": session.fallback_used

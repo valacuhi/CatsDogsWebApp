@@ -4,9 +4,11 @@ const TRANSLATIONS = {
         subtitle: "Tic-Tac-Toe AI Platform",
         btnHelp: "Help",
         titleConfig: "⚙️ Configuration",
+        titleRules: "🏆 Tournament & Rules",
         labelVariant: "Board Variant",
         labelTournament: "Tournament Target",
-        labelFirstMove: "First Move",
+        labelFirstMove: "First Move & Balancing",
+        labelWalls: "Bone Walls 🦴",
         labelAutoAdvance: "⚡ Auto-Advance Rounds",
         labelHintMode: "Hint Mode",
         labelP1Type: "Agent Type",
@@ -15,20 +17,36 @@ const TRANSLATIONS = {
         btnNextRound: "Next Round",
         btnPause: "Pause Match",
         btnContinue: "Continue Match",
+        btnReset: "Reset",
         turnPrefix: "Turn:",
         titleLog: "📊 Real-Time Log",
         labelLatency: "Latency",
         labelFallback: "Fallback",
-        piePrompt: "🥧 <strong>Pie Rule Active:</strong> Cat made opening move. Swap marks or continue as Dog?",
+        quickStartPrompt: "Start Match Here",
+        swapToast: "🔄 Roles Swapped!",
+        piePrompts: {
+            pie_move1: "🥧 <strong>Pie Rule:</strong> Opening stone placed. Swap marks or continue?",
+            big_pie_move2: "🥧 <strong>Big Pie Rule:</strong> 2 stones placed. Swap all marks (🐱↔🐶) or keep?",
+            grand_pie_move1: "🥧 <strong>Grand Pie Rule:</strong> Move 1 placed. Swap immediately or place Move 2?",
+            grand_pie_move2: "🥧 <strong>Grand Pie Rule:</strong> Move 2 placed. Swap all marks (🐱↔🐶) or place Move 3?"
+        },
         btnPieSwap: "Swap Move",
-        btnPieKeep: "Keep Dog",
+        btnPieKeep: "Keep Role",
         firstMoveOptions: {
             loser_alt: "Loser Starts (Alt on Draw)",
             cat: "Cats (Player 1)",
             dog: "Dogs (Player 2)",
             alternate: "Alternate Rounds",
             random: "Random (50/50)",
-            pie: "Pie Rule (Adv. Swap)"
+            pie: "Pie Rule (1-Move Swap)",
+            big_pie: "Big Pie Rule (2-Move Swap)",
+            grand_pie: "Grand Pie Rule (Gomoku Swap2)"
+        },
+        wallsOptions: {
+            none: "0 Walls (Default)",
+            "1_random": "1 Random Wall",
+            "3_random": "3 Random Walls",
+            player_1: "1 Player (Place Wall Move 1)"
         },
         modalTitle: "📖 Cats vs Dogs Game & Interface Guide",
         modalBody: `
@@ -38,12 +56,18 @@ const TRANSLATIONS = {
                 <li><strong>12x4 Grid Variant</strong>: Connect 4 tokens in any direction (horizontal, vertical, diagonal) to win.</li>
                 <li><strong>Tournament Mode</strong>: Play best-of rounds (1, 3, 5, 7, 11 wins) to determine the overall Champion!</li>
             </ul>
-            <h3>⚖️ First Move &amp; Balancing Rules</h3>
+            <h3>⚖️ First Move &amp; Pie Rules (Loser Starts)</h3>
             <ul>
-                <li><strong>Loser Starts (Alt on Draw)</strong>: Round 1 starts with Cat. Subsequent rounds are started by the previous round's loser (or alternated if the round was a draw). Counteracts first-player advantage!</li>
-                <li><strong>Alternate Rounds</strong>: Strict alternation round by round (Cat, Dog, Cat...).</li>
-                <li><strong>Random (50/50)</strong>: Randomly selects who opens each round.</li>
-                <li><strong>Pie Rule (Swap)</strong>: Cat places opening stone. Dog can choose to either make a regular move or <em>Swap</em> (take Cat's opening stone as Dog's mark, forcing Cat to move second). AI players evaluate position strength and swap automatically.</li>
+                <li><strong>Loser Starts (Alt on Draw)</strong>: Round 1 starts with Cat. Subsequent rounds are started by the previous round's loser (alternates on draw).</li>
+                <li><strong>Pie Rule (1-Move Swap)</strong>: Opener places Move 1. Opponent can choose to <em>Swap</em> (take opening stone) or play Move 2.</li>
+                <li><strong>Big Pie Rule (2-Move Swap)</strong>: Opener places Move 1, Opponent places Move 2. Opponent can then choose to <em>Swap all marks</em> (🐱↔🐶) or keep playing.</li>
+                <li><strong>Grand Pie Rule (Gomoku Swap2)</strong>: Opener places Move 1. Opponent can Swap immediately OR place Move 2. If Opponent places Move 2, Opener can Swap all marks (🐱↔🐶) on Move 3 or play normally.</li>
+            </ul>
+            <h3>🦴 3D Bone Walls &amp; Geometry</h3>
+            <ul>
+                <li><strong>Straight Lines</strong>: A single bone wall between two adjacent cells blocks horizontal and vertical winning lines.</li>
+                <li><strong>Diagonal Streaks</strong>: A diagonal line is <strong>only blocked</strong> if two or more bones touch at that shared corner vertex (a walled corner junction).</li>
+                <li><strong>Wall Modes</strong>: Choose between 0 Walls, 1 Random Wall, 3 Random Walls, or Tactical Player Placement.</li>
             </ul>
             <h3>🤖 AI Competitors</h3>
             <ul>
@@ -51,13 +75,11 @@ const TRANSLATIONS = {
                 <li><strong>Server AI (MCTS)</strong>: Monte Carlo Tree Search simulating thousands of random game rollouts.</li>
                 <li><strong>OpenRouter LLM</strong>: Cloud AI models evaluating positional strategy via text reasoning.</li>
             </ul>
-            <h3>💡 Controls &amp; Sound</h3>
+            <h3>💡 Controls &amp; Quick Play</h3>
             <ul>
+                <li><strong>Quick-Start on Idle Board</strong>: Click any tile before starting to see a floating <em>[🎮 Start Match Here]</em> prompt!</li>
                 <li><strong>Dynamic Button</strong>: Use the main action button to Start, Pause, or Resume match turns.</li>
-                <li><strong>Restart Button (🔄)</strong>: Click next to Tournament Target to reset tournament scores to 0–0.</li>
-                <li><strong>Hint Button (💡)</strong>: Click anytime during a game to get an AI move suggestion highlighted on the board (Minimax depth-3).</li>
-                <li><strong>Hint Mode</strong>: Enable the toggle to automatically show a hint after every opponent move.</li>
-                <li><strong>Sound Toggle (🔊)</strong>: Mute or unmute game sounds. Original MP3 sounds play on moves and wins; synthesized beeps as fallback.</li>
+                <li><strong>Restart Button (🔄)</strong>: Located in the Tournament & Rules header to reset scores to 0–0 and apply rules.</li>
             </ul>
             <h3>📧 Contact</h3>
             <p>Found a bug or have a suggestion? Email: <a href="mailto:valacuhi@gmail.com" style="color:var(--primary)">valacuhi@gmail.com</a></p>
@@ -67,9 +89,11 @@ const TRANSLATIONS = {
         subtitle: "Крыжыкі-Нулікі са Штучнікам",
         btnHelp: "Дапамога",
         titleConfig: "⚙️ Канфігурацыя",
+        titleRules: "🏆 Турнір і Правілы",
         labelVariant: "Варыянт дошкі",
         labelTournament: "Колькасць Раўндаў",
-        labelFirstMove: "Першы ход",
+        labelFirstMove: "Першы ход і баланс",
+        labelWalls: "Косткі-Сцены 🦴",
         labelAutoAdvance: "⚡ Аўта-Пераход Раундаў",
         labelHintMode: "Рэжым Падказак",
         labelP1Type: "Тып Гульца 1",
@@ -78,20 +102,36 @@ const TRANSLATIONS = {
         btnNextRound: "Наступны Раунд",
         btnPause: "Паўза (Раунд)",
         btnContinue: "Узнавіць Раунд",
+        btnReset: "Скід",
         turnPrefix: "Ход:",
         titleLog: "📊 Журнал Падзей",
         labelLatency: "Затрымка",
         labelFallback: "Рэзерв",
-        piePrompt: "🥧 <strong>Правіла пірага (Pie Rule):</strong> Кот зрабіў першы ход. Пераняць ход ці застацца Сабакам?",
+        quickStartPrompt: "Пачаць партыю тут",
+        swapToast: "🔄 Ролі памяняліся!",
+        piePrompts: {
+            pie_move1: "🥧 <strong>Правіла пірага:</strong> Зроблены першы ход. Пераняць ці працягнуць?",
+            big_pie_move2: "🥧 <strong>Вялікі пірог:</strong> Зроблена 2 хады. Памяняць усе меткі (🐱↔🐶) ці застацца?",
+            grand_pie_move1: "🥧 <strong>Гранд-пірог:</strong> Зроблены ход 1. Пераняць зараз ці зрабіць ход 2?",
+            grand_pie_move2: "🥧 <strong>Гранд-пірог:</strong> Зроблены ход 2. Памяняць усе меткі (🐱↔🐶) ці зрабіць ход 3?"
+        },
         btnPieSwap: "Пераняць ход",
-        btnPieKeep: "Застацца Сабакам",
+        btnPieKeep: "Захаваць ролю",
         firstMoveOptions: {
             loser_alt: "Хто прайграў (чаргаванне пры нічыёй)",
             cat: "Каты (Гулец 1)",
             dog: "Сабакі (Гулец 2)",
             alternate: "Па чарзе",
             random: "Выпадкова (50/50)",
-            pie: "Правіла пірага (Pie Rule)"
+            pie: "Правіла пірага (1-Move Swap)",
+            big_pie: "Вялікі пірог (2-Move Swap)",
+            grand_pie: "Гранд-пірог (Gomoku Swap2)"
+        },
+        wallsOptions: {
+            none: "0 сцен (па змаўчанні)",
+            "1_random": "1 выпадковая сцяна",
+            "3_random": "3 выпадковыя сцены",
+            player_1: "Гулец 1 ставіць сцяну на ход 1"
         },
         modalTitle: "📖 Інструкцыя і Правілы Cats vs Dogs",
         modalBody: `
@@ -99,39 +139,30 @@ const TRANSLATIONS = {
             <ul>
                 <li><strong>Варыянт 15x3</strong>: Злучыце 4 па вертыкалі або 3 па гарызанталі/дыяганалі, каб перамагчы.</li>
                 <li><strong>Варыянт 12x4</strong>: Злучыце 4 у любым напрамку (гарызанталь, вертыкаль, дыяганаль).</li>
-                <li><strong>Рэжым Турніру</strong>: Згуляйце адну гульню ці серыю гульняў (да 3, 5, 7, 11 перамог), каб вызначыць чэмпіёна!</li>
+                <li><strong>Рэжым Турніру</strong>: Серыя гульняў да 3, 5, 7, 11 перамог.</li>
             </ul>
-            <h3>⚖️ Правілы Першага Ходу і Балансу</h3>
+            <h3>⚖️ Правілы Першага Ходу і Пірага</h3>
             <ul>
-                <li><strong>Хто прайграў (чаргаванне пры нічыёй)</strong>: Першы раунд пачынае Кот. Далей пачынае той, хто прайграў папярэдні раунд (або чаргуюцца пры нічыёй). Ухіляе перавагу першага ходу!</li>
-                <li><strong>Па чарзе</strong>: Строгае чаргаванне кожны раунд (Кот, Сабака, Кот...).</li>
-                <li><strong>Выпадкова (50/50)</strong>: Выпадковы выбар пачатковага гульца.</li>
-                <li><strong>Правіла пірага (Pie Rule)</strong>: Кот робіць першы ход. Сабака мае выбар: зрабіць звычайны ход або <em>Пераняць ход</em> (забраць сабе пачатковы ход Ката). ШІ ацэньвае пазіцыю і аўтаматычна робіць абмен пры моцным ходзе.</li>
+                <li><strong>Хто прайграў</strong>: Наступны раунд пачынае той, хто прайграў.</li>
+                <li><strong>Правіла пірага</strong>: Магчымасць пераняць выгадны першы ход.</li>
+                <li><strong>Вялікі і Гранд-пірог</strong>: Пашыраныя турнірныя пратаколы балансу.</li>
             </ul>
-            <h3>🤖 Тыпы ШІ</h3>
+            <h3>🦴 Косткі-Сцены</h3>
             <ul>
-                <li><strong>Server AI (Minimax)</strong>: Матэматычнае дрэва пошуку з альфа-бэта-абрэзкай. Большая глыбіня = мацнейшая гульня.</li>
-                <li><strong>Server AI (MCTS)</strong>: Метад Монтэ-Карла з тысячамі сімуляцый выпадковых партый.</li>
-                <li><strong>OpenRouter LLM</strong>: Воблачныя мадэлі ШІ (LLM), якія ацэньваюць пазіцыі праз тэкставыя разважанні.</li>
+                <li><strong>Прамыя лініі</strong>: Адна косць блакуе гарызанталь і вертыкаль.</li>
+                <li><strong>Дыяганалі</strong>: Блакуюцца толькі калі дзве ці больш костак злучаюцца ў вугле.</li>
             </ul>
-            <h3>💡 Кіраванне і Гук</h3>
-            <ul>
-                <li><strong>Дынамічная кнопка</strong>: Выкарыстоўвайце галоўную кнопку для Старту, Паўзы або Аднаўлення раунда.</li>
-                <li><strong>Кнопка скіду (🔄)</strong>: Скінуць лічбу перамог у турніры.</li>
-                <li><strong>Кнопка падказкі (💡)</strong>: Атрымаць прапанову ходу ад Minimax (Server AI) ў любы момант.</li>
-                <li><strong>Рэжым Падказак</strong>: Аўтаматычна паказваць падказкі пасля кожнага ходу апанента.</li>
-            </ul>
-            <h3>📧 Звязацца</h3>
-            <p>Знайшлі памылку або есць прапанова? Напішыце: <a href="mailto:valacuhi@gmail.com" style="color:var(--primary)">valacuhi@gmail.com</a></p>
         `
     },
     pl: {
         subtitle: "Kółko i Krzyżyk ze Sztucznikiem",
         btnHelp: "Pomoc",
         titleConfig: "⚙️ Konfiguracja",
+        titleRules: "🏆 Turniej i Zasady",
         labelVariant: "Wariant Planszy",
         labelTournament: "Cel Turnieju",
-        labelFirstMove: "Pierwszy ruch",
+        labelFirstMove: "Pierwszy ruch i balans",
+        labelWalls: "Ściany-Kości 🦴",
         labelAutoAdvance: "⚡ Auto-Awanse Rund",
         labelHintMode: "Tryb Podpowiedzi",
         labelP1Type: "Typ Gracza 1",
@@ -140,60 +171,60 @@ const TRANSLATIONS = {
         btnNextRound: "Następna Runda",
         btnPause: "Pauza Meczu",
         btnContinue: "Wznów Mecz",
+        btnReset: "Reset",
         turnPrefix: "Ruch:",
         titleLog: "📊 Dziennik Zdarzeń",
         labelLatency: "Opóźnienie",
         labelFallback: "Tryb Awaryjny",
-        piePrompt: "🥧 <strong>Zasada Ciasta (Pie Rule):</strong> Kot wykonał ruch otwarcia. Zamień ruchy czy graj dalej jako Pies?",
+        quickStartPrompt: "Rozpocznij mecz tutaj",
+        swapToast: "🔄 Zamiana ról!",
+        piePrompts: {
+            pie_move1: "🥧 <strong>Zasada Ciasta:</strong> Wykonano ruch 1. Zamienić znaki czy kontynuować?",
+            big_pie_move2: "🥧 <strong>Duże Ciasto:</strong> Wykonano 2 ruchy. Zamienić wszystkie znaki (🐱↔🐶)?",
+            grand_pie_move1: "🥧 <strong>Grand Ciasto:</strong> Ruch 1 postawiony. Zamiana natychmiast czy Ruch 2?",
+            grand_pie_move2: "🥧 <strong>Grand Ciasto:</strong> Ruch 2 postawiony. Zamienić wszystkie znaki (🐱↔🐶) czy Ruch 3?"
+        },
         btnPieSwap: "Zamień ruch",
-        btnPieKeep: "Zatrzymaj Psa",
+        btnPieKeep: "Zatrzymaj rolę",
         firstMoveOptions: {
-            loser_alt: "Przegrany zaczyna (naprzemiennie przy remisie)",
+            loser_alt: "Przegrany zaczyna (naprzemiennie)",
             cat: "Koty (Gracz 1)",
             dog: "Psy (Gracz 2)",
             alternate: "Naprzemienne rundy",
             random: "Losowo (50/50)",
-            pie: "Zasada ciasta (Pie Rule)"
+            pie: "Zasada ciasta (1-Move Swap)",
+            big_pie: "Duże ciasto (2-Move Swap)",
+            grand_pie: "Grand ciasto (Gomoku Swap2)"
+        },
+        wallsOptions: {
+            none: "0 ścian (domyślnie)",
+            "1_random": "1 losowa ściana",
+            "3_random": "3 losowe ściany",
+            player_1: "Gracz 1 stawia ścianę w ruchu 1"
         },
         modalTitle: "📖 Zasady i Instrukcja Cats vs Dogs",
         modalBody: `
             <h3>🎮 Zasady i Turnieje</h3>
             <ul>
-                <li><strong>Wariant 15x3</strong>: Połącz 4 tokeny pionowo lub 3 poziomo/po skosie, aby wygrać.</li>
-                <li><strong>Wariant 12x4</strong>: Połącz 4 tokeny w dowolnym kierunku (poziomo, pionowo, po skosie).</li>
-                <li><strong>Tryb Turnieju</strong>: Graj serie rund (1, 3, 5, 7, 11 wygranych), aby wyłonić Mistrza!</li>
+                <li><strong>Wariant 15x3</strong>: Połącz 4 w pionie lub 3 w poziomie/skosie.</li>
+                <li><strong>Wariant 12x4</strong>: Połącz 4 w dowolnym kierunku.</li>
             </ul>
-            <h3>⚖️ Zasady Pierwszego Ruchu i Balans</h3>
+            <h3>⚖️ Zasady Balansu i Kości-Ściany</h3>
             <ul>
-                <li><strong>Przegrany zaczyna (naprzemiennie przy remisie)</strong>: Runda 1 rozpoczyna Kot. Kolejne rundy zaczyna przegrany z poprzedniej partii (lub zmiana przy remisie). Neutralizuje przewagę pierwszego ruchu!</li>
-                <li><strong>Naprzemienne rundy</strong>: Ścisła zmiana w każdej rundzie (Kot, Pies, Kot...).</li>
-                <li><strong>Losowo (50/50)</strong>: Losowy wybór gracza otwierającego.</li>
-                <li><strong>Zasada ciasta (Pie Rule)</strong>: Kot stawia pierwszy znak. Pies może wybrać: zwykły ruch lub <em>Zamianę</em> (przejęcie ruchu Kota jako własnego). AI ocenia siłę otwarcia i wykonuje zamianę przy silnej pozycji.</li>
+                <li><strong>Przegrany zaczyna</strong>: Neutralizuje przewagę otwarcia.</li>
+                <li><strong>Kości-Ściany</strong>: Proste linie blokuje 1 kość. Skosy blokują tylko 2 stykające się kości w narożniku.</li>
             </ul>
-            <h3>🤖 Typy AI</h3>
-            <ul>
-                <li><strong>Server AI (Minimax)</strong>: Matematyczne drzewo przeszukiwań z cięciem alfa-beta. Większa głębokość = silniejsza gra.</li>
-                <li><strong>Server AI (MCTS)</strong>: Monte Carlo Tree Search symulujący tysiące losowych partii.</li>
-                <li><strong>OpenRouter LLM</strong>: Modele AI w chmurze oceniające pozycje przez rozumowanie tekstowe.</li>
-            </ul>
-            <h3>💡 Sterowanie i Dźwięk</h3>
-            <ul>
-                <li><strong>Dynamiczny przycisk</strong>: Użyj głównego przycisku do Startu, Pauzy lub Wznowienia meczu.</li>
-                <li><strong>Przycisk resetu (🔄)</strong>: Resetuje wynik turnieju do 0–0.</li>
-                <li><strong>Przycisk podpowiedzi (💡)</strong>: Otrzymaj sugestię ruchu od Minimax AI w dowolnym momencie.</li>
-                <li><strong>Tryb Podpowiedzi</strong>: Automatycznie wyświetla podpowiedzi po każdym ruchu przeciwnika.</li>
-            </ul>
-            <h3>📧 Kontakt</h3>
-            <p>Znalazłeś błąd lub masz propozycję? Napisz: <a href="mailto:valacuhi@gmail.com" style="color:var(--primary)">valacuhi@gmail.com</a></p>
         `
     },
     de: {
         subtitle: "KI Tic-Tac-Toe Plattform",
         btnHelp: "Hilfe",
         titleConfig: "⚙️ Konfiguration",
+        titleRules: "🏆 Turnier & Regeln",
         labelVariant: "Spielfeld-Variante",
         labelTournament: "Turnierziel",
-        labelFirstMove: "Erster Zug",
+        labelFirstMove: "Eröffnungs- & Balanceregel",
+        labelWalls: "Knochen-Wände 🦴",
         labelAutoAdvance: "⚡ Auto-Rundenwechsel",
         labelHintMode: "Hinweis-Modus",
         labelP1Type: "Spieler 1 Typ",
@@ -202,60 +233,60 @@ const TRANSLATIONS = {
         btnNextRound: "Nächste Runde",
         btnPause: "Match Pausieren",
         btnContinue: "Match Fortsetzen",
+        btnReset: "Reset",
         turnPrefix: "Zug:",
         titleLog: "📊 Echtzeit-Protokoll",
         labelLatency: "Latenz",
         labelFallback: "Fallback",
-        piePrompt: "🥧 <strong>Kuchenregel (Pie Rule):</strong> Katze hat den Eröffnungszug gemacht. Tauschen oder als Hund weiterspielen?",
+        quickStartPrompt: "Hier Match starten",
+        swapToast: "🔄 Rollen getauscht!",
+        piePrompts: {
+            pie_move1: "🥧 <strong>Kuchenregel:</strong> Zug 1 gesetzt. Tauschen oder als Hund fortsetzen?",
+            big_pie_move2: "🥧 <strong>Großer Kuchen:</strong> 2 Steine gesetzt. Alle Steine tauschen (🐱↔🐶)?",
+            grand_pie_move1: "🥧 <strong>Grand Kuchen:</strong> Zug 1 gesetzt. Sofort tauschen oder Zug 2?",
+            grand_pie_move2: "🥧 <strong>Grand Kuchen:</strong> Zug 2 gesetzt. Alle Steine tauschen (🐱↔🐶) oder Zug 3?"
+        },
         btnPieSwap: "Zug tauschen",
-        btnPieKeep: "Hund behalten",
+        btnPieKeep: "Rolle behalten",
         firstMoveOptions: {
             loser_alt: "Verlierer beginnt (Wechsel bei Remis)",
             cat: "Katzen (Spieler 1)",
             dog: "Hunde (Spieler 2)",
             alternate: "Abwechselnde Runden",
             random: "Zufällig (50/50)",
-            pie: "Kuchenregel (Pie Rule)"
+            pie: "Kuchenregel (1-Move Swap)",
+            big_pie: "Großer Kuchen (2-Move Swap)",
+            grand_pie: "Grand Kuchen (Gomoku Swap2)"
+        },
+        wallsOptions: {
+            none: "0 Wände (Standard)",
+            "1_random": "1 Zufallswand",
+            "3_random": "3 Zufallswände",
+            player_1: "Spieler 1 setzt Wand in Zug 1"
         },
         modalTitle: "📖 Cats vs Dogs Anleitung & Regeln",
         modalBody: `
             <h3>🎮 Spielregeln & Turniere</h3>
             <ul>
-                <li><strong>15x3 Variante</strong>: Verbinde 4 Steine vertikal oder 3 horizontal/diagonal, um zu gewinnen.</li>
-                <li><strong>12x4 Variante</strong>: Verbinde 4 Steine in beliebiger Richtung (horizontal, vertikal, diagonal).</li>
-                <li><strong>Turnier-Modus</strong>: Spiele Runden-Serien (1, 3, 5, 7, 11 Siege), um den Champion zu ermitteln!</li>
+                <li><strong>15x3 Variante</strong>: 4 vertikal oder 3 horizontal/diagonal zum Sieg.</li>
+                <li><strong>12x4 Variante</strong>: 4 in beliebiger Richtung.</li>
             </ul>
-            <h3>⚖️ Eröffnungs- &amp; Balanceregeln</h3>
+            <h3>🦴 Knochen-Wände</h3>
             <ul>
-                <li><strong>Verlierer beginnt (Wechsel bei Remis)</strong>: Runde 1 startet mit Katze. Folgende Runden startet der Verlierer der vorherigen Runde (bzw. Wechsel bei Remis). Gleicht den Eröffnungsvorteil aus!</li>
-                <li><strong>Abwechselnde Runden</strong>: Strikter Rundenwechsel (Katze, Hund, Katze...).</li>
-                <li><strong>Zufällig (50/50)</strong>: Zufallsauswahl für jede Runde.</li>
-                <li><strong>Kuchenregel (Pie Rule)</strong>: Katze setzt den ersten Stein. Hund kann wählen: normaler Zug oder <em>Tausch</em> (den Eröffnungsstein der Katze übernehmen). KI bewertet die Position und tauscht bei starkem Eröffnungszug automatisch.</li>
+                <li><strong>Gerade Linien</strong>: 1 Knochenwand blockiert horizontal/vertikal.</li>
+                <li><strong>Diagonalen</strong>: Werden nur blockiert, wenn sich 2 Knochen an einer Ecke berühren.</li>
             </ul>
-            <h3>🤖 KI-Typen</h3>
-            <ul>
-                <li><strong>Server KI (Minimax)</strong>: Mathematischer Suchbaum mit Alpha-Beta-Pruning. Größere Tiefe = stärkeres Spiel.</li>
-                <li><strong>Server KI (MCTS)</strong>: Monte Carlo Tree Search mit tausenden zufälligen Spielsimulationen.</li>
-                <li><strong>OpenRouter LLM</strong>: Cloud-KI-Modelle, die Positionen durch Textreasoning bewerten.</li>
-            </ul>
-            <h3>💡 Steuerung & Sound</h3>
-            <ul>
-                <li><strong>Dynamische Schaltfläche</strong>: Haupttaste zum Starten, Pausieren oder Fortsetzen des Matches.</li>
-                <li><strong>Reset-Taste (🔄)</strong>: Turnierpunktestand auf 0–0 zurücksetzen.</li>
-                <li><strong>Hinweis-Taste (💡)</strong>: Zugvorschlag vom Minimax-KI jederzeit abrufen.</li>
-                <li><strong>Hinweis-Modus</strong>: Automatisch Hinweise nach jedem gegnerischen Zug anzeigen.</li>
-            </ul>
-            <h3>📧 Kontakt</h3>
-            <p>Fehler gefunden oder Vorschlag? Schreib uns: <a href="mailto:valacuhi@gmail.com" style="color:var(--primary)">valacuhi@gmail.com</a></p>
         `
     },
     eo: {
         subtitle: "Ludo-Platformo de AI",
         btnHelp: "Helpo",
         titleConfig: "⚙️ Konfiguro",
+        titleRules: "🏆 Turniro kaj Reguloj",
         labelVariant: "Tabula Varianto",
         labelTournament: "Turnira Celo",
-        labelFirstMove: "Unua Movado",
+        labelFirstMove: "Unua Movo & Ekvilibro",
+        labelWalls: "Ostaj Muroj 🦴",
         labelAutoAdvance: "⚡ Aŭtomata Vico-Paŝo",
         labelHintMode: "Sugesta Reĝimo",
         labelP1Type: "Ludanto 1 Tipo",
@@ -264,51 +295,43 @@ const TRANSLATIONS = {
         btnNextRound: "Sekva Rundo",
         btnPause: "Pauzi Maĉon",
         btnContinue: "Rekomenci Maĉon",
+        btnReset: "Restari",
         turnPrefix: "Vico:",
         titleLog: "📊 Viva Protokolo",
         labelLatency: "Latenco",
         labelFallback: "Reprenas",
-        piePrompt: "🥧 <strong>Kuko-Regulo (Pie Rule):</strong> Kato faris la unuan movon. Ĉu interŝanĝi aŭ daŭrigi kiel Hundo?",
+        quickStartPrompt: "Komenci maĉon ĉi tie",
+        swapToast: "🔄 Roloj interŝanĝitaj!",
+        piePrompts: {
+            pie_move1: "🥧 <strong>Kuko-Regulo:</strong> Movo 1 farita. Ĉu interŝanĝi aŭ daŭrigi?",
+            big_pie_move2: "🥧 <strong>Granda Kuko:</strong> 2 movoj faritaj. Interŝanĝi ĉiujn (🐱↔🐶)?",
+            grand_pie_move1: "🥧 <strong>Grand Kuko:</strong> Movo 1 farita. Interŝanĝi tuj aŭ fari Movon 2?",
+            grand_pie_move2: "🥧 <strong>Grand Kuko:</strong> Movo 2 farita. Interŝanĝi ĉiujn (🐱↔🐶) aŭ fari Movon 3?"
+        },
         btnPieSwap: "Interŝanĝi",
-        btnPieKeep: "Gardi Hundon",
+        btnPieKeep: "Gardi rolon",
         firstMoveOptions: {
-            loser_alt: "Malgajninto komencas (alterne ĉe egaleco)",
+            loser_alt: "Malgajninto komencas (alterne)",
             cat: "Katoj (Ludanto 1)",
             dog: "Hundoj (Ludanto 2)",
             alternate: "Alternaj rundoj",
             random: "Hazarda (50/50)",
-            pie: "Kuko-Regulo (Pie Rule)"
+            pie: "Kuko-Regulo (1-Move Swap)",
+            big_pie: "Granda Kuko (2-Move Swap)",
+            grand_pie: "Grand Kuko (Gomoku Swap2)"
+        },
+        wallsOptions: {
+            none: "0 muroj (defaŭlte)",
+            "1_random": "1 hazarda muro",
+            "3_random": "3 hazardaj muroj",
+            player_1: "Ludanto 1 metas muron en Movo 1"
         },
         modalTitle: "📖 Cats vs Dogs Reguloj kaj Gvidilo",
         modalBody: `
-            <h3>🎮 Ludreguloj kaj Turniroj</h3>
+            <h3>🎮 Ludreguloj kaj Ostaj Muroj</h3>
             <ul>
-                <li><strong>Varianto 15x3</strong>: Konektu 4 ĵetonojn vertikale aŭ 3 horizontale/diagonale por venki.</li>
-                <li><strong>Varianto 12x4</strong>: Konektu 4 ĵetonojn en iu ajn direkto (horizontale, vertikale, diagonale).</li>
-                <li><strong>Turnira Reĝimo</strong>: Ludu rundovojn (1, 3, 5, 7, 11 venkoj) por determini la Ĉampionon!</li>
+                <li><strong>Ostaj Muroj</strong>: Rektaj linioj estas blokitaj de 1 osto. Diagonaloj estas blokitaj nur se 2 ostoj tuŝas en angulo.</li>
             </ul>
-            <h3>⚖️ Reguloj de Unua Movo kaj Ekvilibro</h3>
-            <ul>
-                <li><strong>Malgajninto komencas (alterne ĉe egaleco)</strong>: Rundo 1 komenciĝas per Kato. Postaj rundoj estas komencataj de la malgajninto (aŭ alternas ĉe egaleco). Forigas la avantaĝon de unua movo!</li>
-                <li><strong>Alternaj rundoj</strong>: Strikta alternado en ĉiu rundo (Kato, Hundo, Kato...).</li>
-                <li><strong>Hazarda (50/50)</strong>: Hazarda elekto de komencanto.</li>
-                <li><strong>Kuko-Regulo (Pie Rule)</strong>: Kato faras la unuan movon. Hundo povas elekti: normala movo aŭ <em>Interŝanĝi</em> (preni la movon de Kato). AI taksas la pozicion kaj aŭtomate interŝanĝas ĉe forta malfermo.</li>
-            </ul>
-            <h3>🤖 Tipoj de AI</h3>
-            <ul>
-                <li><strong>Servila AI (Minimax)</strong>: Matematika serĉarbo kun alfa-beta-fortranĉado. Pli granda profundo = pli forta ludo.</li>
-                <li><strong>Servila AI (MCTS)</strong>: Monte Carlo Tree Search kun miloj da hazardaj simulaĵoj.</li>
-                <li><strong>OpenRouter LLM</strong>: Nuba AI taksanta poziciojn per teksta rezonado.</li>
-            </ul>
-            <h3>💡 Regiloj kaj Sono</h3>
-            <ul>
-                <li><strong>Dinamika Butono</strong>: Uzu la ĉefan butonon por Komenci, Paŭzi aŭ Rekomenci la maĉon.</li>
-                <li><strong>Nuligo-Butono (🔄)</strong>: Rekomenci turniron al 0–0.</li>
-                <li><strong>Indika Butono (💡)</strong>: Ricevi movsugeston de Minimax AI iam ajn.</li>
-                <li><strong>Sugesta Reĝimo</strong>: Aŭtomate montri sugestojn post ĉiu movo de la kontraŭulo.</li>
-            </ul>
-            <h3>📧 Kontakto</h3>
-            <p>Trovis cimon aŭ havas sugestojn? Skribu: <a href="mailto:valacuhi@gmail.com" style="color:var(--primary)">valacuhi@gmail.com</a></p>
         `
     }
 };
@@ -321,26 +344,28 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnHelp = document.getElementById('btn-help');
     const statusBadge = document.getElementById('status-badge');
 
+    // Rules Card
     const variantSelect = document.getElementById('variant-select');
     const tournamentTargetSelect = document.getElementById('tournament-target-select');
     const firstMoveSelect = document.getElementById('first-move-select');
+    const wallsSelect = document.getElementById('walls-select');
     const btnResetTourney = document.getElementById('btn-reset-tourney');
 
+    // Pie Banner & Chips
     const pieRuleBanner = document.getElementById('pie-rule-banner');
     const btnPieSwap = document.getElementById('btn-pie-swap');
     const btnPieKeep = document.getElementById('btn-pie-keep');
+    const swapToastChip = document.getElementById('swap-toast-chip');
+    const quickStartChip = document.getElementById('quick-start-chip');
+    const btnQuickStart = document.getElementById('btn-quick-start');
 
+    // Autoplay & Hint
     const autoAdvanceGroup = document.getElementById('auto-advance-group');
     const autoAdvanceCheck = document.getElementById('auto-advance-check');
     const centaurCheck = document.getElementById('centaur-check');
     const btnSuggest = document.getElementById('btn-suggest');
-    const btnExportLog = document.getElementById('btn-export-log');
-    const btnToggleConfig  = document.getElementById('btn-toggle-config');
-    const configCollapsible = document.getElementById('config-collapsible');
-    const btnToggleLog     = document.getElementById('btn-toggle-log');
-    const logCollapsible   = document.getElementById('log-collapsible');
 
-    // Player 1 Elements
+    // Player 1 Config
     const p1Type = document.getElementById('p1-type');
     const p1Algo = document.getElementById('p1-algo');
     const p1AlgoGroup = document.getElementById('p1-algo-group');
@@ -351,14 +376,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const p1MctsVal = document.getElementById('p1-mcts-val');
     const p1MctsGroup = document.getElementById('p1-mcts-group');
     const p1ModelSelect = document.getElementById('p1-model-select');
-    const p1CustomModelInput = document.getElementById('p1-custom-model-input');
     const p1ModelGroup = document.getElementById('p1-model-group');
+    const p1CustomModelInput = document.getElementById('p1-custom-model-input');
     const p1TempSlider = document.getElementById('p1-temp-slider');
     const p1TempVal = document.getElementById('p1-temp-val');
     const p1TimeoutInput = document.getElementById('p1-timeout-input');
     const p1FallbackCheck = document.getElementById('p1-fallback-check');
+    const p1TypeBadge = document.getElementById('p1-type-badge');
 
-    // Player 2 Elements
+    // Player 2 Config
     const p2Type = document.getElementById('p2-type');
     const p2Algo = document.getElementById('p2-algo');
     const p2AlgoGroup = document.getElementById('p2-algo-group');
@@ -369,34 +395,45 @@ document.addEventListener('DOMContentLoaded', () => {
     const p2MctsVal = document.getElementById('p2-mcts-val');
     const p2MctsGroup = document.getElementById('p2-mcts-group');
     const p2ModelSelect = document.getElementById('p2-model-select');
-    const p2CustomModelInput = document.getElementById('p2-custom-model-input');
     const p2ModelGroup = document.getElementById('p2-model-group');
+    const p2CustomModelInput = document.getElementById('p2-custom-model-input');
     const p2TempSlider = document.getElementById('p2-temp-slider');
     const p2TempVal = document.getElementById('p2-temp-val');
     const p2TimeoutInput = document.getElementById('p2-timeout-input');
     const p2FallbackCheck = document.getElementById('p2-fallback-check');
+    const p2TypeBadge = document.getElementById('p2-type-badge');
 
-    // Single Main Dynamic Button
+    // Center Display
+    const playerCatCard = document.getElementById('player-cat-card');
+    const playerDogCard = document.getElementById('player-dog-card');
+    const catWinsCount = document.getElementById('cat-wins-count');
+    const dogWinsCount = document.getElementById('dog-wins-count');
+    const currentPlayerText = document.getElementById('current-player-text');
+    const gridContainer = document.getElementById('grid-container');
     const btnMainAction = document.getElementById('btn-main-action');
     const i18nBtnMain = document.getElementById('i18n-btn-main');
 
-    // Game Area Elements
-    const catWinsCount = document.getElementById('cat-wins-count');
-    const dogWinsCount = document.getElementById('dog-wins-count');
-    const gridContainer = document.getElementById('grid-container');
-    const currentPlayerText = document.getElementById('current-player-text');
-    const playerCatCard = document.getElementById('player-cat-card');
-    const playerDogCard = document.getElementById('player-dog-card');
-
-    const p1TypeBadge = document.getElementById('p1-type-badge');
-    const p2TypeBadge = document.getElementById('p2-type-badge');
-
-    const logContainer = document.getElementById('log-container');
+    // Metrics & Logs
     const metricLatency = document.getElementById('metric-latency');
     const metricFallback = document.getElementById('metric-fallback');
+    const logContainer = document.getElementById('log-container');
+    const btnExportLog = document.getElementById('btn-export-log');
 
+    // Mobile Collapsibles
+    const btnToggleConfig = document.getElementById('btn-toggle-config');
+    const configCollapsible = document.getElementById('config-collapsible');
+    const btnToggleLog = document.getElementById('btn-toggle-log');
+    const logCollapsible = document.getElementById('log-collapsible');
+
+    // Modals
     const helpModal = document.getElementById('help-modal');
     const btnCloseModal = document.getElementById('btn-close-modal');
+    const confirmModal = document.getElementById('confirm-modal');
+    const confirmModalTitle = document.getElementById('confirm-modal-title');
+    const confirmModalMsg = document.getElementById('confirm-modal-msg');
+    const btnConfirmYes = document.getElementById('btn-confirm-yes');
+    const btnConfirmNo = document.getElementById('btn-confirm-no');
+    const btnCloseConfirm = document.getElementById('btn-close-confirm');
 
     // State Variables
     let currentSessionId = null;
@@ -405,6 +442,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let isPaused = false;
     let matchState = 'idle'; // 'idle', 'playing', 'paused', 'round_ended'
     let aiStepTimeout = null;
+    let quickStartTimeout = null;
+    let pendingQuickStartMove = null;
 
     let catWins = 0;
     let dogWins = 0;
@@ -418,72 +457,81 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentTheme = localStorage.getItem('catdogs_theme') || 'dark';
     let currentLang = localStorage.getItem('catdogs_lang') || 'en';
 
-    // Fetch OpenRouter Models
-    async function loadModelsConfig() {
-        try {
-            const res = await fetch('api/config');
-            if (!res.ok) return;
-            const data = await res.json();
-            const models = data.openrouter_models || [];
-
-            [p1ModelSelect, p2ModelSelect].forEach(selectEl => {
-                selectEl.innerHTML = '';
-                models.forEach(m => {
-                    const opt = document.createElement('option');
-                    opt.value = m.id;
-                    opt.textContent = m.name;
-                    selectEl.appendChild(opt);
-                });
-            });
-        } catch (e) { }
+    // Anti-Fool Confirmation Modal Handler
+    let confirmCallback = null;
+    function showConfirmModal(title, msg, onYes) {
+        confirmModalTitle.textContent = title;
+        confirmModalMsg.textContent = msg;
+        confirmCallback = onYes;
+        confirmModal.style.display = 'flex';
     }
-    loadModelsConfig();
+    btnConfirmYes.addEventListener('click', () => {
+        confirmModal.style.display = 'none';
+        if (confirmCallback) confirmCallback();
+        confirmCallback = null;
+    });
+    btnConfirmNo.addEventListener('click', () => {
+        confirmModal.style.display = 'none';
+        confirmCallback = null;
+    });
+    btnCloseConfirm.addEventListener('click', () => {
+        confirmModal.style.display = 'none';
+        confirmCallback = null;
+    });
 
-    // Web Audio Fallback Synthesizer
+    // Web Audio Synthesizer Fallback
     let audioCtx = null;
-    function initAudioContext() {
+    function getAudioContext() {
         if (!audioCtx) {
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (AudioContext) audioCtx = new AudioContext();
         }
+        if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+        return audioCtx;
     }
-    document.addEventListener('click', initAudioContext, { once: true });
 
-    function playSynthBeep(freq, duration = 0.15, type = 'sine') {
-        if (!soundEnabled || !audioCtx) return;
+    function playSynthBeep(freq = 440, duration = 0.12, type = 'sine') {
+        if (!soundEnabled) return;
         try {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
+            const ctx = getAudioContext();
+            if (!ctx) return;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
             osc.type = type;
-            osc.frequency.value = freq;
-            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.frequency.setValueAtTime(freq, ctx.currentTime);
+            gain.gain.setValueAtTime(0.18, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
             osc.connect(gain);
-            gain.connect(audioCtx.destination);
+            gain.connect(ctx.destination);
             osc.start();
-            osc.stop(audioCtx.currentTime + duration);
+            osc.stop(ctx.currentTime + duration);
         } catch (e) { }
     }
 
     function playSound(type) {
         if (!soundEnabled) return;
         try {
-            let soundFile = '';
+            let soundFile = null;
             if (type === 'cat_move') {
-                // Available: 01-04, 06-09 (05 is missing from Audio folder)
-                const pool = [1, 2, 3, 4, 6, 7, 8, 9];
-                const idx = pool[Math.floor(Math.random() * pool.length)];
-                soundFile = `static/audio/cat_turn_0${idx}.mp3`;
+                const variants = ['cat_move_01.mp3', 'cat_move_02.mp3', 'cat_move_03.mp3', 'cat_move_04.mp3'];
+                soundFile = `audio/${variants[Math.floor(Math.random() * variants.length)]}`;
             } else if (type === 'dog_move') {
-                const idx = Math.floor(Math.random() * 3) + 1;
-                soundFile = `static/audio/dog_turn_0${idx}.mp3`;
+                const variants = ['dog_move_01.mp3', 'dog_move_02.mp3', 'dog_move_03.mp3', 'dog_move_04.mp3'];
+                soundFile = `audio/${variants[Math.floor(Math.random() * variants.length)]}`;
             } else if (type === 'cat_win') {
-                soundFile = 'static/audio/cat_win_round_01.mp3';
+                soundFile = 'audio/cat_win_round_01.mp3';
             } else if (type === 'dog_win') {
-                soundFile = 'static/audio/dog_win_round_01.mp3';
+                soundFile = 'audio/dog_win_round_01.mp3';
             } else if (type === 'tourney_cat_win') {
-                soundFile = 'static/audio/cat_win_tournament_01.mp3';
+                soundFile = 'audio/cat_win_tournament_01.mp3';
             } else if (type === 'tourney_dog_win') {
-                soundFile = 'static/audio/dog_win_tournament_01.mp3';
+                soundFile = 'audio/dog_win_tournament_01.mp3';
+            } else if (type === 'swap') {
+                playSynthBeep(640, 0.18, 'triangle');
+                setTimeout(() => playSynthBeep(880, 0.22, 'sine'), 80);
+                return;
             }
 
             if (soundFile) {
@@ -523,7 +571,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     updateSoundUI();
 
-    // Status Badge Updater (:8004 • Status)
+    // Status Badge Updater
     function setStatus(text, type = 'idle') {
         statusBadge.textContent = `:8004 • ${text}`;
         statusBadge.className = `status-badge status-${type}`;
@@ -542,11 +590,13 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('i18n-subtitle').textContent = dict.subtitle;
         document.getElementById('i18n-btn-help').textContent = dict.btnHelp;
         document.getElementById('i18n-title-config').textContent = dict.titleConfig;
+        document.getElementById('i18n-title-rules').textContent = dict.titleRules || "🏆 Tournament & Rules";
         document.getElementById('i18n-label-variant').textContent = dict.labelVariant;
         document.getElementById('i18n-label-tournament').textContent = dict.labelTournament;
-        if (document.getElementById('i18n-label-first-move')) {
-            document.getElementById('i18n-label-first-move').textContent = dict.labelFirstMove || "First Move";
-        }
+        document.getElementById('i18n-label-first-move').textContent = dict.labelFirstMove || "First Move & Balancing";
+        document.getElementById('i18n-label-walls').textContent = dict.labelWalls || "Bone Walls 🦴";
+        document.getElementById('i18n-btn-reset').textContent = dict.btnReset || "Reset";
+
         if (firstMoveSelect && dict.firstMoveOptions) {
             const currentVal = firstMoveSelect.value;
             firstMoveSelect.innerHTML = `
@@ -556,11 +606,25 @@ document.addEventListener('DOMContentLoaded', () => {
                 <option value="alternate">${dict.firstMoveOptions.alternate}</option>
                 <option value="random">${dict.firstMoveOptions.random}</option>
                 <option value="pie">${dict.firstMoveOptions.pie}</option>
+                <option value="big_pie">${dict.firstMoveOptions.big_pie}</option>
+                <option value="grand_pie">${dict.firstMoveOptions.grand_pie}</option>
             `;
             firstMoveSelect.value = currentVal;
         }
-        if (document.getElementById('i18n-pie-prompt')) {
-            document.getElementById('i18n-pie-prompt').innerHTML = dict.piePrompt;
+
+        if (wallsSelect && dict.wallsOptions) {
+            const currentVal = wallsSelect.value;
+            wallsSelect.innerHTML = `
+                <option value="none">${dict.wallsOptions.none}</option>
+                <option value="1_random">${dict.wallsOptions["1_random"]}</option>
+                <option value="3_random">${dict.wallsOptions["3_random"]}</option>
+                <option value="player_1">${dict.wallsOptions.player_1}</option>
+            `;
+            wallsSelect.value = currentVal;
+        }
+
+        if (document.getElementById('i18n-quick-start')) {
+            document.getElementById('i18n-quick-start').textContent = dict.quickStartPrompt || "Start Match Here";
         }
         if (document.getElementById('i18n-btn-pie-swap')) {
             document.getElementById('i18n-btn-pie-swap').textContent = dict.btnPieSwap;
@@ -568,6 +632,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (document.getElementById('i18n-btn-pie-keep')) {
             document.getElementById('i18n-btn-pie-keep').textContent = dict.btnPieKeep;
         }
+
         document.getElementById('i18n-label-auto-advance').textContent = dict.labelAutoAdvance;
         document.getElementById('i18n-label-hint-mode').textContent = dict.labelHintMode;
         document.getElementById('i18n-label-p1-type').textContent = dict.labelP1Type;
@@ -580,7 +645,6 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('i18n-modal-body').innerHTML = dict.modalBody;
         updateDynamicMainButton();
     }
-    applyTranslations();
 
     // Dynamic Action Button State Machine
     function setMatchState(state) {
@@ -647,9 +711,49 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     [p1Type, p2Type, p1Algo, p2Algo, p1ModelSelect, p2ModelSelect].forEach(el => {
-        el.addEventListener('change', updateAllControls);
+        el.addEventListener('change', () => {
+            updateAllControls();
+            // If tournament is active, sync settings live
+            if (currentSessionId && matchState !== 'idle') {
+                syncOpponentSettingsLive();
+            }
+        });
     });
     updateAllControls();
+
+    // Live Hot-Sync for Opponents
+    async function syncOpponentSettingsLive() {
+        if (!currentSessionId) return;
+        try {
+            await fetch('api/game/update-opponents', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    session_id: currentSessionId,
+                    player1_type: p1Type.value,
+                    player1_algorithm: p1Algo.value,
+                    player1_minimax_depth: parseInt(p1DepthSlider.value, 10),
+                    player1_mcts_simulations: parseInt(p1MctsSlider.value, 10),
+                    player1_openrouter_model: p1ModelSelect.value,
+                    player1_custom_model: p1CustomModelInput.value.trim(),
+                    player1_temperature: parseFloat(p1TempSlider.value),
+                    player1_fallback_enabled: p1FallbackCheck.checked,
+                    player1_timeout: parseInt(p1TimeoutInput.value, 10) || 12,
+
+                    player2_type: p2Type.value,
+                    player2_algorithm: p2Algo.value,
+                    player2_minimax_depth: parseInt(p2DepthSlider.value, 10),
+                    player2_mcts_simulations: parseInt(p2MctsSlider.value, 10),
+                    player2_openrouter_model: p2ModelSelect.value,
+                    player2_custom_model: p2CustomModelInput.value.trim(),
+                    player2_temperature: parseFloat(p2TempSlider.value),
+                    player2_fallback_enabled: p2FallbackCheck.checked,
+                    player2_timeout: parseInt(p2TimeoutInput.value, 10) || 12
+                })
+            });
+            addLog("Opponent settings updated live for upcoming moves.", "sys");
+        } catch (e) { }
+    }
 
     // Log helper
     function addLog(text, type = 'sys') {
@@ -669,7 +773,7 @@ document.addEventListener('DOMContentLoaded', () => {
             lastWinner = 0;
             if (mode === 'dog') return 2;
             if (mode === 'random') return Math.random() < 0.5 ? 1 : 2;
-            return 1; // Default Cat starts match 1 (loser_alt, alternate, pie, cat)
+            return 1; // Default Cat starts match 1 (loser_alt, alternate, pie, big_pie, grand_pie, cat)
         }
 
         tournamentRound++;
@@ -681,22 +785,26 @@ document.addEventListener('DOMContentLoaded', () => {
         if (mode === 'random') {
             return Math.random() < 0.5 ? 1 : 2;
         }
-        if (mode === 'pie') {
-            return 1; // Pie rule always starts with Cat placing opening move
+        if (mode === 'pie' || mode === 'big_pie' || mode === 'grand_pie') {
+            // All Pie rules enforce Loser Starts on subsequent rounds
+            if (lastWinner === 1) return 2; // Dog lost, Dog starts
+            if (lastWinner === 2) return 1; // Cat lost, Cat starts
+            return (lastStarter === 1) ? 2 : 1; // Draw -> Alternate
         }
-        // Default: 'loser_alt' (Loser starts, alternate on draw)
-        if (lastWinner === 1) return 2; // Dog lost, Dog starts
-        if (lastWinner === 2) return 1; // Cat lost, Cat starts
-        return (lastStarter === 1) ? 2 : 1; // Draw -> Alternate
+        // Default: 'loser_alt'
+        if (lastWinner === 1) return 2;
+        if (lastWinner === 2) return 1;
+        return (lastStarter === 1) ? 2 : 1;
     }
 
     // Start New Round / Tournament
-    async function startNewGame(isNewTournament = true) {
+    async function startNewGame(isNewTournament = true, initialMove = null) {
         if (aiStepTimeout) clearTimeout(aiStepTimeout);
         isProcessing = false;
         isPaused = false;
-        btnMainAction.disabled = true; // Prevent double-clicks during async init
+        btnMainAction.disabled = true;
         setMatchState('playing');
+        hideQuickStartChip();
 
         if (isNewTournament) {
             catWins = 0;
@@ -714,6 +822,7 @@ document.addEventListener('DOMContentLoaded', () => {
             variant: variantSelect.value,
             starting_player: startPlayer,
             first_move_mode: firstMoveSelect ? firstMoveSelect.value : 'loser_alt',
+            walls_mode: wallsSelect ? wallsSelect.value : 'none',
             player1_type: p1Type.value,
             player1_algorithm: p1Algo.value,
             player1_minimax_depth: parseInt(p1DepthSlider.value, 10),
@@ -760,21 +869,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
             renderBoard();
             updateUI();
-            checkAndScheduleAITurn();
+
+            // If an initial move was requested via Quick-Start
+            if (initialMove && initialMove.initialRow !== undefined) {
+                await handleCellClick(initialMove.initialRow, initialMove.initialCol);
+            } else {
+                checkAndScheduleAITurn();
+            }
         } catch (err) {
             addLog(`Error initializing round: ${err.message}`, 'fallback');
             setStatus('Connection Error', 'error');
             setMatchState('idle');
         } finally {
-            btnMainAction.disabled = false; // Re-enable after init completes
+            btnMainAction.disabled = false;
         }
     }
 
     // Check & Schedule AI Turn
     function checkAndScheduleAITurn() {
-        if (!gameState || gameState.winner !== 0 || gameState.is_draw || isPaused || isProcessing) {
-            return;
-        }
+        if (!gameState || isProcessing || isPaused || gameState.winner !== 0 || gameState.is_draw) return;
 
         const currentTurn = gameState.current_turn;
         const currentAgent = currentTurn === 1 ? p1Type.value : p2Type.value;
@@ -785,7 +898,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             aiStepTimeout = setTimeout(() => {
                 executeAIStep();
-            }, 800);
+            }, 750);
         } else {
             setStatus('Ready for Human Move', 'idle');
             if (centaurCheck.checked) {
@@ -831,11 +944,16 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             if (!res.ok) throw new Error(`AI step failed (${res.status})`);
+            const prevMoveCount = gameState.move_count;
             gameState = await res.json();
 
             if (gameState.last_action_log) {
                 addLog(gameState.last_action_log, 'move');
-                playSound(currentTurn === 1 ? 'cat_move' : 'dog_move');
+                if (gameState.last_action_log.includes("Pie Rule Swap")) {
+                    triggerSwapVisualNotification();
+                } else {
+                    playSound(currentTurn === 1 ? 'cat_move' : 'dog_move');
+                }
             }
 
             renderBoard();
@@ -849,18 +967,67 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // Render 3D Bone Walls
+    function renderWalls() {
+        if (!gameState || !gameState.walls) return;
+        
+        // Remove existing rendered walls
+        gridContainer.querySelectorAll('.bone-wall-h, .bone-wall-v').forEach(el => el.remove());
+
+        const rows = gameState.rows;
+        const cols = gameState.cols;
+
+        gameState.walls.forEach(w => {
+            const [r1, c1, r2, c2] = w;
+            const wallEl = document.createElement('div');
+            
+            const cell1 = gridContainer.querySelector(`.cell[data-row="${r1}"][data-col="${c1}"]`);
+            const cell2 = gridContainer.querySelector(`.cell[data-row="${r2}"][data-col="${c2}"]`);
+            
+            if (!cell1 || !cell2) return;
+
+            const rect1 = cell1.getBoundingClientRect();
+            const rect2 = cell2.getBoundingClientRect();
+            const containerRect = gridContainer.getBoundingClientRect();
+
+            if (r1 === r2) {
+                // Vertical wall between column c1 and c2
+                wallEl.className = 'bone-wall-v';
+                const minC = Math.min(c1, c2);
+                const leftCell = gridContainer.querySelector(`.cell[data-row="${r1}"][data-col="${minC}"]`);
+                const leftRect = leftCell.getBoundingClientRect();
+                
+                wallEl.style.left = `${leftRect.right - containerRect.left}px`;
+                wallEl.style.top = `${leftRect.top - containerRect.top}px`;
+                wallEl.style.height = `${leftRect.height}px`;
+            } else {
+                // Horizontal wall between row r1 and r2
+                wallEl.className = 'bone-wall-h';
+                const minR = Math.min(r1, r2);
+                const topCell = gridContainer.querySelector(`.cell[data-row="${minR}"][data-col="${c1}"]`);
+                const topRect = topCell.getBoundingClientRect();
+
+                wallEl.style.top = `${topRect.bottom - containerRect.top}px`;
+                wallEl.style.left = `${topRect.left - containerRect.left}px`;
+                wallEl.style.width = `${topRect.width}px`;
+            }
+
+            gridContainer.appendChild(wallEl);
+        });
+    }
+
     // Render Board Grid
     function renderBoard() {
         if (!gameState) return;
+
+        gridContainer.className = `grid-container grid-${gameState.variant || (gameState.cols === 4 ? '12x4' : '15x3')}`;
         gridContainer.innerHTML = '';
-        gridContainer.className = `grid-container grid-${gameState.rows}x${gameState.cols}`;
 
-        const winningSet = new Set(
-            (gameState.winning_line || []).map(([r, c]) => `${r},${c}`)
-        );
+        const rows = gameState.rows;
+        const cols = gameState.cols;
 
-        for (let r = 0; r < gameState.rows; r++) {
-            for (let c = 0; c < gameState.cols; c++) {
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
                 const cell = document.createElement('div');
                 cell.className = 'cell';
                 cell.dataset.row = r;
@@ -873,39 +1040,105 @@ document.addEventListener('DOMContentLoaded', () => {
                 } else if (val === 2) {
                     cell.textContent = '🐶';
                     cell.classList.add('taken', 'dog');
-                } else {
-                    cell.addEventListener('click', () => handleCellClick(r, c));
                 }
 
                 if (gameState.last_move && gameState.last_move[0] === r && gameState.last_move[1] === c) {
                     cell.classList.add('last-move');
                 }
 
-                if (winningSet.has(`${r},${c}`)) {
-                    cell.classList.add('winning-cell');
+                if (gameState.winning_line) {
+                    const isWinCell = gameState.winning_line.some(([wr, wc]) => wr === r && wc === c);
+                    if (isWinCell) cell.classList.add('winning-cell');
                 }
 
+                cell.addEventListener('click', () => handleCellClick(r, c));
                 gridContainer.appendChild(cell);
             }
         }
+
+        // Render bone walls after layout computes
+        setTimeout(renderWalls, 20);
     }
 
-    // Render empty placeholder board (before game starts, or when variant changes)
+    // Render Initial Empty Board
     function renderInitialBoard() {
-        if (gameState) return; // Don't overwrite a live game
-        const variant = variantSelect.value;
-        const rows = variant === '12x4' ? 12 : 15;
-        const cols = variant === '12x4' ? 4 : 3;
+        const is12x4 = variantSelect.value === '12x4';
+        const rows = is12x4 ? 12 : 15;
+        const cols = is12x4 ? 4 : 3;
+
+        gridContainer.className = `grid-container grid-${is12x4 ? '12x4' : '15x3'}`;
         gridContainer.innerHTML = '';
-        gridContainer.className = `grid-container grid-${rows}x${cols}`;
+
         for (let r = 0; r < rows; r++) {
             for (let c = 0; c < cols; c++) {
                 const cell = document.createElement('div');
                 cell.className = 'cell';
+                cell.dataset.row = r;
+                cell.dataset.col = c;
+                cell.addEventListener('click', () => handleCellClick(r, c));
                 gridContainer.appendChild(cell);
             }
         }
     }
+
+    // Trigger 3D Coin-Flip & Toast on Swap
+    function triggerSwapVisualNotification() {
+        playSound('swap');
+        
+        // Add 3D coin flip to all placed marks
+        gridContainer.querySelectorAll('.cell.taken').forEach(cell => {
+            cell.classList.remove('swapped');
+            void cell.offsetWidth; // trigger reflow
+            cell.classList.add('swapped');
+        });
+
+        // Show floating HUD toast
+        const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
+        swapToastChip.textContent = dict.swapToast || "🔄 Roles Swapped!";
+        swapToastChip.style.display = 'block';
+        setTimeout(() => {
+            swapToastChip.style.display = 'none';
+        }, 1250);
+    }
+
+    // Quick-Start Prompt on Idle Board
+    function showQuickStartChip(cell, r, c) {
+        hideQuickStartChip();
+        const rect = cell.getBoundingClientRect();
+        const wrapperRect = gridContainer.parentElement.getBoundingClientRect();
+
+        quickStartChip.style.left = `${rect.left + rect.width / 2 - wrapperRect.left}px`;
+        quickStartChip.style.top = `${rect.top - wrapperRect.top}px`;
+        quickStartChip.style.display = 'block';
+
+        pendingQuickStartMove = { initialRow: r, initialCol: c };
+
+        // Pulse Start Button
+        btnMainAction.classList.remove('attention-pulse');
+        void btnMainAction.offsetWidth;
+        btnMainAction.classList.add('attention-pulse');
+
+        quickStartTimeout = setTimeout(hideQuickStartChip, 3000);
+    }
+
+    function hideQuickStartChip() {
+        if (quickStartTimeout) clearTimeout(quickStartTimeout);
+        quickStartChip.style.display = 'none';
+        pendingQuickStartMove = null;
+    }
+
+    btnQuickStart.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (pendingQuickStartMove) {
+            startNewGame(true, pendingQuickStartMove);
+        }
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!quickStartChip.contains(e.target) && !e.target.classList.contains('cell')) {
+            hideQuickStartChip();
+        }
+    });
 
     // Update UI & Scoreboard
     function updateUI() {
@@ -921,9 +1154,16 @@ document.addEventListener('DOMContentLoaded', () => {
         catWinsCount.textContent = catWins;
         dogWinsCount.textContent = dogWins;
 
-        // Pie Rule Banner Visibility for Human Dog
-        const isHumanP2 = p2Type.value === 'Human';
-        if (gameState.pie_rule_available && isHumanP2 && gameState.winner === 0 && !gameState.is_draw) {
+        // Pie Rule Banner Visibility & Dynamic Text
+        const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
+        const currentTurn = gameState.current_turn;
+        const currentAgent = currentTurn === 1 ? p1Type.value : p2Type.value;
+        const isHumanTurn = currentAgent === 'Human';
+
+        if (gameState.pie_rule_available && isHumanTurn && gameState.winner === 0 && !gameState.is_draw) {
+            const stage = gameState.pie_stage || 'pie_move1';
+            const promptText = (dict.piePrompts && dict.piePrompts[stage]) || dict.piePrompt;
+            document.getElementById('i18n-pie-prompt').innerHTML = promptText;
             pieRuleBanner.style.display = 'flex';
         } else {
             pieRuleBanner.style.display = 'none';
@@ -939,14 +1179,14 @@ document.addEventListener('DOMContentLoaded', () => {
             dogWinsCount.textContent = dogWins;
 
             if (catWins >= targetWins || dogWins >= targetWins) {
-                setMatchState('idle'); // Tournament finished! Next click starts new tournament.
+                setMatchState('idle');
                 const champ = catWins >= targetWins ? 'Cat 🐱' : 'Dog 🐶';
                 currentPlayerText.textContent = `🏆 ${champ} CHAMPION!`;
                 addLog(`🏆 CHAMPION: ${champ}! Final Score: Cat ${catWins} - ${dogWins} Dog`, 'win');
                 playSound(catWins >= targetWins ? 'tourney_cat_win' : 'tourney_dog_win');
                 setStatus('Tournament Complete', 'idle');
             } else {
-                setMatchState('round_ended'); // Round finished! Next click continues tournament with Next Round.
+                setMatchState('round_ended');
                 currentPlayerText.textContent = `🎉 ${winnerSymbol} Wins Round!`;
                 addLog(`Round Winner: ${winnerSymbol}. Score: Cat ${catWins} - ${dogWins} Dog`, 'win');
                 playSound(gameState.winner === 1 ? 'cat_win' : 'dog_win');
@@ -984,7 +1224,6 @@ document.addEventListener('DOMContentLoaded', () => {
     btnPieSwap.addEventListener('click', async () => {
         if (!currentSessionId || isProcessing || isPaused) return;
         isProcessing = true;
-        playSound('dog_move');
         try {
             const res = await fetch('api/game/pie-swap', {
                 method: 'POST',
@@ -997,6 +1236,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 addLog(gameState.last_action_log, 'move');
             }
             pieRuleBanner.style.display = 'none';
+            triggerSwapVisualNotification();
             renderBoard();
             updateUI();
         } catch (err) {
@@ -1009,12 +1249,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     btnPieKeep.addEventListener('click', () => {
         pieRuleBanner.style.display = 'none';
-        addLog('Player 2 (Dog 🐶) kept original mark and will place next stone.', 'sys');
+        addLog('Player kept original role and will place regular stone.', 'sys');
     });
 
     // Handle Human Cell Click
     async function handleCellClick(r, c) {
-        if (!gameState || isProcessing || isPaused || gameState.winner !== 0 || gameState.is_draw) return;
+        if (matchState === 'idle' || !gameState) {
+            // Interactive Quick-Start Tile Prompt
+            const cell = gridContainer.querySelector(`.cell[data-row="${r}"][data-col="${c}"]`);
+            if (cell) showQuickStartChip(cell, r, c);
+            return;
+        }
+
+        if (isProcessing || isPaused || gameState.winner !== 0 || gameState.is_draw) return;
 
         const currentTurn = gameState.current_turn;
         const currentAgent = currentTurn === 1 ? p1Type.value : p2Type.value;
@@ -1071,16 +1318,26 @@ document.addEventListener('DOMContentLoaded', () => {
             addLog('Match resumed.', 'sys');
             checkAndScheduleAITurn();
         } else if (matchState === 'round_ended') {
-            // Start NEXT MATCH in ongoing tournament (preserving scores!)
             startNewGame(false);
         } else {
-            // Start NEW TOURNAMENT (resetting scores to 0-0!)
             startNewGame(true);
         }
     });
 
-    // Reset Tournament Score Icon Button (🔄)
+    // Reset Tournament Score Button (🔄 in Rules Card Header)
     btnResetTourney.addEventListener('click', () => {
+        if (matchState !== 'idle' && (catWins > 0 || dogWins > 0)) {
+            showConfirmModal(
+                "⚠️ Reset Tournament Scores?",
+                `Current score is Cat ${catWins} - ${dogWins} Dog. Reset to 0–0 and apply selected rules?`,
+                () => performReset()
+            );
+        } else {
+            performReset();
+        }
+    });
+
+    function performReset() {
         if (aiStepTimeout) clearTimeout(aiStepTimeout);
         isProcessing = false;
         isPaused = false;
@@ -1095,8 +1352,34 @@ document.addEventListener('DOMContentLoaded', () => {
         currentSessionId = null;
         setMatchState('idle');
         renderInitialBoard();
-        addLog('Tournament score reset to 0–0. Configure & press Start.', 'sys');
+        addLog('Tournament scores reset to 0–0. Rules applied.', 'sys');
         setStatus('Ready — configure players & press Start', 'idle');
+    }
+
+    // Rules Change Confirmation when Game is Active
+    variantSelect.addEventListener('change', () => {
+        if (matchState !== 'idle' && (catWins > 0 || dogWins > 0)) {
+            showConfirmModal(
+                "⚠️ Change Board Variant?",
+                "Changing board variant will reset the current tournament score to 0–0. Proceed?",
+                () => {
+                    performReset();
+                    renderInitialBoard();
+                }
+            );
+        } else {
+            renderInitialBoard();
+        }
+    });
+
+    wallsSelect.addEventListener('change', () => {
+        if (matchState !== 'idle' && (catWins > 0 || dogWins > 0)) {
+            showConfirmModal(
+                "⚠️ Change Walls Preset?",
+                "Changing walls configuration will reset the current tournament score to 0–0. Proceed?",
+                () => performReset()
+            );
+        }
     });
 
     // AI Hint Button
@@ -1162,8 +1445,8 @@ document.addEventListener('DOMContentLoaded', () => {
         btnToggleLog.classList.toggle('open', isOpen);
     });
 
-    // Show empty board on load; update when variant changes
-    variantSelect.addEventListener('change', renderInitialBoard);
+    // Show empty board on load
+    applyTranslations();
     renderInitialBoard();
     setStatus('Ready — configure players & press Start', 'idle');
 });

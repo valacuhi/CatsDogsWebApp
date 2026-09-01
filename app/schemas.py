@@ -31,7 +31,8 @@ class NewGameRequest(BaseModel):
     tournament_target: int = Field(default=3, ge=1, le=11)
     auto_advance: bool = Field(default=True)
     starting_player: int = Field(default=1, ge=1, le=2)
-    first_move_mode: str = Field(default="loser_alt", description="loser_alt, cat, dog, alternate, random, pie")
+    first_move_mode: str = Field(default="loser_alt", description="loser_alt, cat, dog, alternate, random, pie, big_pie, grand_pie")
+    walls_mode: str = Field(default="none", description="none, 1_random, 3_random, player_1")
 
 class MoveRequest(BaseModel):
     session_id: str
@@ -40,6 +41,35 @@ class MoveRequest(BaseModel):
 
 class PieSwapRequest(BaseModel):
     session_id: str
+
+class WallPlacementRequest(BaseModel):
+    session_id: str
+    r1: int
+    c1: int
+    r2: int
+    c2: int
+
+class UpdateOpponentsRequest(BaseModel):
+    session_id: str
+    player1_type: Optional[str] = None
+    player1_algorithm: Optional[str] = None
+    player1_minimax_depth: Optional[int] = None
+    player1_mcts_simulations: Optional[int] = None
+    player1_openrouter_model: Optional[str] = None
+    player1_custom_model: Optional[str] = None
+    player1_temperature: Optional[float] = None
+    player1_fallback_enabled: Optional[bool] = None
+    player1_timeout: Optional[int] = None
+
+    player2_type: Optional[str] = None
+    player2_algorithm: Optional[str] = None
+    player2_minimax_depth: Optional[int] = None
+    player2_mcts_simulations: Optional[int] = None
+    player2_openrouter_model: Optional[str] = None
+    player2_custom_model: Optional[str] = None
+    player2_temperature: Optional[float] = None
+    player2_fallback_enabled: Optional[bool] = None
+    player2_timeout: Optional[int] = None
 
 class AISuggestionRequest(BaseModel):
     session_id: str
@@ -52,6 +82,7 @@ class GameStateResponse(BaseModel):
     win_h: int
     win_d: int
     board: List[List[int]]
+    walls: List[List[int]] = Field(default_factory=list)
     current_turn: int
     last_move: Optional[Tuple[int, int]] = None
     winner: int
@@ -60,6 +91,8 @@ class GameStateResponse(BaseModel):
     move_count: int = 0
     pie_swapped: bool = False
     pie_rule_available: bool = False
+    pie_stage: str = "none" # "none", "pie_move1", "big_pie_move2", "grand_pie_move1", "grand_pie_move2"
+    wall_placement_pending: bool = False
     last_action_log: Optional[str] = None
     last_latency_ms: Optional[float] = None
     fallback_used: Optional[str] = None

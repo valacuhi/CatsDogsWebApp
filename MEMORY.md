@@ -9,7 +9,7 @@
 | Key | Value |
 |---|---|
 | **Name** | CatDogs AI Workbench |
-| **Current Version** | v1.1.0 |
+| **Current Version** | v1.2.0 |
 | **Type** | Full-stack web app (FastAPI backend + vanilla JS frontend) |
 | **Port** | 8004 |
 | **VPS** | `debian@15.204.82.82` → `/var/www/catdogs` |
@@ -162,6 +162,23 @@ Owner: `www-data:www-data` | Service: `catdogs.service` (systemd)
 ---
 
 ## Version History
+
+### v1.2.0 (2026-09-01)
+- **GAMEPLAY / BALANCING**: Added complete **Pie Rule Suite** (all enforcing Loser Starts):
+  - `Pie Rule (1-Move Swap)`: Opener plays Move 1, opponent can swap or continue.
+  - `Big Pie Rule (2-Move Swap)`: Opener plays Move 1, opponent plays Move 2, then opponent can swap all marks (`🐱 ↔ 🐶`) or keep playing.
+  - `Grand Pie Rule (Gomoku Swap2)`: Opener plays Move 1, opponent can swap or play Move 2. If Move 2 placed, Opener can swap all marks (`🐱 ↔ 🐶`) on Move 3 or play normally.
+- **OBSTACLES & GEOMETRY**: Added optional **3D Stylized Bone Walls (`🦴`)**:
+  - Rendered as ivory 3D embossed bones with drop-shadows along grid borders.
+  - Straight orthogonal lines (horizontal/vertical) blocked by a single bone.
+  - Diagonal streaks blocked **only if two or more bones meet at the shared corner vertex (a walled junction)**.
+  - Presets: `0 Walls (Default)`, `1 Random Wall`, `3 Random Walls`, `1 Player (Place Wall Move 1)`.
+- **UI & AESTHETICS**:
+  - Grouped settings into a unified **`🏆 Tournament & Rules`** sub-card with `[🔄 Reset]` in its header.
+  - Added **Quick-Start Tile Prompt**: Clicking any empty cell on an idle board opens a floating `[🎮 Start Match Here]` chip (auto-fades in 3s or starts match on click) while triggering a 1.2s `@keyframes attentionPulse` on the Start button.
+  - Added **3D Coin-Flip Swap Notification**: 0.45s 3D Y-axis flip (`rotateY(180deg)`) on swapped tiles + floating auto-fade HUD badge `[🔄 Roles Swapped!]`.
+  - Added **Anti-Fool Confirmation Modal**: Prompts confirmation before modifying opponents or rules mid-tournament.
+  - Updated Help modal and full multilingual support across all 5 languages (`en`, `be`, `pl`, `de`, `eo`).
 
 ### v1.1.0 (2026-09-01)
 - **GAMEPLAY / BALANCING**: Added customizable **First Move** tournament balancing settings:
