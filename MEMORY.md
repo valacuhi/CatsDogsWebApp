@@ -9,7 +9,7 @@
 | Key | Value |
 |---|---|
 | **Name** | CatDogs AI Workbench |
-| **Current Version** | v1.2.3 |
+| **Current Version** | v1.2.4 |
 | **Type** | Full-stack web app (FastAPI backend + vanilla JS frontend) |
 | **Port** | 8004 |
 | **VPS** | `debian@15.204.82.82` → `/var/www/catdogs` |
@@ -162,6 +162,15 @@ Owner: `www-data:www-data` | Service: `catdogs.service` (systemd)
 ---
 
 ## Version History
+
+### v1.2.4 (2026-09-01)
+- **UI / 12x4 SQUARE GEOMETRY**: Fixed cell height calculation for 12x4 mode. Both `15x3` and `12x4` share the exact same cell dimension (`min(60px, calc((72vh - 120px) / 15))` with `aspect-ratio: 1 / 1`), ensuring individual tiles in `12x4` are the exact same size as `15x3` while making the grid naturally wider and shorter.
+- **UI / MINIMAX DEPTH DIFFICULTY TIERS**: Added inline color-coded badges and real-time visual tiers directly in the slider header line with zero extra space:
+  - `Depth 1–2 (Green #10b981)`: `1 (Very Easy 😊)` / `2 (Easy 🟢)`
+  - `Depth 3–5 (Indigo #6366f1)`: `3 (Balanced ⚡)` / `4 (Default 🎯)` / `5 (Challenging 🧠)`
+  - `Depth 6–7 (Rose #ec4899)`: `6 (Hard 🌸)` / `7 (Master 🌹 ~3s)`
+  - `Depth 8–9 (Crimson Red #ef4444)`: `8 (Extreme 🔥 ~25s)` / `9 (Grandmaster ⚠️ min!)`
+  - Translated across all 5 languages.
 
 ### v1.2.3 (2026-09-01)
 - **GAMEPLAY / HUMAN WALL PLACEMENT**: Added dedicated interactive **Wall Placement Mode** for the `1 Player Wall` rule preset:

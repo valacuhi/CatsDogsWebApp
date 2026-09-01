@@ -307,10 +307,43 @@ body {
     font-weight: 600;
 }
 
+.slider-val.depth-tier-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.12rem 0.42rem;
+    border-radius: var(--radius-sm);
+    transition: all 0.15s ease;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+}
+.depth-tier-badge.tier-green {
+    background: rgba(16, 185, 129, 0.15);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.4);
+}
+.depth-tier-badge.tier-indigo {
+    background: rgba(99, 102, 241, 0.15);
+    color: #818cf8;
+    border: 1px solid rgba(99, 102, 241, 0.4);
+}
+.depth-tier-badge.tier-rose {
+    background: rgba(236, 72, 153, 0.15);
+    color: #ec4899;
+    border: 1px solid rgba(236, 72, 153, 0.4);
+}
+.depth-tier-badge.tier-red {
+    background: rgba(239, 68, 68, 0.18);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.5);
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.35);
+}
+
 .custom-slider {
     width: 100%;
     accent-color: var(--primary);
     cursor: pointer;
+    transition: accent-color 0.15s ease;
 }
 
 /* Switch */
@@ -522,10 +555,12 @@ body {
         grid-template-columns: repeat(3, min(60px, calc((72vh - 120px) / 15)));
     }
     .grid-12x4 {
-        grid-template-columns: repeat(4, min(60px, calc((72vh - 120px) / 12)));
+        grid-template-columns: repeat(4, min(60px, calc((72vh - 120px) / 15)));
     }
     .cell {
         height: min(60px, calc((72vh - 120px) / 15));
+        aspect-ratio: 1 / 1;
+        width: 100%;
         font-size: min(1.5rem, calc((72vh - 120px) / 22));
     }
 }
@@ -828,10 +863,14 @@ body {
     .grid-12x4 {
         grid-template-columns: repeat(4, min(
             calc((100vw - 40px) / 4),
-            calc((58svh - 120px) / 12)
+            calc((58svh - 120px) / 15)
         ));
     }
-    .cell { font-size: clamp(0.9rem, 5vw, 1.4rem); }
+    .cell {
+        aspect-ratio: 1 / 1;
+        width: 100%;
+        font-size: clamp(0.9rem, 5vw, 1.4rem);
+    }
 
     /* Modal fits phone */
     .modal-content { max-height: 92vh; }

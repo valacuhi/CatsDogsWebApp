@@ -27,6 +27,17 @@ const TRANSLATIONS = {
         swapToast: "🔄 Roles Swapped!",
         aiKeptToast: "🐾 AI Kept Role",
         wallPlacementPrompt: "🦴 Move 1: Place Bone Wall between 2 cells",
+        depthTiers: {
+            1: "1 (Very Easy 😊)",
+            2: "2 (Easy 🟢)",
+            3: "3 (Balanced ⚡)",
+            4: "4 (Default 🎯)",
+            5: "5 (Challenging 🧠)",
+            6: "6 (Hard 🌸)",
+            7: "7 (Master 🌹 ~3s)",
+            8: "8 (Extreme 🔥 ~25s)",
+            9: "9 (Grandmaster ⚠️ min!)"
+        },
         rulesPresets: {
             easy: "Easy",
             medium: "Medium",
@@ -130,6 +141,17 @@ const TRANSLATIONS = {
         swapToast: "🔄 Ролі памяняліся!",
         aiKeptToast: "🐾 ШІ захаваў ролю",
         wallPlacementPrompt: "🦴 Ход 1: Пастаўце костку паміж двума клеткамі",
+        depthTiers: {
+            1: "1 (Вельмі лёгкі 😊)",
+            2: "2 (Лёгкі 🟢)",
+            3: "3 (Збалансаваны ⚡)",
+            4: "4 (Па змаўчанні 🎯)",
+            5: "5 (Складаны 🧠)",
+            6: "6 (Цяжкі 🌸)",
+            7: "7 (Майстар 🌹 ~3с)",
+            8: "8 (Экстрым 🔥 ~25с)",
+            9: "9 (Гросмайстар ⚠️ хв!)"
+        },
         rulesPresets: {
             easy: "Лёгкі",
             medium: "Сярэдні",
@@ -198,6 +220,17 @@ const TRANSLATIONS = {
         swapToast: "🔄 Zamiana ról!",
         aiKeptToast: "🐾 AI zachowało rolę",
         wallPlacementPrompt: "🦴 Ruch 1: Postaw kość między dwoma polami",
+        depthTiers: {
+            1: "1 (Bardzo łatwy 😊)",
+            2: "2 (Łatwy 🟢)",
+            3: "3 (Zrównoważony ⚡)",
+            4: "4 (Domyślny 🎯)",
+            5: "5 (Wymagający 🧠)",
+            6: "6 (Trudny 🌸)",
+            7: "7 (Mistrz 🌹 ~3s)",
+            8: "8 (Ekstremalny 🔥 ~25s)",
+            9: "9 (Arcymistrz ⚠️ min!)"
+        },
         rulesPresets: {
             easy: "Łatwy",
             medium: "Średni",
@@ -266,6 +299,17 @@ const TRANSLATIONS = {
         swapToast: "🔄 Rollen getauscht!",
         aiKeptToast: "🐾 KI behält Rolle",
         wallPlacementPrompt: "🦴 Zug 1: Platziere Knochenwand zwischen 2 Feldern",
+        depthTiers: {
+            1: "1 (Sehr einfach 😊)",
+            2: "2 (Einfach 🟢)",
+            3: "3 (Ausgewogen ⚡)",
+            4: "4 (Standard 🎯)",
+            5: "5 (Anspruchsvoll 🧠)",
+            6: "6 (Schwer 🌸)",
+            7: "7 (Meister 🌹 ~3s)",
+            8: "8 (Extrem 🔥 ~25s)",
+            9: "9 (Großmeister ⚠️ Min!)"
+        },
         rulesPresets: {
             easy: "Einfach",
             medium: "Mittel",
@@ -334,6 +378,17 @@ const TRANSLATIONS = {
         swapToast: "🔄 Roloj interŝanĝitaj!",
         aiKeptToast: "🐾 AI konservis rolon",
         wallPlacementPrompt: "🦴 Movo 1: Metu Ostan Muron inter 2 ĉeloj",
+        depthTiers: {
+            1: "1 (Tre facila 😊)",
+            2: "2 (Facila 🟢)",
+            3: "3 (Ekvilibra ⚡)",
+            4: "4 (Defaŭlta 🎯)",
+            5: "5 (Defia 🧠)",
+            6: "6 (Malfacila 🌸)",
+            7: "7 (Majstro 🌹 ~3s)",
+            8: "8 (Ekstrema 🔥 ~25s)",
+            9: "9 (Grandmajstro ⚠️ min!)"
+        },
         rulesPresets: {
             easy: "Facila",
             medium: "Meza",
@@ -861,6 +916,8 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('i18n-label-fallback').textContent = dict.labelFallback;
         document.getElementById('i18n-modal-title').textContent = dict.modalTitle;
         document.getElementById('i18n-modal-body').innerHTML = dict.modalBody;
+        updateMinimaxSliderUI(p1DepthSlider, p1DepthVal);
+        updateMinimaxSliderUI(p2DepthSlider, p2DepthVal);
         updateDynamicMainButton();
     }
 
@@ -894,12 +951,35 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.target === helpModal) helpModal.style.display = 'none';
     });
 
+    function updateMinimaxSliderUI(slider, valEl) {
+        if (!slider || !valEl) return;
+        const d = parseInt(slider.value, 10);
+        const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
+        const tierText = (dict.depthTiers && dict.depthTiers[d]) || `${d}`;
+        valEl.textContent = tierText;
+        valEl.className = 'slider-val depth-tier-badge';
+        
+        if (d <= 2) {
+            valEl.classList.add('tier-green');
+            slider.style.accentColor = '#10b981';
+        } else if (d <= 5) {
+            valEl.classList.add('tier-indigo');
+            slider.style.accentColor = '#6366f1';
+        } else if (d <= 7) {
+            valEl.classList.add('tier-rose');
+            slider.style.accentColor = '#ec4899';
+        } else {
+            valEl.classList.add('tier-red');
+            slider.style.accentColor = '#ef4444';
+        }
+    }
+
     // Sliders & Input Synchronization
-    p1DepthSlider.addEventListener('input', (e) => p1DepthVal.textContent = e.target.value);
+    p1DepthSlider.addEventListener('input', () => updateMinimaxSliderUI(p1DepthSlider, p1DepthVal));
     p1MctsSlider.addEventListener('input', (e) => p1MctsVal.textContent = e.target.value);
     p1TempSlider.addEventListener('input', (e) => p1TempVal.textContent = e.target.value);
 
-    p2DepthSlider.addEventListener('input', (e) => p2DepthVal.textContent = e.target.value);
+    p2DepthSlider.addEventListener('input', () => updateMinimaxSliderUI(p2DepthSlider, p2DepthVal));
     p2MctsSlider.addEventListener('input', (e) => p2MctsVal.textContent = e.target.value);
     p2TempSlider.addEventListener('input', (e) => p2TempVal.textContent = e.target.value);
 

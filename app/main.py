@@ -22,7 +22,7 @@ from app.schemas import (
     UpdateOpponentsRequest, AISuggestionRequest, GameStateResponse
 )
 
-app = FastAPI(title="Cats vs Dogs AI Workbench API", version="1.2.3")
+app = FastAPI(title="Cats vs Dogs AI Workbench API", version="1.2.4")
 
 app.add_middleware(
     CORSMiddleware,
