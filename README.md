@@ -7,7 +7,7 @@
 
 > 🌐 **Try it Live (Online 24/7)**: You can test the application immediately in your browser without any installation: **[http://15.204.82.82/catdogs/](http://15.204.82.82/catdogs/)**
 
-![CatsDogsWebApp Overview](CatsDogsWebApp-overview.png)
+![CatsDogsWebApp Overview](CatsDogsWebApp-overview.png?v=1.2.4)
 
 
 A modern, high-performance, mobile-responsive **Tic-Tac-Toe AI Workbench** featuring tactile **Minesweeper-inspired 3D beveled tiles** in Light Mode, **embossed mechanical slate tiles** in Dark Mode, multiple AI engines (Minimax Alpha-Beta, Monte Carlo Tree Search, and OpenRouter LLMs), interactive sound effects, multilingual UI support, and customizable tournament play.
@@ -18,9 +18,11 @@ A modern, high-performance, mobile-responsive **Tic-Tac-Toe AI Workbench** featu
 ## 🎮 How to Play
 
 ### 1. Game Overview
-- **Board Grid**: Classic 3x3 Tic-Tac-Toe layout.
+- **Board Grid Variants**: 
+  - **15x3 Grid**: Connect 4 tokens vertically, or 3 tokens horizontally/diagonally to win!
+  - **12x4 Grid**: Connect 4 tokens in any direction (horizontal, vertical, diagonal) to win!
 - **Players**: Cats (🐱) vs Dogs (🐶). 
-- **Objective**: Get 3 in a row horizontally, vertically, or diagonally to win the round!
+- **Objective**: Be the first to complete a winning line of connected tokens!
 
 ### 2. Player Configurations
 Choose who controls Player 1 (Cats) and Player 2 (Dogs):
