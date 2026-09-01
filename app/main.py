@@ -22,7 +22,7 @@ from app.schemas import (
     UpdateOpponentsRequest, AISuggestionRequest, GameStateResponse
 )
 
-app = FastAPI(title="Cats vs Dogs AI Workbench API", version="1.2.1")
+app = FastAPI(title="Cats vs Dogs AI Workbench API", version="1.2.2")
 
 app.add_middleware(
     CORSMiddleware,
@@ -482,7 +482,11 @@ if os.path.exists(os.path.join(BASE_DIR, "static", "css")):
     app.mount("/css", StaticFiles(directory=os.path.join(BASE_DIR, "static", "css")), name="css")
 if os.path.exists(os.path.join(BASE_DIR, "static", "js")):
     app.mount("/js", StaticFiles(directory=os.path.join(BASE_DIR, "static", "js")), name="js")
-if os.path.exists(os.path.join(BASE_DIR, "static", "audio")):
+if os.path.exists(os.path.join(BASE_DIR, "static", "Audio")):
+    app.mount("/Audio", StaticFiles(directory=os.path.join(BASE_DIR, "static", "Audio")), name="Audio")
+    app.mount("/audio", StaticFiles(directory=os.path.join(BASE_DIR, "static", "Audio")), name="audio")
+elif os.path.exists(os.path.join(BASE_DIR, "static", "audio")):
+    app.mount("/Audio", StaticFiles(directory=os.path.join(BASE_DIR, "static", "audio")), name="Audio")
     app.mount("/audio", StaticFiles(directory=os.path.join(BASE_DIR, "static", "audio")), name="audio")
 
 @app.get("/")

@@ -21,7 +21,7 @@
             <div class="header-brand">
                 <div class="brand-logo">🐱🐶</div>
                 <div>
-                    <h1 class="brand-title">Cats vs Dogs <span class="badge-tag">v1.2.1</span></h1>
+                    <h1 class="brand-title">Cats vs Dogs <span class="badge-tag">v1.2.2</span></h1>
                     <p class="brand-subtitle" id="i18n-subtitle">Tic-Tac-Toe AI Platform</p>
                 </div>
             </div>
@@ -62,11 +62,20 @@
                 <div class="panel-section">
                     <h2 class="section-title" id="i18n-title-config">⚙️ Configuration</h2>
                     
-                    <!-- Tournament & Rules Card (Unified Group) -->
+                    <!-- Rules Card (Unified Group w/ Presets & Reset) -->
                     <div class="rules-card">
                         <div class="rules-card-header">
-                            <span class="rules-card-title" id="i18n-title-rules">🏆 Tournament &amp; Rules</span>
-                            <button id="btn-reset-tourney" class="btn-reset-card" title="Restart Tournament (Reset Scores & Apply Rules)">🔄 <span id="i18n-btn-reset">Reset</span></button>
+                            <span class="rules-card-title" id="i18n-title-rules">🏆 Rules</span>
+                            <div class="rules-header-controls">
+                                <select id="rules-preset-select" class="custom-select rules-preset-select" title="Preset Quick-Select">
+                                    <option value="easy" selected>Easy</option>
+                                    <option value="medium">Medium</option>
+                                    <option value="advanced">Advanced</option>
+                                    <option value="profi">Profi</option>
+                                    <option value="custom">Custom</option>
+                                </select>
+                                <button id="btn-reset-tourney" class="btn-reset-card" title="Restart Tournament (Reset Scores & Apply Rules)">🔄 <span id="i18n-btn-reset">Reset</span></button>
+                            </div>
                         </div>
                         <div class="rules-card-body">
                             <!-- Variant -->
@@ -382,18 +391,19 @@
         </main>
     </div>
 
-    <!-- Confirmation Modal Dialog for Mid-Tournament Changes -->
+    <!-- 3-Option Confirmation Modal Dialog for Mid-Tournament Changes -->
     <div id="confirm-modal" class="modal-overlay" style="display: none;">
         <div class="modal-content glass-card confirm-modal-box">
             <div class="modal-header">
-                <h3 id="confirm-modal-title">⚠️ Tournament Setting Change</h3>
+                <h3 id="confirm-modal-title">⚠️ Tournament Rules Change</h3>
                 <button id="btn-close-confirm" class="close-btn">&times;</button>
             </div>
             <div class="modal-body">
-                <p id="confirm-modal-msg">A tournament is in progress. Apply new settings and restart?</p>
+                <p id="confirm-modal-msg">Tournament is in progress. How would you like to apply these new settings?</p>
                 <div class="confirm-btn-row">
-                    <button id="btn-confirm-yes" class="btn btn-primary">✅ Apply &amp; Reset</button>
-                    <button id="btn-confirm-no" class="btn btn-secondary">❌ Cancel</button>
+                    <button id="btn-confirm-reset" class="btn btn-primary" title="Apply rules and reset tournament score to 0–0">🔄 Apply &amp; Reset (0–0)</button>
+                    <button id="btn-confirm-continue" class="btn btn-secondary" title="Apply rules for next match and keep current score">▶️ Apply &amp; Continue Score</button>
+                    <button id="btn-confirm-cancel" class="btn btn-secondary" title="Cancel change and keep current settings">❌ Cancel</button>
                 </div>
             </div>
         </div>

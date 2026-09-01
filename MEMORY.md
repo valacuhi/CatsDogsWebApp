@@ -9,7 +9,7 @@
 | Key | Value |
 |---|---|
 | **Name** | CatDogs AI Workbench |
-| **Current Version** | v1.2.1 |
+| **Current Version** | v1.2.2 |
 | **Type** | Full-stack web app (FastAPI backend + vanilla JS frontend) |
 | **Port** | 8004 |
 | **VPS** | `debian@15.204.82.82` → `/var/www/catdogs` |
@@ -162,6 +162,15 @@ Owner: `www-data:www-data` | Service: `catdogs.service` (systemd)
 ---
 
 ## Version History
+
+### v1.2.2 (2026-09-01)
+- **UI / RULES PRESETS**: Renamed card to `🏆 Rules` and added inline Presets dropdown (`Easy [Default]`, `Medium`, `Advanced`, `Profi`, `Custom`) with bidirectional sync.
+- **UI / 3-OPTION MODAL & ROLLBACK FIX**: Upgraded confirmation modal to 3 explicit options: `[🔄 Apply & Reset (0–0)]`, `[▶️ Apply & Continue Score]`, and `[❌ Cancel]`. Fixed bug by caching active values and instantly rolling back select elements on Cancel.
+- **UI / ZERO HEIGHT JUMP**: Set fixed rigid height (`52px; box-sizing: border-box;`) on `.unified-header-bar` and simplified action button labels (`🎮 Start`, `⏸️ Pause`, `▶️ Resume`, `▶️ Next Round`), completely eliminating layout shifts and vertical board jumping.
+- **AUDIO / MOVE SOUNDS**: Restored genuine cat meow and dog bark audio files (`cat_turn_01.mp3`...`cat_turn_09.mp3`, `dog_turn_01.mp3`...`dog_turn_03.mp3`) with case-insensitive FastAPI static routing.
+- **AI / NO-SWAP FEEDBACK**: Added floating HUD badge `[🐾 AI Kept Role]` and real-time log entry when AI evaluates opening and retains original role.
+- **LOGGING**: Real-Time Log prints rich rules configuration at the start of each round.
+- **INTERACTION**: Enabled double-click / 2nd click on board to advance to the next round immediately.
 
 ### v1.2.1 (2026-09-01)
 - **UI / HEADER RESTORATION**: Restored exact polished header design from v1.0.9 / 09-17 screenshot: `.glass-card` header container, `🐱🐶` logo icon badge, gradient version tag `v1.2.1`, clean icon buttons, and green status pill.
