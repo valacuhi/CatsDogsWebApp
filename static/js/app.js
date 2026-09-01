@@ -26,6 +26,7 @@ const TRANSLATIONS = {
         quickNextRoundPrompt: "Next Round Here",
         swapToast: "🔄 Roles Swapped!",
         aiKeptToast: "🐾 AI Kept Role",
+        wallPlacementPrompt: "🦴 Move 1: Place Bone Wall between 2 cells",
         rulesPresets: {
             easy: "Easy",
             medium: "Medium",
@@ -84,7 +85,7 @@ const TRANSLATIONS = {
             <ul>
                 <li><strong>Straight Lines</strong>: A single bone wall between two adjacent cells blocks horizontal and vertical winning lines.</li>
                 <li><strong>Diagonal Streaks</strong>: A diagonal line is <strong>only blocked</strong> if two or more bones meet at that shared corner vertex (a walled corner junction).</li>
-                <li><strong>Wall Modes</strong>: Choose between 0 Walls, 1 Random Wall, 3 Random Walls, or Tactical Player Placement.</li>
+                <li><strong>1 Player Wall Placement</strong>: Player 1 places a Bone Wall on Move 1 (click any grid border or tap 2 adjacent cells), then Player 2 makes their opening move!</li>
             </ul>
             <h3>🤖 AI Competitors</h3>
             <ul>
@@ -96,7 +97,6 @@ const TRANSLATIONS = {
             <ul>
                 <li><strong>Quick-Start on Idle Board</strong>: Click any tile before starting or double-click to start immediately!</li>
                 <li><strong>Double-Click to Advance</strong>: After a round ends, double-click any tile to launch the next round instantly.</li>
-                <li><strong>Dynamic Button</strong>: Use the header action button to Start, Pause, Resume, or advance rounds.</li>
                 <li><strong>Restart Button (🔄)</strong>: Located in the Rules header to reset scores to 0–0 and apply rules.</li>
             </ul>
             <h3>📧 Contact</h3>
@@ -129,6 +129,7 @@ const TRANSLATIONS = {
         quickNextRoundPrompt: "Наступны раунд тут",
         swapToast: "🔄 Ролі памяняліся!",
         aiKeptToast: "🐾 ШІ захаваў ролю",
+        wallPlacementPrompt: "🦴 Ход 1: Пастаўце костку паміж двума клеткамі",
         rulesPresets: {
             easy: "Лёгкі",
             medium: "Сярэдні",
@@ -196,6 +197,7 @@ const TRANSLATIONS = {
         quickNextRoundPrompt: "Następna runda tutaj",
         swapToast: "🔄 Zamiana ról!",
         aiKeptToast: "🐾 AI zachowało rolę",
+        wallPlacementPrompt: "🦴 Ruch 1: Postaw kość między dwoma polami",
         rulesPresets: {
             easy: "Łatwy",
             medium: "Średni",
@@ -263,6 +265,7 @@ const TRANSLATIONS = {
         quickNextRoundPrompt: "Hier nächste Runde",
         swapToast: "🔄 Rollen getauscht!",
         aiKeptToast: "🐾 KI behält Rolle",
+        wallPlacementPrompt: "🦴 Zug 1: Platziere Knochenwand zwischen 2 Feldern",
         rulesPresets: {
             easy: "Einfach",
             medium: "Mittel",
@@ -330,6 +333,7 @@ const TRANSLATIONS = {
         quickNextRoundPrompt: "Sekva rundo ĉi tie",
         swapToast: "🔄 Roloj interŝanĝitaj!",
         aiKeptToast: "🐾 AI konservis rolon",
+        wallPlacementPrompt: "🦴 Movo 1: Metu Ostan Muron inter 2 ĉeloj",
         rulesPresets: {
             easy: "Facila",
             medium: "Meza",
@@ -483,6 +487,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let aiStepTimeout = null;
     let quickStartTimeout = null;
     let pendingQuickStartMove = null;
+    let selectedWallCell = null; // { r, c } for 2-cell wall tap selection
 
     let catWins = 0;
     let dogWins = 0;
@@ -717,6 +722,9 @@ document.addEventListener('DOMContentLoaded', () => {
             } else if (type === 'swap') {
                 playSynthBeep(640, 0.18, 'triangle');
                 setTimeout(() => playSynthBeep(880, 0.22, 'sine'), 80);
+                return;
+            } else if (type === 'wall_placed') {
+                playSynthBeep(320, 0.18, 'sawtooth');
                 return;
             }
 
@@ -1010,6 +1018,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (aiStepTimeout) clearTimeout(aiStepTimeout);
         isProcessing = false;
         isPaused = false;
+        selectedWallCell = null;
         btnMainAction.disabled = true;
         setMatchState('playing');
         hideQuickStartChip();
@@ -1111,16 +1120,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 executeAIStep();
             }, 750);
         } else {
-            setStatus('Ready for Human Move', 'idle');
-            if (centaurCheck.checked) {
-                triggerCentaurAutoHint();
+            if (gameState.wall_placement_pending) {
+                setStatus('Place Bone Wall Move 1', 'idle');
+            } else {
+                setStatus('Ready for Human Move', 'idle');
+                if (centaurCheck.checked) {
+                    triggerCentaurAutoHint();
+                }
             }
         }
     }
 
     // Centaur Auto-Hint
     async function triggerCentaurAutoHint() {
-        if (!currentSessionId || isProcessing || !gameState) return;
+        if (!currentSessionId || isProcessing || !gameState || gameState.wall_placement_pending) return;
         try {
             const res = await fetch('api/game/ai-suggest', {
                 method: 'POST',
@@ -1160,7 +1173,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (gameState.last_action_log) {
                 addLog(gameState.last_action_log, 'move');
-                if (gameState.last_action_log.includes("Pie Rule Swap")) {
+                if (gameState.last_action_log.includes("Bone Wall")) {
+                    playSound('wall_placed');
+                } else if (gameState.last_action_log.includes("Pie Rule Swap")) {
                     triggerSwapVisualNotification();
                 } else {
                     if (prevPieAvailable && !gameState.pie_rule_available && !gameState.pie_swapped) {
@@ -1181,50 +1196,143 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Render 3D Bone Walls
+    // Wall Slot Click Handler (Human Player Wall Placement)
+    async function handleWallSlotClick(r1, c1, r2, c2) {
+        if (!currentSessionId || isProcessing || isPaused) return;
+        isProcessing = true;
+        playSound('wall_placed');
+        try {
+            const res = await fetch('api/game/place-wall', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    session_id: currentSessionId,
+                    r1, c1, r2, c2
+                })
+            });
+            if (!res.ok) throw new Error(`Wall placement failed (${res.status})`);
+            gameState = await res.json();
+            selectedWallCell = null;
+            if (gameState.last_action_log) {
+                addLog(gameState.last_action_log, 'move');
+            }
+            renderBoard();
+            updateUI();
+        } catch (err) {
+            addLog(`Wall placement error: ${err.message}`, 'fallback');
+        } finally {
+            isProcessing = false;
+            checkAndScheduleAITurn();
+        }
+    }
+
+    // Render 3D Bone Walls & Interactive Wall Slots
     function renderWalls() {
-        if (!gameState || !gameState.walls) return;
+        if (!gameState) return;
         
-        gridContainer.querySelectorAll('.bone-wall-h, .bone-wall-v').forEach(el => el.remove());
+        gridContainer.querySelectorAll('.bone-wall-h, .bone-wall-v, .wall-slot-h, .wall-slot-v').forEach(el => el.remove());
 
         const rows = gameState.rows;
         const cols = gameState.cols;
+        const containerRect = gridContainer.getBoundingClientRect();
+        const currentTurn = gameState.current_turn;
+        const currentAgent = currentTurn === 1 ? p1Type.value : p2Type.value;
+        const isHumanTurn = currentAgent === 'Human';
 
-        gameState.walls.forEach(w => {
-            const [r1, c1, r2, c2] = w;
-            const wallEl = document.createElement('div');
-            
-            const cell1 = gridContainer.querySelector(`.cell[data-row="${r1}"][data-col="${c1}"]`);
-            const cell2 = gridContainer.querySelector(`.cell[data-row="${r2}"][data-col="${c2}"]`);
-            
-            if (!cell1 || !cell2) return;
-
-            const rect1 = cell1.getBoundingClientRect();
-            const rect2 = cell2.getBoundingClientRect();
-            const containerRect = gridContainer.getBoundingClientRect();
-
-            if (r1 === r2) {
-                wallEl.className = 'bone-wall-v';
-                const minC = Math.min(c1, c2);
-                const leftCell = gridContainer.querySelector(`.cell[data-row="${r1}"][data-col="${minC}"]`);
-                const leftRect = leftCell.getBoundingClientRect();
+        // 1. Render Placed Bone Walls
+        if (gameState.walls) {
+            gameState.walls.forEach(w => {
+                const [r1, c1, r2, c2] = w;
+                const wallEl = document.createElement('div');
                 
-                wallEl.style.left = `${leftRect.right - containerRect.left}px`;
-                wallEl.style.top = `${leftRect.top - containerRect.top}px`;
-                wallEl.style.height = `${leftRect.height}px`;
-            } else {
-                wallEl.className = 'bone-wall-h';
-                const minR = Math.min(r1, r2);
-                const topCell = gridContainer.querySelector(`.cell[data-row="${minR}"][data-col="${c1}"]`);
-                const topRect = topCell.getBoundingClientRect();
+                const cell1 = gridContainer.querySelector(`.cell[data-row="${r1}"][data-col="${c1}"]`);
+                const cell2 = gridContainer.querySelector(`.cell[data-row="${r2}"][data-col="${c2}"]`);
+                
+                if (!cell1 || !cell2) return;
 
-                wallEl.style.top = `${topRect.bottom - containerRect.top}px`;
-                wallEl.style.left = `${topRect.left - containerRect.left}px`;
-                wallEl.style.width = `${topRect.width}px`;
+                const rect1 = cell1.getBoundingClientRect();
+                const rect2 = cell2.getBoundingClientRect();
+
+                if (r1 === r2) {
+                    wallEl.className = 'bone-wall-v';
+                    const minC = Math.min(c1, c2);
+                    const leftCell = gridContainer.querySelector(`.cell[data-row="${r1}"][data-col="${minC}"]`);
+                    const leftRect = leftCell.getBoundingClientRect();
+                    
+                    wallEl.style.left = `${leftRect.right - containerRect.left}px`;
+                    wallEl.style.top = `${leftRect.top - containerRect.top}px`;
+                    wallEl.style.height = `${leftRect.height}px`;
+                } else {
+                    wallEl.className = 'bone-wall-h';
+                    const minR = Math.min(r1, r2);
+                    const topCell = gridContainer.querySelector(`.cell[data-row="${minR}"][data-col="${c1}"]`);
+                    const topRect = topCell.getBoundingClientRect();
+
+                    wallEl.style.top = `${topRect.bottom - containerRect.top}px`;
+                    wallEl.style.left = `${topRect.left - containerRect.left}px`;
+                    wallEl.style.width = `${topRect.width}px`;
+                }
+
+                gridContainer.appendChild(wallEl);
+            });
+        }
+
+        // 2. Render Interactive Edge Slots for Human Wall Placement
+        if (gameState.wall_placement_pending && isHumanTurn && gameState.winner === 0 && !gameState.is_draw) {
+            const existingWalls = new Set((gameState.walls || []).map(w => {
+                const p1 = `${w[0]},${w[1]}`;
+                const p2 = `${w[2]},${w[3]}`;
+                return p1 < p2 ? `${p1}-${p2}` : `${p2}-${p1}`;
+            }));
+
+            // Horizontal slots (between (r, c) and (r+1, c))
+            for (let r = 0; r < rows - 1; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const key = `${r},${c}-${r+1},${c}`;
+                    if (existingWalls.has(key)) continue;
+
+                    const topCell = gridContainer.querySelector(`.cell[data-row="${r}"][data-col="${c}"]`);
+                    if (!topCell) continue;
+                    const topRect = topCell.getBoundingClientRect();
+
+                    const slotEl = document.createElement('div');
+                    slotEl.className = 'wall-slot-h';
+                    slotEl.style.top = `${topRect.bottom - containerRect.top}px`;
+                    slotEl.style.left = `${topRect.left - containerRect.left}px`;
+                    slotEl.style.width = `${topRect.width}px`;
+                    slotEl.title = `Place Bone Wall 🦴 between (${r},${c}) and (${r+1},${c})`;
+                    slotEl.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        handleWallSlotClick(r, c, r + 1, c);
+                    });
+                    gridContainer.appendChild(slotEl);
+                }
             }
 
-            gridContainer.appendChild(wallEl);
-        });
+            // Vertical slots (between (r, c) and (r, c+1))
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols - 1; c++) {
+                    const key = `${r},${c}-${r},${c+1}`;
+                    if (existingWalls.has(key)) continue;
+
+                    const leftCell = gridContainer.querySelector(`.cell[data-row="${r}"][data-col="${c}"]`);
+                    if (!leftCell) continue;
+                    const leftRect = leftCell.getBoundingClientRect();
+
+                    const slotEl = document.createElement('div');
+                    slotEl.className = 'wall-slot-v';
+                    slotEl.style.left = `${leftRect.right - containerRect.left}px`;
+                    slotEl.style.top = `${leftRect.top - containerRect.top}px`;
+                    slotEl.style.height = `${leftRect.height}px`;
+                    slotEl.title = `Place Bone Wall 🦴 between (${r},${c}) and (${r},${c+1})`;
+                    slotEl.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        handleWallSlotClick(r, c, r, c + 1);
+                    });
+                    gridContainer.appendChild(slotEl);
+                }
+            }
+        }
     }
 
     // Render Board Grid
@@ -1260,6 +1368,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (gameState.winning_line) {
                     const isWinCell = gameState.winning_line.some(([wr, wc]) => wr === r && wc === c);
                     if (isWinCell) cell.classList.add('winning-cell');
+                }
+
+                // Two-Cell Tap Selection Highlighting for Wall Placement
+                if (gameState.wall_placement_pending && selectedWallCell) {
+                    if (selectedWallCell.r === r && selectedWallCell.c === c) {
+                        cell.classList.add('wall-selected');
+                    } else if (Math.abs(selectedWallCell.r - r) + Math.abs(selectedWallCell.c - c) === 1) {
+                        cell.classList.add('wall-adjacent-target');
+                    }
                 }
 
                 cell.addEventListener('click', () => handleCellClick(r, c));
@@ -1449,7 +1566,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 }, 2000);
             }
         } else {
-            currentPlayerText.textContent = isCatTurn ? 'Cat 🐱' : 'Dog 🐶';
+            if (gameState.wall_placement_pending) {
+                const pName = isCatTurn ? 'Cat 🐱' : 'Dog 🐶';
+                currentPlayerText.textContent = `${pName} (Place Bone Wall 🦴)`;
+            } else {
+                currentPlayerText.textContent = isCatTurn ? 'Cat 🐱' : 'Dog 🐶';
+            }
             btnSuggest.disabled = false;
         }
     }
@@ -1520,6 +1642,32 @@ document.addEventListener('DOMContentLoaded', () => {
         if (currentAgent !== 'Human') {
             addLog(`Wait for AI (${currentAgent}) move...`, 'sys');
             return;
+        }
+
+        // Two-Cell Tap Selection for Wall Placement
+        if (gameState.wall_placement_pending) {
+            if (!selectedWallCell) {
+                selectedWallCell = { r, c };
+                renderBoard();
+                addLog(`🦴 Selected (${r}, ${c}). Click an adjacent neighbor cell to place the Bone Wall.`, 'sys');
+                return;
+            } else {
+                const r0 = selectedWallCell.r;
+                const c0 = selectedWallCell.c;
+                if (r0 === r && c0 === c) {
+                    selectedWallCell = null;
+                    renderBoard();
+                    return;
+                } else if (Math.abs(r0 - r) + Math.abs(c0 - c) === 1) {
+                    await handleWallSlotClick(r0, c0, r, c);
+                    return;
+                } else {
+                    selectedWallCell = { r, c };
+                    renderBoard();
+                    addLog(`🦴 Switched selection to (${r}, ${c}). Click an adjacent neighbor cell.`, 'sys');
+                    return;
+                }
+            }
         }
 
         isProcessing = true;
@@ -1606,6 +1754,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (aiStepTimeout) clearTimeout(aiStepTimeout);
         isProcessing = false;
         isPaused = false;
+        selectedWallCell = null;
         catWins = 0;
         dogWins = 0;
         tournamentRound = 0;
@@ -1623,7 +1772,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // AI Hint Button
     btnSuggest.addEventListener('click', async () => {
-        if (!currentSessionId || isProcessing) return;
+        if (!currentSessionId || isProcessing || (gameState && gameState.wall_placement_pending)) return;
         try {
             const res = await fetch('api/game/ai-suggest', {
                 method: 'POST',

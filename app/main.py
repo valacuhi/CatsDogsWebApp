@@ -22,7 +22,7 @@ from app.schemas import (
     UpdateOpponentsRequest, AISuggestionRequest, GameStateResponse
 )
 
-app = FastAPI(title="Cats vs Dogs AI Workbench API", version="1.2.2")
+app = FastAPI(title="Cats vs Dogs AI Workbench API", version="1.2.3")
 
 app.add_middleware(
     CORSMiddleware,
@@ -234,7 +234,10 @@ def place_wall(req: WallPlacementRequest):
         raise HTTPException(status_code=400, detail="Invalid wall placement coordinates.")
     
     session.wall_placement_pending = False
-    session.last_log = f"Player placed Bone Wall 🦴 between ({req.r1}, {req.c1}) and ({req.r2}, {req.c2})."
+    current_p = game.current_turn
+    game.current_turn = 2 if current_p == 1 else 1
+    game.move_count += 1
+    session.last_log = f"Player {current_p} placed Bone Wall 🦴 between ({req.r1}, {req.c1}) and ({req.r2}, {req.c2})."
     
     dict_res = game.to_dict()
     dict_res.update({
@@ -299,7 +302,10 @@ def execute_ai_step(req: MoveRequest):
         best_edge = min(all_edges, key=lambda e: abs(e[0] - center_r) + abs(e[1] - center_c))
         game.add_wall(best_edge[0], best_edge[1], best_edge[2], best_edge[3])
         session.wall_placement_pending = False
-        session.last_log = f"P{current_player} ({agent.name}) placed Bone Wall 🦴 at ({best_edge[0]},{best_edge[1]})-({best_edge[2]},{best_edge[3]})."
+        current_p = game.current_turn
+        game.current_turn = 2 if current_p == 1 else 1
+        game.move_count += 1
+        session.last_log = f"P{current_p} ({agent.name}) placed Bone Wall 🦴 at ({best_edge[0]},{best_edge[1]})-({best_edge[2]},{best_edge[3]})."
         dict_res = game.to_dict()
         dict_res.update({
             "session_id": req.session_id,

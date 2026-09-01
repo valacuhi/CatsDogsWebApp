@@ -9,7 +9,7 @@
 | Key | Value |
 |---|---|
 | **Name** | CatDogs AI Workbench |
-| **Current Version** | v1.2.2 |
+| **Current Version** | v1.2.3 |
 | **Type** | Full-stack web app (FastAPI backend + vanilla JS frontend) |
 | **Port** | 8004 |
 | **VPS** | `debian@15.204.82.82` → `/var/www/catdogs` |
@@ -162,6 +162,13 @@ Owner: `www-data:www-data` | Service: `catdogs.service` (systemd)
 ---
 
 ## Version History
+
+### v1.2.3 (2026-09-01)
+- **GAMEPLAY / HUMAN WALL PLACEMENT**: Added dedicated interactive **Wall Placement Mode** for the `1 Player Wall` rule preset:
+  - **Edge Slots (Desktop)**: Interactive clickable horizontal (`.wall-slot-h`) and vertical (`.wall-slot-v`) edge targets between all cells with golden glowing 3D Bone hover preview (`🦴`).
+  - **Two-Cell Tap (Mobile/Touch)**: Tapping any cell highlights it in gold; tapping an adjacent neighbor cell immediately places the Bone Wall on their shared border.
+  - **Turn Progression**: Placing the Bone Wall counts as Move 1 and immediately transitions the turn to Player 2 (Dog) to place the first stone.
+  - **Asset Paths**: Normalized all static asset links for direct file (`file://`) and reverse-proxy deployment.
 
 ### v1.2.2 (2026-09-01)
 - **UI / RULES PRESETS**: Renamed card to `🏆 Rules` and added inline Presets dropdown (`Easy [Default]`, `Medium`, `Advanced`, `Profi`, `Custom`) with bidirectional sync.
