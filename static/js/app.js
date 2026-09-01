@@ -6,6 +6,7 @@ const TRANSLATIONS = {
         titleConfig: "⚙️ Configuration",
         labelVariant: "Board Variant",
         labelTournament: "Tournament Target",
+        labelFirstMove: "First Move",
         labelAutoAdvance: "⚡ Auto-Advance Rounds",
         labelHintMode: "Hint Mode",
         labelP1Type: "Agent Type",
@@ -18,6 +19,17 @@ const TRANSLATIONS = {
         titleLog: "📊 Real-Time Log",
         labelLatency: "Latency",
         labelFallback: "Fallback",
+        piePrompt: "🥧 <strong>Pie Rule Active:</strong> Cat made opening move. Swap marks or continue as Dog?",
+        btnPieSwap: "Swap Move",
+        btnPieKeep: "Keep Dog",
+        firstMoveOptions: {
+            loser_alt: "Loser Starts (Alt on Draw)",
+            cat: "Cats (Player 1)",
+            dog: "Dogs (Player 2)",
+            alternate: "Alternate Rounds",
+            random: "Random (50/50)",
+            pie: "Pie Rule (Adv. Swap)"
+        },
         modalTitle: "📖 Cats vs Dogs Game & Interface Guide",
         modalBody: `
             <h3>🎮 Game Rules & Tournaments</h3>
@@ -25,6 +37,13 @@ const TRANSLATIONS = {
                 <li><strong>15x3 Grid Variant</strong>: Connect 4 tokens vertically, or 3 tokens horizontally/diagonally to win.</li>
                 <li><strong>12x4 Grid Variant</strong>: Connect 4 tokens in any direction (horizontal, vertical, diagonal) to win.</li>
                 <li><strong>Tournament Mode</strong>: Play best-of rounds (1, 3, 5, 7, 11 wins) to determine the overall Champion!</li>
+            </ul>
+            <h3>⚖️ First Move &amp; Balancing Rules</h3>
+            <ul>
+                <li><strong>Loser Starts (Alt on Draw)</strong>: Round 1 starts with Cat. Subsequent rounds are started by the previous round's loser (or alternated if the round was a draw). Counteracts first-player advantage!</li>
+                <li><strong>Alternate Rounds</strong>: Strict alternation round by round (Cat, Dog, Cat...).</li>
+                <li><strong>Random (50/50)</strong>: Randomly selects who opens each round.</li>
+                <li><strong>Pie Rule (Swap)</strong>: Cat places opening stone. Dog can choose to either make a regular move or <em>Swap</em> (take Cat's opening stone as Dog's mark, forcing Cat to move second). AI players evaluate position strength and swap automatically.</li>
             </ul>
             <h3>🤖 AI Competitors</h3>
             <ul>
@@ -50,6 +69,7 @@ const TRANSLATIONS = {
         titleConfig: "⚙️ Канфігурацыя",
         labelVariant: "Варыянт дошкі",
         labelTournament: "Колькасць Раўндаў",
+        labelFirstMove: "Першы ход",
         labelAutoAdvance: "⚡ Аўта-Пераход Раундаў",
         labelHintMode: "Рэжым Падказак",
         labelP1Type: "Тып Гульца 1",
@@ -62,6 +82,17 @@ const TRANSLATIONS = {
         titleLog: "📊 Журнал Падзей",
         labelLatency: "Затрымка",
         labelFallback: "Рэзерв",
+        piePrompt: "🥧 <strong>Правіла пірага (Pie Rule):</strong> Кот зрабіў першы ход. Пераняць ход ці застацца Сабакам?",
+        btnPieSwap: "Пераняць ход",
+        btnPieKeep: "Застацца Сабакам",
+        firstMoveOptions: {
+            loser_alt: "Хто прайграў (чаргаванне пры нічыёй)",
+            cat: "Каты (Гулец 1)",
+            dog: "Сабакі (Гулец 2)",
+            alternate: "Па чарзе",
+            random: "Выпадкова (50/50)",
+            pie: "Правіла пірага (Pie Rule)"
+        },
         modalTitle: "📖 Інструкцыя і Правілы Cats vs Dogs",
         modalBody: `
             <h3>🎮 Правілы Гульні і Турніры</h3>
@@ -69,6 +100,13 @@ const TRANSLATIONS = {
                 <li><strong>Варыянт 15x3</strong>: Злучыце 4 па вертыкалі або 3 па гарызанталі/дыяганалі, каб перамагчы.</li>
                 <li><strong>Варыянт 12x4</strong>: Злучыце 4 у любым напрамку (гарызанталь, вертыкаль, дыяганаль).</li>
                 <li><strong>Рэжым Турніру</strong>: Згуляйце адну гульню ці серыю гульняў (да 3, 5, 7, 11 перамог), каб вызначыць чэмпіёна!</li>
+            </ul>
+            <h3>⚖️ Правілы Першага Ходу і Балансу</h3>
+            <ul>
+                <li><strong>Хто прайграў (чаргаванне пры нічыёй)</strong>: Першы раунд пачынае Кот. Далей пачынае той, хто прайграў папярэдні раунд (або чаргуюцца пры нічыёй). Ухіляе перавагу першага ходу!</li>
+                <li><strong>Па чарзе</strong>: Строгае чаргаванне кожны раунд (Кот, Сабака, Кот...).</li>
+                <li><strong>Выпадкова (50/50)</strong>: Выпадковы выбар пачатковага гульца.</li>
+                <li><strong>Правіла пірага (Pie Rule)</strong>: Кот робіць першы ход. Сабака мае выбар: зрабіць звычайны ход або <em>Пераняць ход</em> (забраць сабе пачатковы ход Ката). ШІ ацэньвае пазіцыю і аўтаматычна робіць абмен пры моцным ходзе.</li>
             </ul>
             <h3>🤖 Тыпы ШІ</h3>
             <ul>
@@ -93,6 +131,7 @@ const TRANSLATIONS = {
         titleConfig: "⚙️ Konfiguracja",
         labelVariant: "Wariant Planszy",
         labelTournament: "Cel Turnieju",
+        labelFirstMove: "Pierwszy ruch",
         labelAutoAdvance: "⚡ Auto-Awanse Rund",
         labelHintMode: "Tryb Podpowiedzi",
         labelP1Type: "Typ Gracza 1",
@@ -105,6 +144,17 @@ const TRANSLATIONS = {
         titleLog: "📊 Dziennik Zdarzeń",
         labelLatency: "Opóźnienie",
         labelFallback: "Tryb Awaryjny",
+        piePrompt: "🥧 <strong>Zasada Ciasta (Pie Rule):</strong> Kot wykonał ruch otwarcia. Zamień ruchy czy graj dalej jako Pies?",
+        btnPieSwap: "Zamień ruch",
+        btnPieKeep: "Zatrzymaj Psa",
+        firstMoveOptions: {
+            loser_alt: "Przegrany zaczyna (naprzemiennie przy remisie)",
+            cat: "Koty (Gracz 1)",
+            dog: "Psy (Gracz 2)",
+            alternate: "Naprzemienne rundy",
+            random: "Losowo (50/50)",
+            pie: "Zasada ciasta (Pie Rule)"
+        },
         modalTitle: "📖 Zasady i Instrukcja Cats vs Dogs",
         modalBody: `
             <h3>🎮 Zasady i Turnieje</h3>
@@ -112,6 +162,13 @@ const TRANSLATIONS = {
                 <li><strong>Wariant 15x3</strong>: Połącz 4 tokeny pionowo lub 3 poziomo/po skosie, aby wygrać.</li>
                 <li><strong>Wariant 12x4</strong>: Połącz 4 tokeny w dowolnym kierunku (poziomo, pionowo, po skosie).</li>
                 <li><strong>Tryb Turnieju</strong>: Graj serie rund (1, 3, 5, 7, 11 wygranych), aby wyłonić Mistrza!</li>
+            </ul>
+            <h3>⚖️ Zasady Pierwszego Ruchu i Balans</h3>
+            <ul>
+                <li><strong>Przegrany zaczyna (naprzemiennie przy remisie)</strong>: Runda 1 rozpoczyna Kot. Kolejne rundy zaczyna przegrany z poprzedniej partii (lub zmiana przy remisie). Neutralizuje przewagę pierwszego ruchu!</li>
+                <li><strong>Naprzemienne rundy</strong>: Ścisła zmiana w każdej rundzie (Kot, Pies, Kot...).</li>
+                <li><strong>Losowo (50/50)</strong>: Losowy wybór gracza otwierającego.</li>
+                <li><strong>Zasada ciasta (Pie Rule)</strong>: Kot stawia pierwszy znak. Pies może wybrać: zwykły ruch lub <em>Zamianę</em> (przejęcie ruchu Kota jako własnego). AI ocenia siłę otwarcia i wykonuje zamianę przy silnej pozycji.</li>
             </ul>
             <h3>🤖 Typy AI</h3>
             <ul>
@@ -136,6 +193,7 @@ const TRANSLATIONS = {
         titleConfig: "⚙️ Konfiguration",
         labelVariant: "Spielfeld-Variante",
         labelTournament: "Turnierziel",
+        labelFirstMove: "Erster Zug",
         labelAutoAdvance: "⚡ Auto-Rundenwechsel",
         labelHintMode: "Hinweis-Modus",
         labelP1Type: "Spieler 1 Typ",
@@ -148,6 +206,17 @@ const TRANSLATIONS = {
         titleLog: "📊 Echtzeit-Protokoll",
         labelLatency: "Latenz",
         labelFallback: "Fallback",
+        piePrompt: "🥧 <strong>Kuchenregel (Pie Rule):</strong> Katze hat den Eröffnungszug gemacht. Tauschen oder als Hund weiterspielen?",
+        btnPieSwap: "Zug tauschen",
+        btnPieKeep: "Hund behalten",
+        firstMoveOptions: {
+            loser_alt: "Verlierer beginnt (Wechsel bei Remis)",
+            cat: "Katzen (Spieler 1)",
+            dog: "Hunde (Spieler 2)",
+            alternate: "Abwechselnde Runden",
+            random: "Zufällig (50/50)",
+            pie: "Kuchenregel (Pie Rule)"
+        },
         modalTitle: "📖 Cats vs Dogs Anleitung & Regeln",
         modalBody: `
             <h3>🎮 Spielregeln & Turniere</h3>
@@ -155,6 +224,13 @@ const TRANSLATIONS = {
                 <li><strong>15x3 Variante</strong>: Verbinde 4 Steine vertikal oder 3 horizontal/diagonal, um zu gewinnen.</li>
                 <li><strong>12x4 Variante</strong>: Verbinde 4 Steine in beliebiger Richtung (horizontal, vertikal, diagonal).</li>
                 <li><strong>Turnier-Modus</strong>: Spiele Runden-Serien (1, 3, 5, 7, 11 Siege), um den Champion zu ermitteln!</li>
+            </ul>
+            <h3>⚖️ Eröffnungs- &amp; Balanceregeln</h3>
+            <ul>
+                <li><strong>Verlierer beginnt (Wechsel bei Remis)</strong>: Runde 1 startet mit Katze. Folgende Runden startet der Verlierer der vorherigen Runde (bzw. Wechsel bei Remis). Gleicht den Eröffnungsvorteil aus!</li>
+                <li><strong>Abwechselnde Runden</strong>: Strikter Rundenwechsel (Katze, Hund, Katze...).</li>
+                <li><strong>Zufällig (50/50)</strong>: Zufallsauswahl für jede Runde.</li>
+                <li><strong>Kuchenregel (Pie Rule)</strong>: Katze setzt den ersten Stein. Hund kann wählen: normaler Zug oder <em>Tausch</em> (den Eröffnungsstein der Katze übernehmen). KI bewertet die Position und tauscht bei starkem Eröffnungszug automatisch.</li>
             </ul>
             <h3>🤖 KI-Typen</h3>
             <ul>
@@ -179,6 +255,7 @@ const TRANSLATIONS = {
         titleConfig: "⚙️ Konfiguro",
         labelVariant: "Tabula Varianto",
         labelTournament: "Turnira Celo",
+        labelFirstMove: "Unua Movado",
         labelAutoAdvance: "⚡ Aŭtomata Vico-Paŝo",
         labelHintMode: "Sugesta Reĝimo",
         labelP1Type: "Ludanto 1 Tipo",
@@ -191,6 +268,17 @@ const TRANSLATIONS = {
         titleLog: "📊 Viva Protokolo",
         labelLatency: "Latenco",
         labelFallback: "Reprenas",
+        piePrompt: "🥧 <strong>Kuko-Regulo (Pie Rule):</strong> Kato faris la unuan movon. Ĉu interŝanĝi aŭ daŭrigi kiel Hundo?",
+        btnPieSwap: "Interŝanĝi",
+        btnPieKeep: "Gardi Hundon",
+        firstMoveOptions: {
+            loser_alt: "Malgajninto komencas (alterne ĉe egaleco)",
+            cat: "Katoj (Ludanto 1)",
+            dog: "Hundoj (Ludanto 2)",
+            alternate: "Alternaj rundoj",
+            random: "Hazarda (50/50)",
+            pie: "Kuko-Regulo (Pie Rule)"
+        },
         modalTitle: "📖 Cats vs Dogs Reguloj kaj Gvidilo",
         modalBody: `
             <h3>🎮 Ludreguloj kaj Turniroj</h3>
@@ -198,6 +286,13 @@ const TRANSLATIONS = {
                 <li><strong>Varianto 15x3</strong>: Konektu 4 ĵetonojn vertikale aŭ 3 horizontale/diagonale por venki.</li>
                 <li><strong>Varianto 12x4</strong>: Konektu 4 ĵetonojn en iu ajn direkto (horizontale, vertikale, diagonale).</li>
                 <li><strong>Turnira Reĝimo</strong>: Ludu rundovojn (1, 3, 5, 7, 11 venkoj) por determini la Ĉampionon!</li>
+            </ul>
+            <h3>⚖️ Reguloj de Unua Movo kaj Ekvilibro</h3>
+            <ul>
+                <li><strong>Malgajninto komencas (alterne ĉe egaleco)</strong>: Rundo 1 komenciĝas per Kato. Postaj rundoj estas komencataj de la malgajninto (aŭ alternas ĉe egaleco). Forigas la avantaĝon de unua movo!</li>
+                <li><strong>Alternaj rundoj</strong>: Strikta alternado en ĉiu rundo (Kato, Hundo, Kato...).</li>
+                <li><strong>Hazarda (50/50)</strong>: Hazarda elekto de komencanto.</li>
+                <li><strong>Kuko-Regulo (Pie Rule)</strong>: Kato faras la unuan movon. Hundo povas elekti: normala movo aŭ <em>Interŝanĝi</em> (preni la movon de Kato). AI taksas la pozicion kaj aŭtomate interŝanĝas ĉe forta malfermo.</li>
             </ul>
             <h3>🤖 Tipoj de AI</h3>
             <ul>
@@ -228,7 +323,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const variantSelect = document.getElementById('variant-select');
     const tournamentTargetSelect = document.getElementById('tournament-target-select');
+    const firstMoveSelect = document.getElementById('first-move-select');
     const btnResetTourney = document.getElementById('btn-reset-tourney');
+
+    const pieRuleBanner = document.getElementById('pie-rule-banner');
+    const btnPieSwap = document.getElementById('btn-pie-swap');
+    const btnPieKeep = document.getElementById('btn-pie-keep');
 
     const autoAdvanceGroup = document.getElementById('auto-advance-group');
     const autoAdvanceCheck = document.getElementById('auto-advance-check');
@@ -309,6 +409,10 @@ document.addEventListener('DOMContentLoaded', () => {
     let catWins = 0;
     let dogWins = 0;
     let targetWins = 3;
+
+    let tournamentRound = 0;
+    let lastStarter = 1;
+    let lastWinner = 0; // 0 = draw/none, 1 = cat, 2 = dog
 
     let soundEnabled = localStorage.getItem('catdogs_sound') !== 'false';
     let currentTheme = localStorage.getItem('catdogs_theme') || 'dark';
@@ -440,6 +544,30 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('i18n-title-config').textContent = dict.titleConfig;
         document.getElementById('i18n-label-variant').textContent = dict.labelVariant;
         document.getElementById('i18n-label-tournament').textContent = dict.labelTournament;
+        if (document.getElementById('i18n-label-first-move')) {
+            document.getElementById('i18n-label-first-move').textContent = dict.labelFirstMove || "First Move";
+        }
+        if (firstMoveSelect && dict.firstMoveOptions) {
+            const currentVal = firstMoveSelect.value;
+            firstMoveSelect.innerHTML = `
+                <option value="loser_alt">${dict.firstMoveOptions.loser_alt}</option>
+                <option value="cat">${dict.firstMoveOptions.cat}</option>
+                <option value="dog">${dict.firstMoveOptions.dog}</option>
+                <option value="alternate">${dict.firstMoveOptions.alternate}</option>
+                <option value="random">${dict.firstMoveOptions.random}</option>
+                <option value="pie">${dict.firstMoveOptions.pie}</option>
+            `;
+            firstMoveSelect.value = currentVal;
+        }
+        if (document.getElementById('i18n-pie-prompt')) {
+            document.getElementById('i18n-pie-prompt').innerHTML = dict.piePrompt;
+        }
+        if (document.getElementById('i18n-btn-pie-swap')) {
+            document.getElementById('i18n-btn-pie-swap').textContent = dict.btnPieSwap;
+        }
+        if (document.getElementById('i18n-btn-pie-keep')) {
+            document.getElementById('i18n-btn-pie-keep').textContent = dict.btnPieKeep;
+        }
         document.getElementById('i18n-label-auto-advance').textContent = dict.labelAutoAdvance;
         document.getElementById('i18n-label-hint-mode').textContent = dict.labelHintMode;
         document.getElementById('i18n-label-p1-type').textContent = dict.labelP1Type;
@@ -533,6 +661,35 @@ document.addEventListener('DOMContentLoaded', () => {
         logContainer.scrollTop = logContainer.scrollHeight;
     }
 
+    // Calculate Starting Player for Round
+    function calculateStartingPlayer(isNewTournament) {
+        const mode = firstMoveSelect ? firstMoveSelect.value : 'loser_alt';
+        if (isNewTournament || tournamentRound === 0) {
+            tournamentRound = 1;
+            lastWinner = 0;
+            if (mode === 'dog') return 2;
+            if (mode === 'random') return Math.random() < 0.5 ? 1 : 2;
+            return 1; // Default Cat starts match 1 (loser_alt, alternate, pie, cat)
+        }
+
+        tournamentRound++;
+        if (mode === 'cat') return 1;
+        if (mode === 'dog') return 2;
+        if (mode === 'alternate') {
+            return (lastStarter === 1) ? 2 : 1;
+        }
+        if (mode === 'random') {
+            return Math.random() < 0.5 ? 1 : 2;
+        }
+        if (mode === 'pie') {
+            return 1; // Pie rule always starts with Cat placing opening move
+        }
+        // Default: 'loser_alt' (Loser starts, alternate on draw)
+        if (lastWinner === 1) return 2; // Dog lost, Dog starts
+        if (lastWinner === 2) return 1; // Cat lost, Cat starts
+        return (lastStarter === 1) ? 2 : 1; // Draw -> Alternate
+    }
+
     // Start New Round / Tournament
     async function startNewGame(isNewTournament = true) {
         if (aiStepTimeout) clearTimeout(aiStepTimeout);
@@ -547,10 +704,16 @@ document.addEventListener('DOMContentLoaded', () => {
             catWinsCount.textContent = '0';
             dogWinsCount.textContent = '0';
             targetWins = parseInt(tournamentTargetSelect.value, 10);
+            tournamentRound = 0;
         }
+
+        const startPlayer = calculateStartingPlayer(isNewTournament);
+        lastStarter = startPlayer;
 
         const payload = {
             variant: variantSelect.value,
+            starting_player: startPlayer,
+            first_move_mode: firstMoveSelect ? firstMoveSelect.value : 'loser_alt',
             player1_type: p1Type.value,
             player1_algorithm: p1Algo.value,
             player1_minimax_depth: parseInt(p1DepthSlider.value, 10),
@@ -591,7 +754,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (p1TypeBadge) p1TypeBadge.textContent = payload.player1_type === 'Server' ? `Server (${payload.player1_algorithm})` : payload.player1_type;
             if (p2TypeBadge) p2TypeBadge.textContent = payload.player2_type === 'Server' ? `Server (${payload.player2_algorithm})` : payload.player2_type;
 
-            addLog(`Round started (${payload.variant}). Target: ${targetWins} wins.`);
+            const starterEmoji = startPlayer === 1 ? 'Cat 🐱' : 'Dog 🐶';
+            addLog(`Round ${tournamentRound} started (${payload.variant}). First move: ${starterEmoji}. Target: ${targetWins} wins.`);
             setStatus('Ready', 'idle');
 
             renderBoard();
@@ -757,7 +921,16 @@ document.addEventListener('DOMContentLoaded', () => {
         catWinsCount.textContent = catWins;
         dogWinsCount.textContent = dogWins;
 
+        // Pie Rule Banner Visibility for Human Dog
+        const isHumanP2 = p2Type.value === 'Human';
+        if (gameState.pie_rule_available && isHumanP2 && gameState.winner === 0 && !gameState.is_draw) {
+            pieRuleBanner.style.display = 'flex';
+        } else {
+            pieRuleBanner.style.display = 'none';
+        }
+
         if (gameState.winner !== 0) {
+            lastWinner = gameState.winner;
             const winnerSymbol = gameState.winner === 1 ? 'Cat 🐱' : 'Dog 🐶';
             if (gameState.winner === 1) catWins++;
             else dogWins++;
@@ -788,6 +961,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             btnSuggest.disabled = true;
         } else if (gameState.is_draw) {
+            lastWinner = 0;
             setMatchState('round_ended');
             currentPlayerText.textContent = '🤝 Game Draw!';
             addLog('Round ended in a draw.', 'sys');
@@ -805,6 +979,38 @@ document.addEventListener('DOMContentLoaded', () => {
             btnSuggest.disabled = false;
         }
     }
+
+    // Pie Rule Button Handlers
+    btnPieSwap.addEventListener('click', async () => {
+        if (!currentSessionId || isProcessing || isPaused) return;
+        isProcessing = true;
+        playSound('dog_move');
+        try {
+            const res = await fetch('api/game/pie-swap', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ session_id: currentSessionId })
+            });
+            if (!res.ok) throw new Error(`Pie swap failed (${res.status})`);
+            gameState = await res.json();
+            if (gameState.last_action_log) {
+                addLog(gameState.last_action_log, 'move');
+            }
+            pieRuleBanner.style.display = 'none';
+            renderBoard();
+            updateUI();
+        } catch (err) {
+            addLog(`Pie Swap Error: ${err.message}`, 'fallback');
+        } finally {
+            isProcessing = false;
+            checkAndScheduleAITurn();
+        }
+    });
+
+    btnPieKeep.addEventListener('click', () => {
+        pieRuleBanner.style.display = 'none';
+        addLog('Player 2 (Dog 🐶) kept original mark and will place next stone.', 'sys');
+    });
 
     // Handle Human Cell Click
     async function handleCellClick(r, c) {
@@ -880,6 +1086,9 @@ document.addEventListener('DOMContentLoaded', () => {
         isPaused = false;
         catWins = 0;
         dogWins = 0;
+        tournamentRound = 0;
+        lastStarter = 1;
+        lastWinner = 0;
         catWinsCount.textContent = '0';
         dogWinsCount.textContent = '0';
         gameState = null;

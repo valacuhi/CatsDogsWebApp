@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cats vs Dogs - AI Tic-Tac-Toe Workbench v1.0.10</title>
+    <title>Cats vs Dogs - AI Tic-Tac-Toe Workbench v1.1.0</title>
     <meta name="description" content="Modern AI Tic-Tac-Toe experimentation workbench comparing Minimax, MCTS, and OpenRouter LLMs.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,7 +23,7 @@
             <div class="header-brand">
                 <div class="brand-logo">🐱🐶</div>
                 <div>
-                    <h1 class="brand-title">Cats vs Dogs <span class="badge-tag">v1.0.10</span></h1>
+                    <h1 class="brand-title">Cats vs Dogs <span class="badge-tag">v1.1.0</span></h1>
                     <p class="brand-subtitle" id="i18n-subtitle">Tic-Tac-Toe AI Platform</p>
                 </div>
             </div>
@@ -86,6 +86,19 @@
                             </select>
                             <button id="btn-reset-tourney" class="icon-btn" title="Restart Tournament (Reset Scores)">🔄</button>
                         </div>
+                    </div>
+
+                    <!-- First Move Mode (Tournament Balancing & Pie Rule) -->
+                    <div class="form-group">
+                        <label for="first-move-select" id="i18n-label-first-move">First Move</label>
+                        <select id="first-move-select" class="custom-select">
+                            <option value="loser_alt" selected>Loser Starts (Alt on Draw)</option>
+                            <option value="cat">Cats (Player 1)</option>
+                            <option value="dog">Dogs (Player 2)</option>
+                            <option value="alternate">Alternate Rounds</option>
+                            <option value="random">Random (50/50)</option>
+                            <option value="pie">Pie Rule (Adv. Swap)</option>
+                        </select>
                     </div>
 
                     <!-- Autoplay Switch (Shown ONLY if two non-humans play!) -->
@@ -275,6 +288,15 @@
                             <span id="p2-type-badge" class="player-badge">Server</span>
                         </div>
                         <span class="avatar">🐶</span>
+                    </div>
+                </div>
+
+                <!-- Pie Rule Prompt Banner (Hidden by default, displayed only on Move 1 for Human Player 2) -->
+                <div id="pie-rule-banner" class="pie-rule-banner" style="display: none;">
+                    <span class="pie-banner-text" id="i18n-pie-prompt">🥧 <strong>Pie Rule:</strong> Cat made opening move. Swap marks or continue as Dog?</span>
+                    <div class="pie-btn-row">
+                        <button id="btn-pie-swap" class="btn btn-pie-swap" title="Swap: Take Cat's opening move as Dog's mark!">🔄 <span id="i18n-btn-pie-swap">Swap Move</span></button>
+                        <button id="btn-pie-keep" class="btn btn-pie-keep" title="Keep: Continue as Dog and pick a cell">🐾 <span id="i18n-btn-pie-keep">Keep Dog</span></button>
                     </div>
                 </div>
 

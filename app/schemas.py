@@ -30,11 +30,16 @@ class NewGameRequest(BaseModel):
     centaur_mode: bool = Field(default=False)
     tournament_target: int = Field(default=3, ge=1, le=11)
     auto_advance: bool = Field(default=True)
+    starting_player: int = Field(default=1, ge=1, le=2)
+    first_move_mode: str = Field(default="loser_alt", description="loser_alt, cat, dog, alternate, random, pie")
 
 class MoveRequest(BaseModel):
     session_id: str
     row: Optional[int] = None
     col: Optional[int] = None
+
+class PieSwapRequest(BaseModel):
+    session_id: str
 
 class AISuggestionRequest(BaseModel):
     session_id: str
@@ -52,6 +57,9 @@ class GameStateResponse(BaseModel):
     winner: int
     winning_line: Optional[List[Tuple[int, int]]] = None
     is_draw: bool
+    move_count: int = 0
+    pie_swapped: bool = False
+    pie_rule_available: bool = False
     last_action_log: Optional[str] = None
     last_latency_ms: Optional[float] = None
     fallback_used: Optional[str] = None

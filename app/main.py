@@ -16,9 +16,9 @@ if BASE_DIR not in sys.path:
 
 from game_logic import GameState
 from agents import MinimaxAgent, MCTSAgent, LLMAgent
-from app.schemas import NewGameRequest, MoveRequest, AISuggestionRequest, GameStateResponse
+from app.schemas import NewGameRequest, MoveRequest, PieSwapRequest, AISuggestionRequest, GameStateResponse
 
-app = FastAPI(title="Cats vs Dogs AI Workbench API", version="1.0.10")
+app = FastAPI(title="Cats vs Dogs AI Workbench API", version="1.1.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -52,13 +52,24 @@ class GameSession:
     def __init__(self, session_id: str, req: NewGameRequest):
         self.session_id = session_id
         self.config = req
+        start_p = req.starting_player if req.starting_player in (1, 2) else 1
         if req.variant == "12x4":
-            self.game = GameState(rows=12, cols=4, win_v=4, win_h=4, win_d=4)
+            self.game = GameState(rows=12, cols=4, win_v=4, win_h=4, win_d=4, starting_player=start_p)
         else:
-            self.game = GameState(rows=15, cols=3, win_v=4, win_h=3, win_d=3)
-        self.last_log = "Game initialized. Player 1 (Cat) turn."
+            self.game = GameState(rows=15, cols=3, win_v=4, win_h=3, win_d=3, starting_player=start_p)
+        p_name = "Cat 🐱" if start_p == 1 else "Dog 🐶"
+        self.last_log = f"Game initialized. {p_name} makes the first move."
         self.last_latency_ms = 0.0
         self.fallback_used = None
+
+    def is_pie_available(self) -> bool:
+        return (
+            self.config.first_move_mode == "pie"
+            and self.game.move_count == 1
+            and not self.game.pie_swapped
+            and self.game.current_turn == 2
+            and self.game.check_win()[0] == 0
+        )
 
 sessions: Dict[str, GameSession] = {}
 
@@ -130,6 +141,7 @@ def create_game(req: NewGameRequest):
     dict_res = session.game.to_dict()
     dict_res.update({
         "session_id": session_id,
+        "pie_rule_available": session.is_pie_available(),
         "last_action_log": session.last_log,
         "last_latency_ms": session.last_latency_ms,
         "fallback_used": session.fallback_used
@@ -167,6 +179,29 @@ def execute_ai_step(req: MoveRequest):
         raise HTTPException(status_code=500, detail="Could not instantiate AI agent.")
 
     t0 = time.time()
+
+    # Intelligent AI decision for Pie Rule Swap
+    if session.is_pie_available() and current_player == 2:
+        # Evaluate if opening move is in a dominant position (e.g. center column)
+        last_r, last_c = game.last_move if game.last_move else (0, 0)
+        is_center_col = (game.cols == 3 and last_c == 1) or (game.cols == 4 and last_c in (1, 2))
+        is_center_row = (game.rows // 4 <= last_r <= (game.rows * 3) // 4)
+        
+        # If advantageous position, AI executes the swap
+        if is_center_col and is_center_row:
+            game.pie_swap()
+            session.last_latency_ms = round((time.time() - t0) * 1000, 2)
+            session.last_log = f"P2 ({agent.name}) evaluated opening move at ({last_r}, {last_c}) as strong and executed Pie Rule Swap! Cat 🐱 to move."
+            dict_res = game.to_dict()
+            dict_res.update({
+                "session_id": req.session_id,
+                "pie_rule_available": False,
+                "last_action_log": session.last_log,
+                "last_latency_ms": session.last_latency_ms,
+                "fallback_used": None
+            })
+            return dict_res
+
     try:
         move = agent.get_move(game, current_player)
     except Exception as e:
@@ -175,6 +210,7 @@ def execute_ai_step(req: MoveRequest):
         dict_res = game.to_dict()
         dict_res.update({
             "session_id": req.session_id,
+            "pie_rule_available": session.is_pie_available(),
             "last_action_log": session.last_log,
             "last_latency_ms": session.last_latency_ms,
             "fallback_used": "FAILED"
@@ -193,6 +229,32 @@ def execute_ai_step(req: MoveRequest):
     dict_res = game.to_dict()
     dict_res.update({
         "session_id": req.session_id,
+        "pie_rule_available": session.is_pie_available(),
+        "last_action_log": session.last_log,
+        "last_latency_ms": session.last_latency_ms,
+        "fallback_used": session.fallback_used
+    })
+    return dict_res
+
+@app.post("/api/game/pie-swap", response_model=GameStateResponse)
+def execute_pie_swap(req: PieSwapRequest):
+    if req.session_id not in sessions:
+        raise HTTPException(status_code=404, detail="Game session not found.")
+    session = sessions[req.session_id]
+    game = session.game
+    if session.config.first_move_mode != "pie":
+        raise HTTPException(status_code=400, detail="Pie rule is not enabled for this game.")
+    if not game.pie_swap():
+        raise HTTPException(status_code=400, detail="Pie swap is only available on Move 1.")
+    
+    session.last_log = "Pie Rule executed: Player 2 (Dog 🐶) swapped opening stone! Cat 🐱 turn."
+    session.last_latency_ms = 0.0
+    session.fallback_used = None
+    
+    dict_res = game.to_dict()
+    dict_res.update({
+        "session_id": req.session_id,
+        "pie_rule_available": False,
         "last_action_log": session.last_log,
         "last_latency_ms": session.last_latency_ms,
         "fallback_used": session.fallback_used
@@ -236,6 +298,7 @@ def execute_move(req: MoveRequest):
     dict_res = game.to_dict()
     dict_res.update({
         "session_id": req.session_id,
+        "pie_rule_available": session.is_pie_available(),
         "last_action_log": session.last_log,
         "last_latency_ms": session.last_latency_ms,
         "fallback_used": session.fallback_used

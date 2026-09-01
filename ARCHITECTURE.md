@@ -1,6 +1,6 @@
 # Cats vs Dogs — Technical Architecture & Code Guide
 
-> **Version:** 1.0.10 · **Stack:** Python / FastAPI / uvicorn / Vanilla JS · **VPS:** Debian 12 @ 15.204.82.82:8004
+> **Version:** 1.1.0 · **Stack:** Python / FastAPI / uvicorn / Vanilla JS · **VPS:** Debian 12 @ 15.204.82.82:8004
 
 ---
 
@@ -196,6 +196,15 @@ A variable called `matchState` has 4 possible values. The same single button cha
 | `'playing'` | ⏸️ Pause Match | sets `isPaused = true` |
 | `'paused'` | ▶️ Continue Match | sets `isPaused = false`, resumes AI loop |
 | `'round_ended'` | ▶️ Next Round | calls `startNewGame(false)` (keeps scores) |
+
+### First Move Modes & Tournament Balancing
+
+The workbench supports 6 configurable first-move modes to balance tournament play:
+1. `loser_alt` (**Default**): Round 1 starts with Cat. Subsequent rounds are started by the previous round's loser (alternates on draw).
+2. `cat` / `dog`: Fixed starter.
+3. `alternate`: Strict round-by-round rotation.
+4. `random`: 50/50 randomized opener.
+5. `pie`: Classic **Pie Rule (Swap)**. Cat places opening move (Move 1). Dog can either make a regular move or call `POST /api/game/pie-swap` to convert the opening stone to Dog's mark (forcing Cat to play as second mover).
 
 ---
 

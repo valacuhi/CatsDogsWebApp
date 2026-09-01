@@ -29,8 +29,14 @@ Choose who controls Player 1 (Cats) and Player 2 (Dogs):
 - **🎲 Server AI (MCTS)**: Stochastic Monte Carlo Tree Search algorithm with configurable simulation iterations.
 - **🧠 OpenRouter LLM**: AI driven by cutting-edge Large Language Models via OpenRouter API (requires an API key).
 
-### 3. Tournament Mode & Controls
-- **Single Match vs. Tournament**: Toggle tournament mode to play best-of-N matches (e.g. Best of 3, 5, or 10).
+### 3. Tournament Mode & Balancing Rules
+- **Single Match vs. Tournament**: Toggle tournament mode to play best-of-N matches (e.g. Best of 3, 5, 7, or 11 wins).
+- **First Move Balancing (Fair Play Options)**:
+  - `Loser Starts (Alt on Draw)` (**Default**): Cat opens Round 1; following rounds are started by the previous loser (or alternated on draw) to neutralize first-player advantage.
+  - `Cats` / `Dogs`: Fixed starting party.
+  - `Alternate Rounds`: Strict rotation (Cat → Dog → Cat...).
+  - `Random (50/50)`: Randomly chooses who opens each match.
+  - `Pie Rule (Adv. Swap)`: Cat plays Move 1; Dog can choose to swap moves or continue as Dog.
 - **Match Controls**:
   - `🎮 Start Tournament` / `▶️ Next Round`: Advances the game round by round while preserving cumulative tournament scores.
   - `⏸️ Pause Match` / `▶️ Continue Match`: Pause or resume continuous automated AI vs. AI battles.

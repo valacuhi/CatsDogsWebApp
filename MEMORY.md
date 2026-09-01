@@ -9,7 +9,7 @@
 | Key | Value |
 |---|---|
 | **Name** | CatDogs AI Workbench |
-| **Current Version** | v1.0.10 |
+| **Current Version** | v1.1.0 |
 | **Type** | Full-stack web app (FastAPI backend + vanilla JS frontend) |
 | **Port** | 8004 |
 | **VPS** | `debian@15.204.82.82` → `/var/www/catdogs` |
@@ -162,6 +162,16 @@ Owner: `www-data:www-data` | Service: `catdogs.service` (systemd)
 ---
 
 ## Version History
+
+### v1.1.0 (2026-09-01)
+- **GAMEPLAY / BALANCING**: Added customizable **First Move** tournament balancing settings:
+  - `Loser Starts (Alt on Draw)` (Default): Match 1 starts with Cat; subsequent matches start with the previous match's loser (alternates on draw).
+  - `Cats (Player 1)` / `Dogs (Player 2)`: Fixed starter.
+  - `Alternate Rounds`: Strict round-by-round rotation.
+  - `Random (50/50)`: Random round opener.
+  - `Pie Rule (Adv. Swap)`: Cat plays Move 1; Dog can choose to swap marks or play normally. AI players evaluate opening strength and swap automatically.
+- **BACKEND / API**: Added `starting_player` & `first_move_mode` to `NewGameRequest`, `GameState.pie_swap()`, and `POST /api/game/pie-swap`.
+- **UI / i18n**: Integrated interactive Pie Rule prompt banner for Human players, updated Help modal and UI strings across all 5 languages (`en`, `be`, `pl`, `de`, `eo`).
 
 ### v1.0.10 (2026-09-01)
 - **UI/UX**: Re-architected playfield board into a modern polished retro Minesweeper 3D beveled design in Light Mode (silver-slate sunken recess, raised beveled tiles, depressed/sunken played tiles).

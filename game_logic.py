@@ -2,7 +2,7 @@ import math
 import random
 
 class GameState:
-    def __init__(self, rows=15, cols=3, win_v=4, win_h=3, win_d=3):
+    def __init__(self, rows=15, cols=3, win_v=4, win_h=3, win_d=3, starting_player=1):
         self.rows = rows
         self.cols = cols
         self.win_v = win_v
@@ -10,19 +10,42 @@ class GameState:
         self.win_d = win_d
         # 0 = Empty, 1 = Cat (Player 1), 2 = Dog (Player 2 / AI)
         self.board = [[0 for _ in range(self.cols)] for _ in range(self.rows)]
-        self.current_turn = 1 # 1 always starts (Cat)
+        self.current_turn = starting_player
         self.last_move = None
+        self.move_count = 0
+        self.pie_swapped = False
 
     def reset(self, starting_player=1):
         self.board = [[0 for _ in range(self.cols)] for _ in range(self.rows)]
         self.current_turn = starting_player
         self.last_move = None
+        self.move_count = 0
+        self.pie_swapped = False
 
     def make_move(self, r: int, c: int, player: int) -> bool:
         if 0 <= r < self.rows and 0 <= c < self.cols and self.board[r][c] == 0:
             self.board[r][c] = player
             self.last_move = (r, c)
+            self.move_count += 1
             return True
+        return False
+
+    def pie_swap(self) -> bool:
+        """
+        Executes the Pie Rule (Swap).
+        Available only when exactly 1 move has been made on the board (by Player 1).
+        Converts the opening stone to Player 2's mark (2), and passes the turn to Player 1 (1).
+        """
+        if self.move_count != 1 or self.pie_swapped:
+            return False
+        for r in range(self.rows):
+            for c in range(self.cols):
+                if self.board[r][c] != 0:
+                    self.board[r][c] = 2
+                    self.current_turn = 1
+                    self.last_move = (r, c)
+                    self.pie_swapped = True
+                    return True
         return False
 
     def check_win(self):
@@ -137,5 +160,7 @@ class GameState:
             "last_move": self.last_move,
             "winner": winner,
             "winning_line": winning_line,
-            "is_draw": self.is_draw() and winner == 0
+            "is_draw": self.is_draw() and winner == 0,
+            "move_count": self.move_count,
+            "pie_swapped": self.pie_swapped
         }
