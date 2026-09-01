@@ -317,7 +317,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Fetch OpenRouter Models
     async function loadModelsConfig() {
         try {
-            const res = await fetch('/api/config');
+            const res = await fetch('api/config');
             if (!res.ok) return;
             const data = await res.json();
             const models = data.openrouter_models || [];
@@ -368,18 +368,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Available: 01-04, 06-09 (05 is missing from Audio folder)
                 const pool = [1, 2, 3, 4, 6, 7, 8, 9];
                 const idx = pool[Math.floor(Math.random() * pool.length)];
-                soundFile = `/static/audio/cat_turn_0${idx}.mp3`;
+                soundFile = `static/audio/cat_turn_0${idx}.mp3`;
             } else if (type === 'dog_move') {
                 const idx = Math.floor(Math.random() * 3) + 1;
-                soundFile = `/static/audio/dog_turn_0${idx}.mp3`;
+                soundFile = `static/audio/dog_turn_0${idx}.mp3`;
             } else if (type === 'cat_win') {
-                soundFile = '/static/audio/cat_win_round_01.mp3';
+                soundFile = 'static/audio/cat_win_round_01.mp3';
             } else if (type === 'dog_win') {
-                soundFile = '/static/audio/dog_win_round_01.mp3';
+                soundFile = 'static/audio/dog_win_round_01.mp3';
             } else if (type === 'tourney_cat_win') {
-                soundFile = '/static/audio/cat_win_tournament_01.mp3';
+                soundFile = 'static/audio/cat_win_tournament_01.mp3';
             } else if (type === 'tourney_dog_win') {
-                soundFile = '/static/audio/dog_win_tournament_01.mp3';
+                soundFile = 'static/audio/dog_win_tournament_01.mp3';
             }
 
             if (soundFile) {
@@ -578,7 +578,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             setStatus('Initializing...', 'thinking');
-            const res = await fetch('/api/game/new', {
+            const res = await fetch('api/game/new', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
@@ -634,7 +634,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function triggerCentaurAutoHint() {
         if (!currentSessionId || isProcessing || !gameState) return;
         try {
-            const res = await fetch('/api/game/ai-suggest', {
+            const res = await fetch('api/game/ai-suggest', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ session_id: currentSessionId })
@@ -660,7 +660,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const currentTurn = gameState.current_turn;
 
         try {
-            const res = await fetch('/api/game/step-ai', {
+            const res = await fetch('api/game/step-ai', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ session_id: currentSessionId })
@@ -822,7 +822,7 @@ document.addEventListener('DOMContentLoaded', () => {
         playSound(currentTurn === 1 ? 'cat_move' : 'dog_move');
 
         try {
-            const res = await fetch('/api/game/move', {
+            const res = await fetch('api/game/move', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -894,7 +894,7 @@ document.addEventListener('DOMContentLoaded', () => {
     btnSuggest.addEventListener('click', async () => {
         if (!currentSessionId || isProcessing) return;
         try {
-            const res = await fetch('/api/game/ai-suggest', {
+            const res = await fetch('api/game/ai-suggest', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ session_id: currentSessionId })

@@ -9,7 +9,7 @@
 | Key | Value |
 |---|---|
 | **Name** | CatDogs AI Workbench |
-| **Current Version** | v1.0.6 |
+| **Current Version** | v1.0.10 |
 | **Type** | Full-stack web app (FastAPI backend + vanilla JS frontend) |
 | **Port** | 8004 |
 | **VPS** | `debian@15.204.82.82` → `/var/www/catdogs` |
@@ -162,6 +162,11 @@ Owner: `www-data:www-data` | Service: `catdogs.service` (systemd)
 ---
 
 ## Version History
+
+### v1.0.10 (2026-09-01)
+- **UI/UX**: Re-architected playfield board into a modern polished retro Minesweeper 3D beveled design in Light Mode (silver-slate sunken recess, raised beveled tiles, depressed/sunken played tiles).
+- **UI/UX**: Added embossed dark-slate mechanical 3D tile aesthetics for Dark Mode with metallic highlight bevels and tactile click depression.
+- **UI/UX**: Refined cell gaps, 3D border-radius, interactive `:active` tile depression, and drop-shadows on emoji marks.
 
 ### v1.0.6 (2026-07-30)
 - **FIX**: `OPENROUTER_API_KEY` now correctly deployed to VPS via `deploy_catdogs.sh`

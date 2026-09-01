@@ -16,10 +16,17 @@
     --text-main: #f8fafc;
     --text-muted: #94a3b8;
     
-    --grid-bg: rgba(15, 23, 42, 0.95);
-    --cell-bg: rgba(30, 41, 59, 0.85);
-    --cell-border: rgba(255, 255, 255, 0.1);
-    --cell-hover: rgba(99, 102, 241, 0.3);
+    /* Dark Mode Embossed Mechanical 3D Board & Tiles */
+    --grid-bg: #0b1120;
+    --grid-border-tl: rgba(0, 0, 0, 0.8);
+    --grid-border-br: rgba(255, 255, 255, 0.12);
+    --cell-bg: linear-gradient(145deg, #1e293b 0%, #151f32 100%);
+    --cell-bevel-tl: rgba(255, 255, 255, 0.22);
+    --cell-bevel-br: rgba(0, 0, 0, 0.65);
+    --cell-hover: linear-gradient(145deg, #25334d 0%, #1a263c 100%);
+    --cell-taken-bg: #0a0f1d;
+    --cell-taken-border: rgba(255, 255, 255, 0.07);
+    --cell-taken-inset: inset 2px 2px 5px rgba(0, 0, 0, 0.7);
     --shadow: rgba(0, 0, 0, 0.4);
 }
 
@@ -41,11 +48,17 @@
     --text-main: #0f172a;
     --text-muted: #475569;
     
-    /* Dark slate cell background in Light Mode for 100% Dog and Cat emoji face contrast */
-    --grid-bg: #1e293b;
-    --cell-bg: rgba(30, 41, 59, 0.85);
-    --cell-border: rgba(255, 255, 255, 0.15);
-    --cell-hover: rgba(99, 102, 241, 0.3);
+    /* Modern Polished Retro Minesweeper 3D Board & Tiles */
+    --grid-bg: #cbd5e1;
+    --grid-border-tl: #94a3b8;
+    --grid-border-br: #ffffff;
+    --cell-bg: linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%);
+    --cell-bevel-tl: #ffffff;
+    --cell-bevel-br: #94a3b8;
+    --cell-hover: linear-gradient(145deg, #ffffff 0%, #ecf0f5 100%);
+    --cell-taken-bg: #cbd5e1;
+    --cell-taken-border: #94a3b8;
+    --cell-taken-inset: inset 2px 2px 4px rgba(0, 0, 0, 0.15);
     --shadow: rgba(0, 0, 0, 0.1);
 }
 
@@ -413,11 +426,15 @@ body {
 
 .grid-container {
     display: grid;
-    gap: 4px;
+    gap: 3px;
     background: var(--grid-bg);
-    padding: 8px;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border-glass);
+    padding: 6px;
+    border-radius: 8px;
+    border-top: 3px solid var(--grid-border-tl);
+    border-left: 3px solid var(--grid-border-tl);
+    border-right: 3px solid var(--grid-border-br);
+    border-bottom: 3px solid var(--grid-border-br);
+    box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.15);
 }
 
 @media (min-width: 1024px) {
@@ -441,28 +458,50 @@ body {
 
 .cell {
     background: var(--cell-bg);
-    border: 1px solid var(--cell-border);
-    border-radius: var(--radius-sm);
+    border-top: 2.5px solid var(--cell-bevel-tl);
+    border-left: 2.5px solid var(--cell-bevel-tl);
+    border-right: 2.5px solid var(--cell-bevel-br);
+    border-bottom: 2.5px solid var(--cell-bevel-br);
+    border-radius: 4px;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     user-select: none;
-    transition: all 0.15s ease;
+    transition: background 0.15s ease, transform 0.08s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 .cell:hover:not(.taken) {
     background: var(--cell-hover);
-    border-color: var(--primary);
-    transform: scale(1.04);
+    transform: translateY(-1px);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
 }
-.cell.taken { cursor: default; }
+.cell:active:not(.taken) {
+    border-top: 2.5px solid var(--cell-bevel-br);
+    border-left: 2.5px solid var(--cell-bevel-br);
+    border-right: 2.5px solid var(--cell-bevel-tl);
+    border-bottom: 2.5px solid var(--cell-bevel-tl);
+    transform: translateY(1px);
+    box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.2);
+}
+.cell.taken {
+    cursor: default;
+    background: var(--cell-taken-bg);
+    border: 1.5px solid var(--cell-taken-border);
+    box-shadow: var(--cell-taken-inset);
+    transform: none;
+}
+.cell.taken.cat, .cell.taken.dog {
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.15));
+}
 
 .cell.last-move {
-    box-shadow: inset 0 0 0 2px var(--accent-warning);
+    outline: 2px solid var(--accent-warning);
+    outline-offset: -2px;
 }
 
 .cell.winning-cell {
-    background: rgba(16, 185, 129, 0.35) !important;
+    background: rgba(16, 185, 129, 0.45) !important;
     border-color: var(--accent-win) !important;
     animation: winPulse 0.8s infinite alternate;
 }

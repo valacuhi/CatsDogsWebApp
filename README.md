@@ -10,7 +10,7 @@
 ![CatsDogsWebApp Overview](CatsDogsWebApp-overview.png)
 
 
-A modern, high-performance, mobile-responsive **Tic-Tac-Toe AI Workbench** featuring multiple AI engines (Minimax Alpha-Beta, Monte Carlo Tree Search, and OpenRouter LLMs), interactive sound effects, multilingual UI support, and customizable tournament play.
+A modern, high-performance, mobile-responsive **Tic-Tac-Toe AI Workbench** featuring tactile **Minesweeper-inspired 3D beveled tiles** in Light Mode, **embossed mechanical slate tiles** in Dark Mode, multiple AI engines (Minimax Alpha-Beta, Monte Carlo Tree Search, and OpenRouter LLMs), interactive sound effects, multilingual UI support, and customizable tournament play.
 
 
 ---
@@ -37,7 +37,8 @@ Choose who controls Player 1 (Cats) and Player 2 (Dogs):
   - `🔄 Reset`: Resets current board and tournament scores to 0-0.
 - **Hint Mode (`💡`)**: Click the hint bulb anytime during a game to see the optimal move recommended by Minimax AI.
 
-### 4. Audio & Customization
+### 4. Tactile 3D Board & Customization
+- **Modern Polished Retro 3D Board**: Minesweeper-style 3D beveled tiles in Light Mode and embossed mechanical slate tiles in Dark Mode with tactile click-down feedback.
 - Dynamic sound effects for moves, cat wins, dog wins, draws, and tournament victories.
 - Built-in Web Audio API synthesizer fallback if audio files are omitted.
 - Multilingual support: 🇬🇧 English, 🇧🇾 Belarusian, 🇵🇱 Polish, 🇩🇪 German, 🌐 Esperanto.
