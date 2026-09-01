@@ -476,8 +476,14 @@ def get_ai_suggestion(req: AISuggestionRequest):
     suggested_move = mm.get_move(game, current_player)
     return {"suggested_move": suggested_move}
 
-# Serve Static files
+# Serve Static files (Support both /static/... and direct /css/, /js/, /audio/ paths)
 app.mount("/static", StaticFiles(directory=os.path.join(BASE_DIR, "static")), name="static")
+if os.path.exists(os.path.join(BASE_DIR, "static", "css")):
+    app.mount("/css", StaticFiles(directory=os.path.join(BASE_DIR, "static", "css")), name="css")
+if os.path.exists(os.path.join(BASE_DIR, "static", "js")):
+    app.mount("/js", StaticFiles(directory=os.path.join(BASE_DIR, "static", "js")), name="js")
+if os.path.exists(os.path.join(BASE_DIR, "static", "audio")):
+    app.mount("/audio", StaticFiles(directory=os.path.join(BASE_DIR, "static", "audio")), name="audio")
 
 @app.get("/")
 def serve_index():

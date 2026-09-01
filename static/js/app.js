@@ -516,18 +516,18 @@ document.addEventListener('DOMContentLoaded', () => {
             let soundFile = null;
             if (type === 'cat_move') {
                 const variants = ['cat_move_01.mp3', 'cat_move_02.mp3', 'cat_move_03.mp3', 'cat_move_04.mp3'];
-                soundFile = `audio/${variants[Math.floor(Math.random() * variants.length)]}`;
+                soundFile = `static/audio/${variants[Math.floor(Math.random() * variants.length)]}`;
             } else if (type === 'dog_move') {
                 const variants = ['dog_move_01.mp3', 'dog_move_02.mp3', 'dog_move_03.mp3', 'dog_move_04.mp3'];
-                soundFile = `audio/${variants[Math.floor(Math.random() * variants.length)]}`;
+                soundFile = `static/audio/${variants[Math.floor(Math.random() * variants.length)]}`;
             } else if (type === 'cat_win') {
-                soundFile = 'audio/cat_win_round_01.mp3';
+                soundFile = 'static/audio/cat_win_round_01.mp3';
             } else if (type === 'dog_win') {
-                soundFile = 'audio/dog_win_round_01.mp3';
+                soundFile = 'static/audio/dog_win_round_01.mp3';
             } else if (type === 'tourney_cat_win') {
-                soundFile = 'audio/cat_win_tournament_01.mp3';
+                soundFile = 'static/audio/cat_win_tournament_01.mp3';
             } else if (type === 'tourney_dog_win') {
-                soundFile = 'audio/dog_win_tournament_01.mp3';
+                soundFile = 'static/audio/dog_win_tournament_01.mp3';
             } else if (type === 'swap') {
                 playSynthBeep(640, 0.18, 'triangle');
                 setTimeout(() => playSynthBeep(880, 0.22, 'sine'), 80);
