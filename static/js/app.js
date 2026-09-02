@@ -1544,6 +1544,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 } else if (gameState.last_action_log.includes("Pie Rule Swap")) {
                     triggerSwapVisualNotification();
                 } else {
+                    // A normal move arrived — dismiss any pending swap toast
+                    dismissSwapToast();
                     if (prevPieAvailable && !gameState.pie_rule_available && !gameState.pie_swapped) {
                         triggerNoSwapVisualNotification();
                     }
@@ -1782,7 +1784,18 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Trigger 3D Coin-Flip & Toast on Swap
+    // Shared clearable timer for swap/no-swap toast chip
+    let swapToastTimeout = null;
+
+    function dismissSwapToast() {
+        if (swapToastTimeout) {
+            clearTimeout(swapToastTimeout);
+            swapToastTimeout = null;
+        }
+        if (swapToastChip) swapToastChip.style.display = 'none';
+    }
+
+    // Trigger 3D Coin-Flip & Toast on Swap (5s or until next move)
     function triggerSwapVisualNotification() {
         playSound('swap');
         
@@ -1793,21 +1806,25 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
+        dismissSwapToast();
         swapToastChip.textContent = dict.swapToast || "🔄 Roles Swapped!";
         swapToastChip.style.display = 'block';
-        setTimeout(() => {
+        swapToastTimeout = setTimeout(() => {
             swapToastChip.style.display = 'none';
-        }, 1250);
+            swapToastTimeout = null;
+        }, 5000);
     }
 
-    // Trigger AI No-Swap HUD Notification
+    // Trigger AI No-Swap HUD Notification (5s or until next move)
     function triggerNoSwapVisualNotification() {
         const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
+        dismissSwapToast();
         swapToastChip.textContent = dict.aiKeptToast || "🐾 AI Kept Role";
         swapToastChip.style.display = 'block';
-        setTimeout(() => {
+        swapToastTimeout = setTimeout(() => {
             swapToastChip.style.display = 'none';
-        }, 1250);
+            swapToastTimeout = null;
+        }, 5000);
     }
 
     // Quick-Start / Next-Round Prompt on Tile
@@ -1988,6 +2005,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Handle Human Cell Click
     async function handleCellClick(r, c) {
+        // Dismiss any lingering swap/no-swap toast immediately when player acts
+        dismissSwapToast();
+
         if (matchState === 'idle' || !gameState) {
             if (pendingQuickStartMove && pendingQuickStartMove.initialRow === r && pendingQuickStartMove.initialCol === c) {
                 const initialMove = { ...pendingQuickStartMove };

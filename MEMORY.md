@@ -9,7 +9,7 @@
 | Key | Value |
 |---|---|
 | **Name** | CatDogs AI Workbench |
-| **Current Version** | v1.2.9 |
+| **Current Version** | v1.3.0 |
 | **Type** | Full-stack web app (FastAPI backend + vanilla JS frontend) |
 | **Port** | 8004 |
 | **VPS** | `debian@15.204.82.82` → `/var/www/catdogs` |
@@ -258,7 +258,12 @@ Owner: `www-data:www-data` | Service: `catdogs.service` (systemd)
 - **BACKEND / API**: Added `starting_player` & `first_move_mode` to `NewGameRequest`, `GameState.pie_swap()`, and `POST /api/game/pie-swap`.
 - **UI / i18n**: Integrated interactive Pie Rule prompt banner for Human players, updated Help modal and UI strings across all 5 languages (`en`, `be`, `pl`, `de`, `eo`).
 
-### v1.2.9 (2026-09-02)
+### v1.3.0 (2026-09-02)
+- **AI**: `MinimaxAgent` now has a native `should_swap(game_state, player_id, pie_stage) -> bool` method using dual-branch Minimax evaluation: compares `eval_keep` (stay as current team) vs `eval_swap` (invert board, play as opponent). Depth capped at `min(depth-1, 3)` to control latency. Completely replaces the old coordinate-based heuristic for Minimax.
+- **AI**: `MCTSAgent` now has a native `should_swap(game_state, player_id, pie_stage) -> bool` method using Monte Carlo dual-branch: runs `simulations//4` rollouts as current team vs `simulations//4` rollouts on the inverted board as the opponent team. Chooses the branch with a higher win score.
+- **BACKEND**: `app/main.py` pie swap dispatch now checks `hasattr(agent, 'should_swap')` and routes Minimax/MCTS through native evaluation; LLM agents fall back to the coordinate heuristic.
+- **UX**: Swap toast notifications (`🔄 Roles Swapped!`, `🐾 AI Kept Role`) now persist for **5 seconds** instead of 1.25s. Auto-dismissed without extra clicks when: the human clicks a tile, the opponent's AI move arrives, or a new game starts. Managed by a shared clearable `swapToastTimeout`.
+
 - **RULES**: Separated First Move (Starting Player) and Balancing (Pie Rules) into two independent dropdowns.
 - **RULES**: Updated Bone Walls options to `none` (0), `3_random` (3), `5_random` (5), `7_random` (7). Completely removed `player_1` mode, eliminating the 3-Cats-vs-1-Dog anomaly at the root cause.
 - **PRESETS**: Configured refined harmonized presets: Easy (Loser Starts + 0 Walls + No Pie), Medium (Loser Starts + 0 Walls + Pie), Advanced (Loser Starts + 5 Walls + Pie), Profi (Loser Starts + 5 Walls + Grand Pie).

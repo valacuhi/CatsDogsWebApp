@@ -22,7 +22,7 @@ from app.schemas import (
     UpdateOpponentsRequest, AISuggestionRequest, GameStateResponse
 )
 
-app = FastAPI(title="Cats vs Dogs AI Workbench API", version="1.2.9")
+app = FastAPI(title="Cats vs Dogs AI Workbench API", version="1.3.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -320,21 +320,19 @@ def execute_ai_step(req: MoveRequest):
         return dict_res
 
     pie_stage = session.get_pie_stage()
-    # Intelligent AI decision for Pie Rule Swaps
+    # Game-Theoretic AI decision for Pie Rule Swaps
     if pie_stage != "none":
         should_swap = False
-        last_r, last_c = game.last_move if game.last_move else (0, 0)
-        is_center_col = (game.cols == 3 and last_c == 1) or (game.cols == 4 and last_c in (1, 2))
-        is_center_row = (game.rows // 4 <= last_r <= (game.rows * 3) // 4)
-
-        if pie_stage in ("pie_move1", "grand_pie_move1"):
-            # If opening stone is in center dominant zone, swap!
-            if is_center_col and is_center_row:
-                should_swap = True
-        elif pie_stage in ("big_pie_move2", "grand_pie_move2"):
-            # Evaluate after 2 moves
-            if is_center_col and is_center_row:
-                should_swap = True
+        if hasattr(agent, "should_swap"):
+            # Minimax & MCTS: use native game-theoretic evaluation (dual branch)
+            should_swap = agent.should_swap(game, current_player, pie_stage)
+        else:
+            # Fallback for LLM / other agents: coordinate-based heuristic
+            last_r, last_c = game.last_move if game.last_move else (0, 0)
+            is_center_col = (game.cols == 3 and last_c == 1) or (game.cols == 4 and last_c in (1, 2))
+            is_center_row = (game.rows // 4 <= last_r <= (game.rows * 3) // 4)
+            if pie_stage in ("pie_move1", "grand_pie_move1", "big_pie_move2", "grand_pie_move2"):
+                should_swap = is_center_col and is_center_row
 
         if should_swap:
             target_next = 1 if pie_stage in ("pie_move1", "grand_pie_move1", "big_pie_move2") else 2

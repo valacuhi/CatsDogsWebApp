@@ -73,3 +73,46 @@ class MinimaxAgent(BaseAgent):
                 if beta <= alpha:
                     break
             return min_eval
+
+    def _invert_board(self, game_state):
+        """Invert all placed stones (1 <-> 2) in-place."""
+        for rr in range(game_state.rows):
+            for cc in range(game_state.cols):
+                if game_state.board[rr][cc] == 1:
+                    game_state.board[rr][cc] = 2
+                elif game_state.board[rr][cc] == 2:
+                    game_state.board[rr][cc] = 1
+
+    def should_swap(self, game_state, player_id: int, pie_stage: str) -> bool:
+        """
+        Game-theoretic Pie Rule swap decision via dual branch Minimax evaluation.
+        Compares eval_keep (play as current team from this position) vs
+        eval_swap (after inverting all board marks, play as the opponent's team).
+        Returns True if swapping is the better strategic choice.
+        """
+        opponent_id = 1 if player_id == 2 else 2
+        eval_depth = min(self.depth - 1, 3)  # cap to avoid excessive latency on deep settings
+
+        # --- Branch 1: Keep Role (stay as player_id, find best next move) ---
+        eval_keep = -math.inf
+        for r, c in game_state.get_available_moves():
+            game_state.board[r][c] = player_id
+            score = self.minimax(game_state, eval_depth, False, -math.inf, math.inf, player_id, opponent_id)
+            game_state.board[r][c] = 0
+            eval_keep = max(eval_keep, score)
+
+        # --- Branch 2: Swap Move (invert all stones, play as opponent_id's team) ---
+        self._invert_board(game_state)
+        eval_swap = -math.inf
+        swapped_as = opponent_id  # AI will be this team after swap
+        swapped_vs = player_id
+        for r, c in game_state.get_available_moves():
+            game_state.board[r][c] = swapped_as
+            score = self.minimax(game_state, eval_depth, False, -math.inf, math.inf, swapped_as, swapped_vs)
+            game_state.board[r][c] = 0
+            eval_swap = max(eval_swap, score)
+
+        # Restore original board
+        self._invert_board(game_state)
+
+        return eval_swap > eval_keep
