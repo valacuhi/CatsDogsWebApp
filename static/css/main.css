@@ -800,6 +800,12 @@ body {
     .log-container { height: 200px; }
 }
 
+/* Mobile-only elements hidden on desktop */
+.mobile-rules-preset-select { display: none; }
+.floating-side-dock { display: none; }
+.mobile-only-sheet-close { display: none; }
+.sheet-backdrop { display: none; }
+
 /* ─────────────────────────────────────────────────────────────────
    SMARTPHONE ≤ 768px — Dedicated Mobile Gaming UX
    ───────────────────────────────────────────────────────────────── */
@@ -942,34 +948,151 @@ body {
         justify-content: center;
     }
 
-    /* Row 2: Action Button (left ~56%) + Turn Indicator Pill (right ~40%) */
+    /* Row 2: Equal 1/3 - 1/3 - 1/3 Fixed Split: [Start] [Turn: Cat] [Easy ▾] */
     .btn-header-action,
     #btn-main-action {
-        flex: 1.4 1 54% !important;
+        flex: 1 1 calc(33.333% - 0.25rem) !important;
+        max-width: calc(33.333% - 0.25rem) !important;
         order: 3 !important;
         height: 36px;
-        font-size: 0.82rem;
-        padding: 0.25rem 0.5rem;
+        font-size: 0.76rem !important;
+        padding: 0.2rem 0.25rem !important;
         justify-content: center;
         margin: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
     
     .unified-turn-pill,
     #turn-banner {
-        flex: 1 1 40% !important;
+        flex: 1 1 calc(33.333% - 0.25rem) !important;
+        max-width: calc(33.333% - 0.25rem) !important;
         order: 4 !important;
         height: 36px;
         justify-content: center;
-        font-size: 0.78rem;
-        padding: 0.2rem 0.4rem;
+        font-size: 0.74rem !important;
+        padding: 0.2rem 0.25rem !important;
         text-align: center;
         margin: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
         white-space: nowrap;
     }
 
-    /* Full-Screen No-Scroll Game Board: Stable svh Viewport Dimensions */
+    .mobile-rules-preset-select {
+        display: inline-flex !important;
+        flex: 1 1 calc(33.333% - 0.25rem) !important;
+        max-width: calc(33.333% - 0.25rem) !important;
+        order: 5 !important;
+        height: 36px !important;
+        font-size: 0.75rem !important;
+        padding: 0.2rem 0.25rem !important;
+        text-align: center !important;
+        text-align-last: center !important;
+        margin: 0 !important;
+        border-radius: var(--radius-sm);
+        background: var(--bg-input);
+        color: var(--text-main);
+        border: 1px solid var(--border-glass);
+    }
+
+    /* Full-Screen No-Scroll Game Board: Rock-Solid Static JS Computed Pixels */
     .board-wrapper {
         padding: 0.2rem;
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+    }
+
+    /* Floating Side Dock for Settings & Log in Left Flank */
+    .floating-side-dock {
+        display: flex !important;
+        flex-direction: column;
+        gap: 0.5rem;
+        position: absolute;
+        left: 0.25rem;
+        top: 2.8rem;
+        z-index: 15;
+    }
+    .floating-pill-btn {
+        background: var(--bg-card);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid var(--border-glass);
+        color: var(--text-main);
+        padding: 0.4rem 0.55rem;
+        border-radius: var(--radius-md);
+        font-size: 0.76rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .floating-pill-btn:active {
+        transform: scale(0.95);
+    }
+
+    /* Mobile Bottom Sheet Drawer for Settings & Log */
+    .sheet-backdrop {
+        position: fixed !important;
+        inset: 0 !important;
+        background: rgba(0, 0, 0, 0.5) !important;
+        backdrop-filter: blur(4px) !important;
+        -webkit-backdrop-filter: blur(4px) !important;
+        z-index: 998 !important;
+        animation: fadeIn 0.2s ease-out;
+    }
+
+    .control-panel.open-as-sheet,
+    .log-panel.open-as-sheet {
+        position: fixed !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        max-height: 82vh !important;
+        border-radius: 20px 20px 0 0 !important;
+        background: var(--bg-card) !important;
+        backdrop-filter: blur(24px) !important;
+        -webkit-backdrop-filter: blur(24px) !important;
+        border: 1px solid var(--border-glass) !important;
+        border-bottom: none !important;
+        box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.35) !important;
+        z-index: 999 !important;
+        overflow-y: auto !important;
+        animation: slideUpSheet 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
+        display: block !important;
+        padding: 1.2rem 1rem !important;
+    }
+    .control-panel.open-as-sheet #config-collapsible,
+    .log-panel.open-as-sheet #log-collapsible {
+        display: block !important;
+    }
+    @keyframes slideUpSheet {
+        from { transform: translateY(100%); }
+        to { transform: translateY(0); }
+    }
+    .mobile-only-sheet-close {
+        display: inline-flex !important;
+        position: absolute;
+        top: 0.75rem;
+        right: 0.75rem;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: 1px solid var(--border-glass);
+        background: var(--bg-input);
+        color: var(--text-main);
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 0.9rem;
+        z-index: 10;
     }
 
     .grid-container {
@@ -978,22 +1101,10 @@ body {
     }
 
     .grid-15x3 {
-        grid-template-columns: repeat(3, min(
-            48px,
-            min(
-                calc((100vw - 32px) / 3.4),
-                calc((100svh - 175px) / 15)
-            )
-        ));
+        grid-template-columns: repeat(3, var(--board-cell-size, 38px)) !important;
     }
     .grid-12x4 {
-        grid-template-columns: repeat(4, min(
-            48px,
-            min(
-                calc((100vw - 32px) / 4.4),
-                calc((100svh - 175px) / 15)
-            )
-        ));
+        grid-template-columns: repeat(4, var(--board-cell-size, 38px)) !important;
     }
     .cell {
         aspect-ratio: 1 / 1;

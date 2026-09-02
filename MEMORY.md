@@ -9,7 +9,7 @@
 | Key | Value |
 |---|---|
 | **Name** | CatDogs AI Workbench |
-| **Current Version** | v1.2.6 |
+| **Current Version** | v1.2.7 |
 | **Type** | Full-stack web app (FastAPI backend + vanilla JS frontend) |
 | **Port** | 8004 |
 | **VPS** | `debian@15.204.82.82` → `/var/www/catdogs` |
@@ -162,6 +162,16 @@ Owner: `www-data:www-data` | Service: `catdogs.service` (systemd)
 ---
 
 ## Version History
+
+### v1.2.7 (2026-09-02)
+- **MOBILE / BOARD SCROLL IMMOBILITY**: Implemented JavaScript-computed static pixel sizing (`--board-cell-size`) calculated once on load and resize only. Completely eliminates all layout recalculations and dimension shifting when scrolling on mobile.
+- **MOBILE / 3-WAY ROW 2 MATCH DECK**: Restructured Row 2 on mobile into an exact 1/3 - 1/3 - 1/3 split: `[🎮 Start]` (single clean icon), `[Turn: Cat]` (clean text without duplicate emoji), and `[Easy ▾]` (Rules Preset selector).
+- **MOBILE / FLOATING DOCK & BOTTOM SHEETS**: Pinned two floating glass pills (`⚙️ Settings` and `📊 Log`) into the empty left flank beside the 15x3 board. Tapping them slides up a modern mobile bottom sheet drawer, eliminating the need to scroll down past the board during gameplay.
+- **I18N / CAT & DOG LOCALIZATION & PRESET REFINEMENTS**:
+  - Cat & Dog names localized across all 5 languages (`Cat`/`Dog`, `Kot`/`Pies`, `Кот`/`Сабака`, `Katze`/`Hund`, `Kato`/`Hundo`).
+  - Belarusian preset names refined: `Лёгка`, `Сярэдне`, `Цяжка`, `Профі`, `Сваё`.
+  - Punchy, localized end-of-round tags (`🎉 Cat Wins!`, `🎉 Katze siegt!`, `🎉 Кот перамог!`, `🏆 Cat Champ!`, `🤝 Draw!`).
+- **DESKTOP ISOLATION**: Floating dock and mobile preset selector hidden on desktop (`display: none`). Desktop 3-column layout remains 100% untouched.
 
 ### v1.2.6 (2026-09-02)
 - **MOBILE / VIEWPORT SCROLL STABILITY**: Replaced `100dvh` with `100svh` (Small Viewport Height) for smartphone board grid dimensions. Eliminates layout recalculations and dimension shifting when the mobile address bar collapses/expands, keeping bone walls solidly aligned.

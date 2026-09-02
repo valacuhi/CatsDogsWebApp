@@ -21,7 +21,7 @@
             <div class="header-brand" id="header-brand-clickable" title="Tap to view version">
                 <div class="brand-logo">🐱🐶</div>
                 <div>
-                    <h1 class="brand-title">Cats vs Dogs <span class="badge-tag" id="app-version-badge">v1.2.6</span></h1>
+                    <h1 class="brand-title">Cats vs Dogs <span class="badge-tag" id="app-version-badge">v1.2.7</span></h1>
                     <p class="brand-subtitle" id="i18n-subtitle">Tic-Tac-Toe AI Platform</p>
                 </div>
             </div>
@@ -54,7 +54,9 @@
         <main class="workbench-layout">
             <!-- Left: Settings & Control Panel -->
             <aside class="control-panel glass-card">
-                <!-- Mobile-only: collapse/expand toggle for settings -->
+                <!-- Mobile-only sheet close button -->
+                <button id="btn-close-config-sheet" class="btn-close-sheet mobile-only-sheet-close" title="Close Settings">✕</button>
+                <!-- Mobile-only: collapse/expand toggle for settings (fallback) -->
                 <button id="btn-toggle-config" class="mobile-toggle-btn" aria-expanded="false">⚙️ Settings ▼</button>
 
                 <!-- Collapsible config body (hidden on mobile until toggled, always open on desktop) -->
@@ -312,29 +314,38 @@
                 <!-- Unified Header Bar (Main Action | Cat Score | Turn Pill | Dog Score) -->
                 <div class="unified-header-bar">
                     <!-- Main Dynamic Action Button positioned at top-left of central area -->
-                    <button id="btn-main-action" class="btn btn-primary btn-header-action">🎮 <span id="i18n-btn-main">Start Tournament</span></button>
+                    <button id="btn-main-action" class="btn btn-primary btn-header-action"><span id="i18n-btn-main">🎮 Start Tournament</span></button>
 
                     <div id="player-cat-card" class="player-card cat-card active">
                         <span class="avatar">🐱</span>
                         <div>
-                            <span class="player-name">Cat</span>
+                            <span class="player-name" id="p1-name-display">Cat</span>
                             <span id="p1-type-badge" class="player-badge">Human</span>
                         </div>
                         <span class="score-badge" id="cat-wins-count">0</span>
                     </div>
 
                     <div class="unified-turn-pill" id="turn-banner">
-                        <span id="i18n-turn-prefix">Turn:</span> <strong id="current-player-text">Cat 🐱</strong>
+                        <span id="i18n-turn-prefix">Turn:</span> <strong id="current-player-text">Cat</strong>
                     </div>
 
                     <div id="player-dog-card" class="player-card dog-card">
                         <span class="score-badge" id="dog-wins-count">0</span>
                         <div>
-                            <span class="player-name">Dog</span>
+                            <span class="player-name" id="p2-name-display">Dog</span>
                             <span id="p2-type-badge" class="player-badge">Server</span>
                         </div>
                         <span class="avatar">🐶</span>
                     </div>
+
+                    <!-- Mobile-Only 3rd item in Row 2: Presets Quick-Select (Mirrored with Settings) -->
+                    <select id="mobile-rules-preset-select" class="custom-select mobile-rules-preset-select" title="Preset Quick-Select">
+                        <option value="easy" selected>Easy</option>
+                        <option value="medium">Medium</option>
+                        <option value="advanced">Advanced</option>
+                        <option value="profi">Profi</option>
+                        <option value="custom">Custom</option>
+                    </select>
                 </div>
 
                 <!-- Floating Toast Chip for 3D Swap Notification -->
@@ -351,6 +362,12 @@
 
                 <!-- Board Container -->
                 <div class="board-wrapper">
+                    <!-- Floating Side Dock for Settings & Log (Mobile-only, left of board) -->
+                    <div class="floating-side-dock" id="floating-side-dock">
+                        <button id="btn-floating-settings" class="floating-pill-btn" title="Open Game Settings">⚙️ <span id="i18n-dock-settings">Settings</span></button>
+                        <button id="btn-floating-log" class="floating-pill-btn" title="Open Real-Time Log">📊 <span id="i18n-dock-log">Log</span></button>
+                    </div>
+
                     <!-- Quick-Start Tile Prompt Chip (Floats over clicked cell on idle board) -->
                     <div id="quick-start-chip" class="quick-start-chip" style="display: none;">
                         <button id="btn-quick-start" class="btn-quick-start">🎮 <span id="i18n-quick-start">Start Match Here</span></button>
@@ -364,6 +381,8 @@
 
             <!-- Right: Real-Time Log Panel -->
             <aside class="log-panel glass-card">
+                <!-- Mobile-only sheet close button -->
+                <button id="btn-close-log-sheet" class="btn-close-sheet mobile-only-sheet-close" title="Close Log">✕</button>
                 <div class="log-header-row">
                     <h2 class="section-title" id="i18n-title-log">📊 Real-Time Log</h2>
                     <button id="btn-toggle-log" class="mobile-toggle-btn mobile-toggle-log" aria-expanded="false">▼ Show Log</button>
