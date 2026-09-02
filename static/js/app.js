@@ -7,7 +7,8 @@ const TRANSLATIONS = {
         titleRules: "🏆 Rules",
         labelVariant: "Board Variant",
         labelTournament: "Tournament Target",
-        labelFirstMove: "First Move & Balancing",
+        labelFirstMove: "First Move",
+        labelBalancing: "Balancing (Pie Rules)",
         labelWalls: "Bone Walls 🦴",
         labelAutoAdvance: "⚡ Auto-Advance Rounds",
         labelHintMode: "Hint Mode",
@@ -37,13 +38,13 @@ const TRANSLATIONS = {
         swapToast: "🔄 Roles Swapped!",
         aiKeptToast: "🐾 AI Kept Role",
         wallPlacementPrompt: "🦴 Move 1: Place Bone Wall between 2 cells",
-        depthTiers: {
-            1: "1 (Very Easy 😊)",
-            2: "2 (Easy 🟢)",
-            3: "3 (Balanced ⚡)",
+        minimaxOptions: {
+            1: "1 (Instant ⚡)",
+            2: "2 (Casual ☕)",
+            3: "3 (Smart 🧠)",
             4: "4 (Default 🎯)",
-            5: "5 (Challenging 🧠)",
-            6: "6 (Hard 🌸)",
+            5: "5 (Deep 🔍 ~0.1s)",
+            6: "6 (Expert 👑 ~0.5s)",
             7: "7 (Master 🌹 ~3s)",
             8: "8 (Extreme 🔥 ~25s)",
             9: "9 (Grandmaster ⚠️ min!)"
@@ -68,16 +69,19 @@ const TRANSLATIONS = {
             cat: "Cats (Player 1)",
             dog: "Dogs (Player 2)",
             alternate: "Alternate Rounds",
-            random: "Random (50/50)",
+            random: "Random (50/50)"
+        },
+        balancingOptions: {
+            none: "No Pie Rule (Default)",
             pie: "Pie Rule (1-Move Swap)",
             big_pie: "Big Pie Rule (2-Move Swap)",
             grand_pie: "Grand Pie Rule (Gomoku Swap2)"
         },
         wallsOptions: {
             none: "0 Walls (Default)",
-            "1_random": "1 Random Wall",
             "3_random": "3 Random Walls",
-            player_1: "1 Player (Place Wall Move 1)"
+            "5_random": "5 Random Walls",
+            "7_random": "7 Random Walls"
         },
         confirmModal: {
             title: "⚠️ Tournament Rules Change",
@@ -96,7 +100,7 @@ const TRANSLATIONS = {
             </ul>
             <h3>⚖️ First Move &amp; Pie Rules (Loser Starts)</h3>
             <ul>
-                <li><strong>Presets</strong>: Quick-select presets: <em>Easy</em> (Loser Starts + 0 Walls), <em>Medium</em> (Pie + 3 Walls), <em>Advanced</em> (Pie + Player Wall), or <em>Profi</em> (Grand Pie + Player Wall).</li>
+                <li><strong>Presets</strong>: Quick-select presets: <em>Easy</em> (Loser Starts + 0 Walls + No Pie), <em>Medium</em> (Loser Starts + 0 Walls + Pie), <em>Advanced</em> (Loser Starts + 5 Walls + Pie), or <em>Profi</em> (Loser Starts + 5 Walls + Grand Pie).</li>
                 <li><strong>Loser Starts (Alt on Draw)</strong>: Round 1 starts with Cat. Subsequent rounds are started by the previous round's loser (alternates on draw).</li>
                 <li><strong>Pie Rule (1-Move Swap)</strong>: Opener places Move 1. Opponent can choose to <em>Swap</em> (take opening stone) or play Move 2.</li>
                 <li><strong>Big Pie Rule (2-Move Swap)</strong>: Opener places Move 1, Opponent places Move 2. Opponent can then choose to <em>Swap all marks</em> (🐱↔🐶) or keep playing.</li>
@@ -106,7 +110,7 @@ const TRANSLATIONS = {
             <ul>
                 <li><strong>Straight Lines</strong>: A single bone wall between two adjacent cells blocks horizontal and vertical winning lines.</li>
                 <li><strong>Diagonal Streaks</strong>: A diagonal line is <strong>only blocked</strong> if two or more bones meet at that shared corner vertex (a walled corner junction).</li>
-                <li><strong>1 Player Wall Placement</strong>: Player 1 places a Bone Wall on Move 1 (click any grid border or tap 2 adjacent cells), then Player 2 makes their opening move!</li>
+                <li><strong>Random Bone Walls</strong>: Strategic terrain obstacles (3, 5, or 7 walls) placed randomly to partition the board and challenge pattern recognition!</li>
             </ul>
             <h3>🤖 AI Competitors</h3>
             <ul>
@@ -131,7 +135,8 @@ const TRANSLATIONS = {
         titleRules: "🏆 Правілы",
         labelVariant: "Варыянт дошкі",
         labelTournament: "Колькасць Раўндаў",
-        labelFirstMove: "Першы ход і баланс",
+        labelFirstMove: "Першы ход",
+        labelBalancing: "Баланс (Правіла пірага)",
         labelWalls: "Косткі-Сцены 🦴",
         labelAutoAdvance: "⚡ Аўта-Пераход Раундаў",
         labelHintMode: "Рэжым Падказак",
@@ -192,16 +197,19 @@ const TRANSLATIONS = {
             cat: "Каты (Гулец 1)",
             dog: "Сабакі (Гулец 2)",
             alternate: "Па чарзе",
-            random: "Выпадкова (50/50)",
-            pie: "Правіла пірага (1-Move Swap)",
-            big_pie: "Вялікі пірог (2-Move Swap)",
+            random: "Выпадкова (50/50)"
+        },
+        balancingOptions: {
+            none: "Без правіла пірага (Звычайна)",
+            pie: "Правіла пірага (1-ход)",
+            big_pie: "Вялікі пірог (2-ходы)",
             grand_pie: "Гранд-пірог (Gomoku Swap2)"
         },
         wallsOptions: {
             none: "0 сцен (па змаўчанні)",
-            "1_random": "1 выпадковая сцяна",
             "3_random": "3 выпадковыя сцены",
-            player_1: "Гулец 1 ставіць сцяну на ход 1"
+            "5_random": "5 выпадковых сцен",
+            "7_random": "7 выпадковых сцен"
         },
         confirmModal: {
             title: "⚠️ Змена Правілаў Турніру",
@@ -220,7 +228,8 @@ const TRANSLATIONS = {
         titleRules: "🏆 Zasady",
         labelVariant: "Wariant Planszy",
         labelTournament: "Cel Turnieju",
-        labelFirstMove: "Pierwszy ruch i balans",
+        labelFirstMove: "Pierwszy ruch",
+        labelBalancing: "Balans (Zasada ciasta)",
         labelWalls: "Ściany-Kości 🦴",
         labelAutoAdvance: "⚡ Auto-Awanse Rund",
         labelHintMode: "Tryb Podpowiedzi",
@@ -281,16 +290,19 @@ const TRANSLATIONS = {
             cat: "Koty (Gracz 1)",
             dog: "Psy (Gracz 2)",
             alternate: "Naprzemienne rundy",
-            random: "Losowo (50/50)",
-            pie: "Zasada ciasta (1-Move Swap)",
-            big_pie: "Duże ciasto (2-Move Swap)",
+            random: "Losowo (50/50)"
+        },
+        balancingOptions: {
+            none: "Bez zasady ciasta (Domyślnie)",
+            pie: "Zasada ciasta (1 ruch)",
+            big_pie: "Wielkie ciasto (2 ruchy)",
             grand_pie: "Grand ciasto (Gomoku Swap2)"
         },
         wallsOptions: {
             none: "0 ścian (domyślnie)",
-            "1_random": "1 losowa ściana",
             "3_random": "3 losowe ściany",
-            player_1: "Gracz 1 stawia ścianę w ruchu 1"
+            "5_random": "5 losowych ścian",
+            "7_random": "7 losowych ścian"
         },
         confirmModal: {
             title: "⚠️ Zmiana Zasad Turnieju",
@@ -309,7 +321,8 @@ const TRANSLATIONS = {
         titleRules: "🏆 Regeln",
         labelVariant: "Spielfeld-Variante",
         labelTournament: "Turnierziel",
-        labelFirstMove: "Eröffnungs- & Balanceregel",
+        labelFirstMove: "Erster Zug",
+        labelBalancing: "Balance (Kuchenregel)",
         labelWalls: "Knochen-Wände 🦴",
         labelAutoAdvance: "⚡ Auto-Rundenwechsel",
         labelHintMode: "Hinweis-Modus",
@@ -370,16 +383,19 @@ const TRANSLATIONS = {
             cat: "Katzen (Spieler 1)",
             dog: "Hunde (Spieler 2)",
             alternate: "Abwechselnde Runden",
-            random: "Zufällig (50/50)",
-            pie: "Kuchenregel (1-Move Swap)",
-            big_pie: "Großer Kuchen (2-Move Swap)",
+            random: "Zufällig (50/50)"
+        },
+        balancingOptions: {
+            none: "Keine Kuchenregel (Standard)",
+            pie: "Kuchenregel (1-Zug-Tausch)",
+            big_pie: "Großer Kuchen (2-Züge)",
             grand_pie: "Grand Kuchen (Gomoku Swap2)"
         },
         wallsOptions: {
             none: "0 Wände (Standard)",
-            "1_random": "1 Zufallswand",
             "3_random": "3 Zufallswände",
-            player_1: "Spieler 1 setzt Wand in Zug 1"
+            "5_random": "5 Zufallswände",
+            "7_random": "7 Zufallswände"
         },
         confirmModal: {
             title: "⚠️ Turnierregeln Ändern",
@@ -398,7 +414,8 @@ const TRANSLATIONS = {
         titleRules: "🏆 Reguloj",
         labelVariant: "Tabula Varianto",
         labelTournament: "Turnira Celo",
-        labelFirstMove: "Unua Movo & Ekvilibro",
+        labelFirstMove: "Unua Movo",
+        labelBalancing: "Ekvilibro (Kuko-Regulo)",
         labelWalls: "Ostaj Muroj 🦴",
         labelAutoAdvance: "⚡ Aŭtomata Vico-Paŝo",
         labelHintMode: "Sugesta Reĝimo",
@@ -459,16 +476,19 @@ const TRANSLATIONS = {
             cat: "Katoj (Ludanto 1)",
             dog: "Hundoj (Ludanto 2)",
             alternate: "Alternaj rundoj",
-            random: "Hazarda (50/50)",
-            pie: "Kuko-Regulo (1-Move Swap)",
-            big_pie: "Granda Kuko (2-Move Swap)",
+            random: "Hazarda (50/50)"
+        },
+        balancingOptions: {
+            none: "Sen kuko-regulo (Defaŭlte)",
+            pie: "Kuko-Regulo (1 movo)",
+            big_pie: "Granda Kuko (2 movoj)",
             grand_pie: "Grand Kuko (Gomoku Swap2)"
         },
         wallsOptions: {
             none: "0 muroj (defaŭlte)",
-            "1_random": "1 hazarda muro",
             "3_random": "3 hazardaj muroj",
-            player_1: "Ludanto 1 metas muron en Movo 1"
+            "5_random": "5 hazardaj muroj",
+            "7_random": "7 hazardaj muroj"
         },
         confirmModal: {
             title: "⚠️ Ŝanĝo de Turniraj Reguloj",
@@ -494,6 +514,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const variantSelect = document.getElementById('variant-select');
     const tournamentTargetSelect = document.getElementById('tournament-target-select');
     const firstMoveSelect = document.getElementById('first-move-select');
+    const balancingSelect = document.getElementById('balancing-select');
     const wallsSelect = document.getElementById('walls-select');
     const rulesPresetSelect = document.getElementById('rules-preset-select');
     const mobileRulesPresetSelect = document.getElementById('mobile-rules-preset-select');
@@ -725,6 +746,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Active Settings Cache (for rollback on Cancel)
     let activePresetValue = 'easy';
     let activeFirstMoveValue = 'loser_alt';
+    let activeBalancingValue = 'none';
     let activeWallsValue = 'none';
     let activeVariantValue = '15x3';
 
@@ -744,14 +766,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function rollbackSelects() {
         if (rulesPresetSelect) rulesPresetSelect.value = activePresetValue;
+        if (mobileRulesPresetSelect) mobileRulesPresetSelect.value = activePresetValue;
         if (firstMoveSelect) firstMoveSelect.value = activeFirstMoveValue;
+        if (balancingSelect) balancingSelect.value = activeBalancingValue;
         if (wallsSelect) wallsSelect.value = activeWallsValue;
         if (variantSelect) variantSelect.value = activeVariantValue;
     }
 
     function commitActiveSettings() {
         if (rulesPresetSelect) activePresetValue = rulesPresetSelect.value;
+        if (mobileRulesPresetSelect) mobileRulesPresetSelect.value = rulesPresetSelect.value;
         if (firstMoveSelect) activeFirstMoveValue = firstMoveSelect.value;
+        if (balancingSelect) activeBalancingValue = balancingSelect.value;
         if (wallsSelect) activeWallsValue = wallsSelect.value;
         if (variantSelect) activeVariantValue = variantSelect.value;
     }
@@ -793,28 +819,33 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Preset Calculation & Bidirectional Synchronization
-    function getPresetForValues(firstMove, walls) {
-        if (firstMove === 'loser_alt' && walls === 'none') return 'easy';
-        if (firstMove === 'pie' && walls === '3_random') return 'medium';
-        if (firstMove === 'pie' && walls === 'player_1') return 'advanced';
-        if (firstMove === 'grand_pie' && walls === 'player_1') return 'profi';
+    function getPresetForValues(firstMove, balancing, walls) {
+        if (firstMove === 'loser_alt' && balancing === 'none' && walls === 'none') return 'easy';
+        if (firstMove === 'loser_alt' && balancing === 'pie' && walls === 'none') return 'medium';
+        if (firstMove === 'loser_alt' && balancing === 'pie' && walls === '5_random') return 'advanced';
+        if (firstMove === 'loser_alt' && balancing === 'grand_pie' && walls === '5_random') return 'profi';
         return 'custom';
     }
 
     function applyPresetValues(preset) {
         if (preset === 'easy') {
             firstMoveSelect.value = 'loser_alt';
+            if (balancingSelect) balancingSelect.value = 'none';
             wallsSelect.value = 'none';
         } else if (preset === 'medium') {
-            firstMoveSelect.value = 'pie';
-            wallsSelect.value = '3_random';
+            firstMoveSelect.value = 'loser_alt';
+            if (balancingSelect) balancingSelect.value = 'pie';
+            wallsSelect.value = 'none';
         } else if (preset === 'advanced') {
-            firstMoveSelect.value = 'pie';
-            wallsSelect.value = 'player_1';
+            firstMoveSelect.value = 'loser_alt';
+            if (balancingSelect) balancingSelect.value = 'pie';
+            wallsSelect.value = '5_random';
         } else if (preset === 'profi') {
-            firstMoveSelect.value = 'grand_pie';
-            wallsSelect.value = 'player_1';
+            firstMoveSelect.value = 'loser_alt';
+            if (balancingSelect) balancingSelect.value = 'grand_pie';
+            wallsSelect.value = '5_random';
         }
+        if (mobileRulesPresetSelect) mobileRulesPresetSelect.value = preset;
     }
 
     rulesPresetSelect.addEventListener('change', () => {
@@ -843,8 +874,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     function handleIndividualRuleChange() {
-        const matchingPreset = getPresetForValues(firstMoveSelect.value, wallsSelect.value);
+        const currentBalancing = balancingSelect ? balancingSelect.value : 'none';
+        const matchingPreset = getPresetForValues(firstMoveSelect.value, currentBalancing, wallsSelect.value);
         rulesPresetSelect.value = matchingPreset;
+        if (mobileRulesPresetSelect) mobileRulesPresetSelect.value = matchingPreset;
 
         if (matchState !== 'idle' && (catWins > 0 || dogWins > 0)) {
             const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
@@ -866,6 +899,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     firstMoveSelect.addEventListener('change', handleIndividualRuleChange);
+    if (balancingSelect) balancingSelect.addEventListener('change', handleIndividualRuleChange);
     wallsSelect.addEventListener('change', handleIndividualRuleChange);
 
     variantSelect.addEventListener('change', () => {
@@ -1039,7 +1073,10 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('i18n-title-rules').textContent = dict.titleRules || "🏆 Rules";
         document.getElementById('i18n-label-variant').textContent = dict.labelVariant;
         document.getElementById('i18n-label-tournament').textContent = dict.labelTournament;
-        document.getElementById('i18n-label-first-move').textContent = dict.labelFirstMove || "First Move & Balancing";
+        document.getElementById('i18n-label-first-move').textContent = dict.labelFirstMove || "First Move";
+        if (document.getElementById('i18n-label-balancing')) {
+            document.getElementById('i18n-label-balancing').textContent = dict.labelBalancing || "Balancing (Pie Rules)";
+        }
         document.getElementById('i18n-label-walls').textContent = dict.labelWalls || "Bone Walls 🦴";
         const btnApplySpan = document.getElementById('i18n-btn-apply') || document.getElementById('i18n-btn-reset');
         if (btnApplySpan) btnApplySpan.textContent = dict.btnApply || "Apply";
@@ -1094,20 +1131,28 @@ document.addEventListener('DOMContentLoaded', () => {
                 <option value="dog">${dict.firstMoveOptions.dog}</option>
                 <option value="alternate">${dict.firstMoveOptions.alternate}</option>
                 <option value="random">${dict.firstMoveOptions.random}</option>
-                <option value="pie">${dict.firstMoveOptions.pie}</option>
-                <option value="big_pie">${dict.firstMoveOptions.big_pie}</option>
-                <option value="grand_pie">${dict.firstMoveOptions.grand_pie}</option>
             `;
             firstMoveSelect.value = currentVal;
+        }
+
+        if (balancingSelect && dict.balancingOptions) {
+            const currentVal = balancingSelect.value;
+            balancingSelect.innerHTML = `
+                <option value="none">${dict.balancingOptions.none}</option>
+                <option value="pie">${dict.balancingOptions.pie}</option>
+                <option value="big_pie">${dict.balancingOptions.big_pie}</option>
+                <option value="grand_pie">${dict.balancingOptions.grand_pie}</option>
+            `;
+            balancingSelect.value = currentVal;
         }
 
         if (wallsSelect && dict.wallsOptions) {
             const currentVal = wallsSelect.value;
             wallsSelect.innerHTML = `
                 <option value="none">${dict.wallsOptions.none}</option>
-                <option value="1_random">${dict.wallsOptions["1_random"]}</option>
                 <option value="3_random">${dict.wallsOptions["3_random"]}</option>
-                <option value="player_1">${dict.wallsOptions.player_1}</option>
+                <option value="5_random">${dict.wallsOptions["5_random"]}</option>
+                <option value="7_random">${dict.wallsOptions["7_random"]}</option>
             `;
             wallsSelect.value = currentVal;
         }
@@ -1324,11 +1369,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (mode === 'random') {
             return Math.random() < 0.5 ? 1 : 2;
         }
-        if (mode === 'pie' || mode === 'big_pie' || mode === 'grand_pie') {
-            if (lastWinner === 1) return 2;
-            if (lastWinner === 2) return 1;
-            return (lastStarter === 1) ? 2 : 1;
-        }
         // Default: 'loser_alt'
         if (lastWinner === 1) return 2;
         if (lastWinner === 2) return 1;
@@ -1345,6 +1385,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setMatchState('playing');
         hideQuickStartChip();
         hideVictoryPopup();
+        if (pieRuleBanner) pieRuleBanner.style.display = 'none';
 
         if (isNewTournament) {
             catWins = 0;
@@ -1362,6 +1403,7 @@ document.addEventListener('DOMContentLoaded', () => {
             variant: variantSelect.value,
             starting_player: startPlayer,
             first_move_mode: firstMoveSelect ? firstMoveSelect.value : 'loser_alt',
+            balancing_mode: balancingSelect ? balancingSelect.value : 'none',
             walls_mode: wallsSelect ? wallsSelect.value : 'none',
             player1_type: p1Type.value,
             player1_algorithm: p1Algo.value,
@@ -1406,9 +1448,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const starterEmoji = startPlayer === 1 ? 'Cat 🐱' : 'Dog 🐶';
             const presetName = (rulesPresetSelect.options[rulesPresetSelect.selectedIndex] || {}).text || 'Custom';
             const firstMoveName = (firstMoveSelect.options[firstMoveSelect.selectedIndex] || {}).text || payload.first_move_mode;
+            const balancingName = (balancingSelect && balancingSelect.options[balancingSelect.selectedIndex] ? balancingSelect.options[balancingSelect.selectedIndex].text : payload.balancing_mode);
             const wallsName = (wallsSelect.options[wallsSelect.selectedIndex] || {}).text || payload.walls_mode;
             
-            addLog(`[Round ${tournamentRound}] Started (${payload.variant}). Rules: [${presetName}] ${firstMoveName} | ${wallsName}. First move: ${starterEmoji}. Target: ${targetWins} wins.`);
+            addLog(`[Round ${tournamentRound}] Started (${payload.variant}). Rules: [${presetName}] ${firstMoveName} | ${balancingName} | ${wallsName}. First move: ${starterEmoji}. Target: ${targetWins} wins.`);
             setStatus('Ready', 'idle');
 
             renderBoard();

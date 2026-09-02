@@ -197,19 +197,33 @@ A variable called `matchState` has 4 possible values. The same single button cha
 | `'paused'` | ▶️ Continue Match | sets `isPaused = false`, resumes AI loop |
 | `'round_ended'` | ▶️ Next Round | calls `startNewGame(false)` (keeps scores) |
 
-### First Move Modes & Tournament Balancing
+### First Move Modes & Balancing (Pie Rules)
 
-The workbench supports 8 configurable first-move modes to balance tournament play (all Pie rules enforce Loser Starts on subsequent rounds):
-1. `loser_alt` (**Default**): Round 1 starts with Cat. Subsequent rounds are started by the previous round's loser (alternates on draw).
-2. `cat` / `dog`: Fixed starter.
-3. `alternate`: Strict round-by-round rotation.
-4. `random`: 50/50 randomized opener.
-5. `pie`: **Pie Rule (1-Move Swap)**. Opener places Move 1. Opponent can Swap or play Move 2.
-6. `big_pie`: **Big Pie Rule (2-Move Swap)**. Opener plays Move 1, Opponent plays Move 2, then Opponent can Swap all marks (`🐱 ↔ 🐶`) or keep playing.
-7. `grand_pie`: **Grand Pie Rule (Gomoku Swap2)**. Opener plays Move 1, Opponent can Swap immediately OR place Move 2. If Move 2 placed, Opener can Swap all marks (`🐱 ↔ 🐶`) on Move 3 or play normally.
+Starting player and opening balancing protocols are separated into two distinct, orthogonal configuration dimensions:
+
+1. **First Move Mode** (Starting Player):
+   - `loser_alt` (**Default**): Round 1 starts with Cat. Subsequent rounds are started by the previous round's loser (alternates on draw).
+   - `cat`: Cat (Player 1) always starts.
+   - `dog`: Dog (Player 2) always starts.
+   - `alternate`: Strict round-by-round rotation.
+   - `random`: 50/50 randomized opener.
+
+2. **Balancing Mode** (Pie Rules):
+   - `none` (**Default**): No Pie Rule.
+   - `pie`: **Pie Rule (1-Move Swap)**. Opener places Move 1. Opponent can Swap (take opening stone) or play Move 2.
+   - `big_pie`: **Big Pie Rule (2-Move Swap)**. Opener plays Move 1, Opponent plays Move 2, then Opponent can Swap all marks (`🐱 ↔ 🐶`) or keep playing.
+   - `grand_pie`: **Grand Pie Rule (Gomoku Swap2)**. Opener plays Move 1, Opponent can Swap immediately OR place Move 2. If Move 2 placed, Opener can Swap all marks (`🐱 ↔ 🐶`) on Move 3 or play normally.
+
+3. **Rules Quick-Select Presets**:
+   - **Easy**: `loser_alt` + `none` (0 walls) + `none` (No Pie Rule)
+   - **Medium**: `loser_alt` + `none` (0 walls) + `pie` (Pie Rule)
+   - **Advanced**: `loser_alt` + `5_random` (5 walls) + `pie` (Pie Rule)
+   - **Profi**: `loser_alt` + `5_random` (5 walls) + `grand_pie` (Grand Pie Rule)
+   - **Custom**: User-selected combination.
 
 ### 3D Stylized Bone Walls (`🦴`)
 
+- **Walls Modes**: `none` (0 walls), `3_random` (3 walls), `5_random` (5 walls), `7_random` (7 walls).
 - **Orthogonal Lines**: Blocked by a single bone wall between adjacent cells.
 - **Diagonal Streaks**: Blocked **only if two or more bone walls meet at the shared corner vertex (a walled corner junction)**.
 

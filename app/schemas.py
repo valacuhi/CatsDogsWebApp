@@ -31,8 +31,9 @@ class NewGameRequest(BaseModel):
     tournament_target: int = Field(default=3, ge=1, le=11)
     auto_advance: bool = Field(default=True)
     starting_player: int = Field(default=1, ge=1, le=2)
-    first_move_mode: str = Field(default="loser_alt", description="loser_alt, cat, dog, alternate, random, pie, big_pie, grand_pie")
-    walls_mode: str = Field(default="none", description="none, 1_random, 3_random, player_1")
+    first_move_mode: str = Field(default="loser_alt", description="loser_alt, cat, dog, alternate, random")
+    balancing_mode: str = Field(default="none", description="none, pie, big_pie, grand_pie")
+    walls_mode: str = Field(default="none", description="none, 3_random, 5_random, 7_random")
 
 class MoveRequest(BaseModel):
     session_id: str

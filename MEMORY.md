@@ -9,7 +9,7 @@
 | Key | Value |
 |---|---|
 | **Name** | CatDogs AI Workbench |
-| **Current Version** | v1.2.8 |
+| **Current Version** | v1.2.9 |
 | **Type** | Full-stack web app (FastAPI backend + vanilla JS frontend) |
 | **Port** | 8004 |
 | **VPS** | `debian@15.204.82.82` → `/var/www/catdogs` |
@@ -257,6 +257,12 @@ Owner: `www-data:www-data` | Service: `catdogs.service` (systemd)
   - `Pie Rule (Adv. Swap)`: Cat plays Move 1; Dog can choose to swap marks or play normally. AI players evaluate opening strength and swap automatically.
 - **BACKEND / API**: Added `starting_player` & `first_move_mode` to `NewGameRequest`, `GameState.pie_swap()`, and `POST /api/game/pie-swap`.
 - **UI / i18n**: Integrated interactive Pie Rule prompt banner for Human players, updated Help modal and UI strings across all 5 languages (`en`, `be`, `pl`, `de`, `eo`).
+
+### v1.2.9 (2026-09-02)
+- **RULES**: Separated First Move (Starting Player) and Balancing (Pie Rules) into two independent dropdowns.
+- **RULES**: Updated Bone Walls options to `none` (0), `3_random` (3), `5_random` (5), `7_random` (7). Completely removed `player_1` mode, eliminating the 3-Cats-vs-1-Dog anomaly at the root cause.
+- **PRESETS**: Configured refined harmonized presets: Easy (Loser Starts + 0 Walls + No Pie), Medium (Loser Starts + 0 Walls + Pie), Advanced (Loser Starts + 5 Walls + Pie), Profi (Loser Starts + 5 Walls + Grand Pie).
+- **UI/UX**: Streamlined player cards for both Desktop and Mobile by removing redundant "Cat" / "Dog" text labels: now displays clean, language-neutral `[ 🐱 Human 0 ]` vs `[ 0 Server 🐶 ]`.
 
 ### v1.0.10 (2026-09-01)
 - **UI/UX**: Re-architected playfield board into a modern polished retro Minesweeper 3D beveled design in Light Mode (silver-slate sunken recess, raised beveled tiles, depressed/sunken played tiles).

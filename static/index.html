@@ -21,7 +21,7 @@
             <div class="header-brand" id="header-brand-clickable" title="Tap to view version">
                 <div class="brand-logo">🐱🐶</div>
                 <div>
-                    <h1 class="brand-title">Cats vs Dogs <span class="badge-tag" id="app-version-badge">v1.2.8</span></h1>
+                    <h1 class="brand-title">Cats vs Dogs <span class="badge-tag" id="app-version-badge">v1.2.9</span></h1>
                     <p class="brand-subtitle" id="i18n-subtitle">Tic-Tac-Toe AI Platform</p>
                 </div>
             </div>
@@ -101,15 +101,23 @@
                                 </select>
                             </div>
 
-                            <!-- First Move Mode (Tournament Balancing & Pie Rule) -->
+                            <!-- First Move Mode (Starting Player) -->
                             <div class="form-group">
-                                <label for="first-move-select" id="i18n-label-first-move">First Move &amp; Balancing</label>
+                                <label for="first-move-select" id="i18n-label-first-move">First Move</label>
                                 <select id="first-move-select" class="custom-select">
                                     <option value="loser_alt" selected>Loser Starts (Alt on Draw)</option>
                                     <option value="cat">Cats (Player 1)</option>
                                     <option value="dog">Dogs (Player 2)</option>
                                     <option value="alternate">Alternate Rounds</option>
                                     <option value="random">Random (50/50)</option>
+                                </select>
+                            </div>
+
+                            <!-- Balancing Mode (Pie Rules) -->
+                            <div class="form-group">
+                                <label for="balancing-select" id="i18n-label-balancing">Balancing (Pie Rules)</label>
+                                <select id="balancing-select" class="custom-select">
+                                    <option value="none" selected>No Pie Rule (Default)</option>
                                     <option value="pie">Pie Rule (1-Move Swap)</option>
                                     <option value="big_pie">Big Pie Rule (2-Move Swap)</option>
                                     <option value="grand_pie">Grand Pie Rule (Gomoku Swap2)</option>
@@ -121,9 +129,9 @@
                                 <label for="walls-select" id="i18n-label-walls">Bone Walls 🦴</label>
                                 <select id="walls-select" class="custom-select">
                                     <option value="none" selected>0 Walls (Default)</option>
-                                    <option value="1_random">1 Random Wall</option>
                                     <option value="3_random">3 Random Walls</option>
-                                    <option value="player_1">1 Player (Place Wall Move 1)</option>
+                                    <option value="5_random">5 Random Walls</option>
+                                    <option value="7_random">7 Random Walls</option>
                                 </select>
                             </div>
                         </div>
@@ -318,10 +326,7 @@
 
                     <div id="player-cat-card" class="player-card cat-card active">
                         <span class="avatar">🐱</span>
-                        <div>
-                            <span class="player-name" id="p1-name-display">Cat</span>
-                            <span id="p1-type-badge" class="player-badge">Human</span>
-                        </div>
+                        <span id="p1-type-badge" class="player-badge">Human</span>
                         <span class="score-badge" id="cat-wins-count">0</span>
                     </div>
 
@@ -331,10 +336,7 @@
 
                     <div id="player-dog-card" class="player-card dog-card">
                         <span class="score-badge" id="dog-wins-count">0</span>
-                        <div>
-                            <span class="player-name" id="p2-name-display">Dog</span>
-                            <span id="p2-type-badge" class="player-badge">Server</span>
-                        </div>
+                        <span id="p2-type-badge" class="player-badge">Server</span>
                         <span class="avatar">🐶</span>
                     </div>
                 </div>

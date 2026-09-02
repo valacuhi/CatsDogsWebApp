@@ -22,7 +22,7 @@ from app.schemas import (
     UpdateOpponentsRequest, AISuggestionRequest, GameStateResponse
 )
 
-app = FastAPI(title="Cats vs Dogs AI Workbench API", version="1.2.8")
+app = FastAPI(title="Cats vs Dogs AI Workbench API", version="1.2.9")
 
 app.add_middleware(
     CORSMiddleware,
@@ -77,32 +77,32 @@ class GameSession:
         initial_walls = []
         rows = 12 if req.variant == "12x4" else 15
         cols = 4 if req.variant == "12x4" else 3
-        if req.walls_mode == "1_random":
-            initial_walls = generate_random_walls(rows, cols, 1)
-        elif req.walls_mode == "3_random":
+        if req.walls_mode == "3_random":
             initial_walls = generate_random_walls(rows, cols, 3)
+        elif req.walls_mode == "5_random":
+            initial_walls = generate_random_walls(rows, cols, 5)
+        elif req.walls_mode == "7_random":
+            initial_walls = generate_random_walls(rows, cols, 7)
 
         if req.variant == "12x4":
             self.game = GameState(rows=12, cols=4, win_v=4, win_h=4, win_d=4, starting_player=start_p, walls=initial_walls)
         else:
             self.game = GameState(rows=15, cols=3, win_v=4, win_h=3, win_d=3, starting_player=start_p, walls=initial_walls)
         
-        self.wall_placement_pending = (req.walls_mode == "player_1")
+        self.wall_placement_pending = False
         p_name = "Cat 🐱" if start_p == 1 else "Dog 🐶"
         self.last_log = f"Game initialized. {p_name} makes the first move."
-        if self.wall_placement_pending:
-            self.last_log += " (Place 1 Wall 🦴 first)."
         self.last_latency_ms = 0.0
         self.fallback_used = None
 
     def get_pie_stage(self) -> str:
         """
-        Determines the current pie swap stage.
+        Determines the current pie swap stage based on balancing_mode.
         Returns 'none', 'pie_move1', 'big_pie_move2', 'grand_pie_move1', or 'grand_pie_move2'.
         """
         if self.game.pie_swapped or self.game.check_win()[0] != 0 or self.game.is_draw():
             return "none"
-        mode = self.config.first_move_mode
+        mode = getattr(self.config, "balancing_mode", "none")
         if mode == "pie" and self.game.move_count == 1 and self.game.current_turn == 2:
             return "pie_move1"
         if mode == "big_pie" and self.game.move_count == 2 and self.game.current_turn == 1:
@@ -162,8 +162,9 @@ def get_config():
         "player_options": ["Human", "Server", "OpenRouter"],
         "server_algorithms": ["Minimax", "MCTS"],
         "tournament_targets": [1, 3, 5, 7, 11],
-        "walls_presets": ["none", "1_random", "3_random", "player_1"],
-        "first_move_modes": ["loser_alt", "cat", "dog", "alternate", "random", "pie", "big_pie", "grand_pie"],
+        "walls_presets": ["none", "3_random", "5_random", "7_random"],
+        "first_move_modes": ["loser_alt", "cat", "dog", "alternate", "random"],
+        "balancing_modes": ["none", "pie", "big_pie", "grand_pie"],
         "openrouter_models": [
             {"id": "google/gemini-2.5-flash-lite", "name": "Gemini 2.5 Flash Lite"},
             {"id": "openai/gpt-4o-mini", "name": "GPT-4o Mini"},
