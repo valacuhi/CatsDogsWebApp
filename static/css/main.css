@@ -811,75 +811,119 @@ body {
 
     /* Compact App Header: zero overflow, perfectly fitting title + icons */
     .app-header {
-        padding: 0.4rem 0.6rem;
+        padding: 0.35rem 0.55rem;
         margin-bottom: 0.45rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .header-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        cursor: pointer;
+        user-select: none;
     }
     .brand-subtitle { display: none; }
-    .brand-logo     { font-size: 1.2rem; padding: 0.12rem 0.3rem; }
-    .brand-title    { font-size: 0.98rem; }
-    .badge-tag      { font-size: 0.62rem; padding: 0.1rem 0.3rem; }
-    #i18n-btn-help  { display: none; }   /* keep ❓ emoji icon */
-    .status-badge   { display: none; }   /* status shown in turn pill */
-    .header-actions { gap: 0.25rem; }
-    
-    .icon-select.lang-select {
-        padding: 0.25rem 0.35rem;
-        font-size: 0.75rem;
-        border-radius: var(--radius-sm);
+    .brand-logo     { font-size: 1.15rem; padding: 0.1rem 0.25rem; border-radius: 6px; }
+    .brand-title    {
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        margin: 0;
+        white-space: nowrap;
     }
-    .icon-btn {
-        min-width: 34px;
-        min-height: 34px;
-        font-size: 0.82rem;
-        padding: 0.25rem 0.35rem;
-        border-radius: var(--radius-sm);
+    
+    /* Version Tag: Hidden by default on mobile, revealed on tap with smooth fade-in */
+    .badge-tag {
+        font-size: 0.62rem;
+        padding: 0.1rem 0.32rem;
+        display: none;
+        opacity: 0;
+        transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .badge-tag.show-version {
+        display: inline-block !important;
+        opacity: 1 !important;
+        animation: fadeInVersion 0.25s ease-out;
+    }
+    @keyframes fadeInVersion {
+        from { opacity: 0; transform: scale(0.85) translateY(-2px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
-    /* 2-Tier Responsive Match Control Deck: Zero Cutoff */
+    #i18n-btn-help  { display: none; }   /* keep ❓ emoji icon */
+    .status-badge   { display: none; }   /* status shown in turn pill */
+    .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+    
+    /* Unified Symmetrical 34px Glass Button Pack */
+    .icon-select.lang-select,
+    .icon-btn {
+        width: 34px !important;
+        height: 34px !important;
+        min-width: 34px !important;
+        max-width: 34px !important;
+        min-height: 34px !important;
+        padding: 0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        font-size: 1rem !important;
+        border-radius: var(--radius-sm) !important;
+        box-sizing: border-box !important;
+    }
+    .icon-select.lang-select {
+        text-align: center !important;
+        text-align-last: center !important;
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        -moz-appearance: none !important;
+        background-image: none !important;
+        cursor: pointer !important;
+    }
+
+    /* 2-Tier Responsive Match Control Deck: Symmetrical Face-Off */
     .unified-header-bar {
         display: flex;
         flex-wrap: wrap;
         height: auto !important;
         min-height: 48px;
-        padding: 0.4rem;
+        padding: 0.35rem 0.4rem;
         gap: 0.35rem;
         margin-bottom: 0.45rem;
         border-radius: var(--radius-md);
     }
     
-    .btn-header-action {
-        flex: 1 1 calc(50% - 0.2rem);
-        order: 1;
-        height: 36px;
-        font-size: 0.82rem;
-        padding: 0.25rem 0.5rem;
-        justify-content: center;
+    /* Row 1: The Two Symmetrical Player Score Cards (50/50 Face-Off) */
+    .player-card.cat-card,
+    #player-cat-card {
+        flex: 1 1 calc(50% - 0.2rem) !important;
+        order: 1 !important;
+        padding: 0.35rem 0.5rem;
+        font-size: 0.8rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 38px;
+        box-sizing: border-box;
     }
     
-    .turn-indicator-pill {
-        flex: 1 1 calc(50% - 0.2rem);
-        order: 2;
-        height: 36px;
-        justify-content: center;
-        font-size: 0.78rem;
-        padding: 0.2rem 0.4rem;
-        text-align: center;
-    }
-
-    .player-card.player-cat {
-        flex: 1 1 calc(50% - 0.2rem);
-        order: 3;
-        padding: 0.3rem 0.5rem;
+    .player-card.dog-card,
+    #player-dog-card {
+        flex: 1 1 calc(50% - 0.2rem) !important;
+        order: 2 !important;
+        padding: 0.35rem 0.5rem;
         font-size: 0.8rem;
+        display: flex;
+        align-items: center;
         justify-content: space-between;
-    }
-    
-    .player-card.player-dog {
-        flex: 1 1 calc(50% - 0.2rem);
-        order: 4;
-        padding: 0.3rem 0.5rem;
-        font-size: 0.8rem;
-        justify-content: space-between;
+        height: 38px;
+        box-sizing: border-box;
     }
 
     .player-info {
@@ -888,13 +932,42 @@ body {
     .player-name {
         font-size: 0.76rem;
     }
-    .player-wins {
+    .player-wins,
+    .score-badge {
         min-width: 20px;
         height: 20px;
         font-size: 0.75rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
     }
 
-    /* Full-Screen No-Scroll Game Board: Enlarged to fill active smartphone viewport */
+    /* Row 2: Action Button (left ~56%) + Turn Indicator Pill (right ~40%) */
+    .btn-header-action,
+    #btn-main-action {
+        flex: 1.4 1 54% !important;
+        order: 3 !important;
+        height: 36px;
+        font-size: 0.82rem;
+        padding: 0.25rem 0.5rem;
+        justify-content: center;
+        margin: 0;
+    }
+    
+    .unified-turn-pill,
+    #turn-banner {
+        flex: 1 1 40% !important;
+        order: 4 !important;
+        height: 36px;
+        justify-content: center;
+        font-size: 0.78rem;
+        padding: 0.2rem 0.4rem;
+        text-align: center;
+        margin: 0;
+        white-space: nowrap;
+    }
+
+    /* Full-Screen No-Scroll Game Board: Stable svh Viewport Dimensions */
     .board-wrapper {
         padding: 0.2rem;
     }
@@ -909,7 +982,7 @@ body {
             48px,
             min(
                 calc((100vw - 32px) / 3.4),
-                calc((100dvh - 175px) / 15)
+                calc((100svh - 175px) / 15)
             )
         ));
     }
@@ -918,7 +991,7 @@ body {
             48px,
             min(
                 calc((100vw - 32px) / 4.4),
-                calc((100dvh - 175px) / 15)
+                calc((100svh - 175px) / 15)
             )
         ));
     }

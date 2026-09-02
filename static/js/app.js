@@ -17,7 +17,8 @@ const TRANSLATIONS = {
         btnNextRound: "Next Round",
         btnPause: "Pause",
         btnContinue: "Resume",
-        btnReset: "Reset",
+        btnReset: "Apply",
+        btnApply: "Apply",
         turnPrefix: "Turn:",
         titleLog: "📊 Real-Time Log",
         labelLatency: "Latency",
@@ -131,7 +132,8 @@ const TRANSLATIONS = {
         btnNextRound: "Наступны Раунд",
         btnPause: "Паўза",
         btnContinue: "Працягнуць",
-        btnReset: "Скід",
+        btnReset: "Прымяніць",
+        btnApply: "Прымяніць",
         turnPrefix: "Ход:",
         titleLog: "📊 Журнал Падзей",
         labelLatency: "Затрымка",
@@ -210,7 +212,8 @@ const TRANSLATIONS = {
         btnNextRound: "Następna Runda",
         btnPause: "Pauza",
         btnContinue: "Wznów",
-        btnReset: "Reset",
+        btnReset: "Zastosuj",
+        btnApply: "Zastosuj",
         turnPrefix: "Ruch:",
         titleLog: "📊 Dziennik Zdarzeń",
         labelLatency: "Opóźnienie",
@@ -289,7 +292,8 @@ const TRANSLATIONS = {
         btnNextRound: "Nächste Runde",
         btnPause: "Pause",
         btnContinue: "Fortsetzen",
-        btnReset: "Reset",
+        btnReset: "Anwenden",
+        btnApply: "Anwenden",
         turnPrefix: "Zug:",
         titleLog: "📊 Echtzeit-Protokoll",
         labelLatency: "Latenz",
@@ -368,7 +372,8 @@ const TRANSLATIONS = {
         btnNextRound: "Sekva Rundo",
         btnPause: "Paŭzo",
         btnContinue: "Daŭrigi",
-        btnReset: "Restari",
+        btnReset: "Apliki",
+        btnApply: "Apliki",
         turnPrefix: "Vico:",
         titleLog: "📊 Viva Protokolo",
         labelLatency: "Latenco",
@@ -446,7 +451,25 @@ document.addEventListener('DOMContentLoaded', () => {
     const firstMoveSelect = document.getElementById('first-move-select');
     const wallsSelect = document.getElementById('walls-select');
     const rulesPresetSelect = document.getElementById('rules-preset-select');
-    const btnResetTourney = document.getElementById('btn-reset-tourney');
+    const btnApplyTourney = document.getElementById('btn-apply-tourney') || document.getElementById('btn-reset-tourney');
+    const btnResetTourney = btnApplyTourney;
+
+    // Mobile Brand Click to Reveal Version
+    const headerBrand = document.getElementById('header-brand-clickable');
+    const versionBadge = document.getElementById('app-version-badge');
+    let versionFadeTimeout = null;
+
+    if (headerBrand && versionBadge) {
+        headerBrand.addEventListener('click', () => {
+            if (window.innerWidth <= 768) {
+                versionBadge.classList.add('show-version');
+                if (versionFadeTimeout) clearTimeout(versionFadeTimeout);
+                versionFadeTimeout = setTimeout(() => {
+                    versionBadge.classList.remove('show-version');
+                }, 2000);
+            }
+        });
+    }
 
     // Pie Banner & Chips
     const pieRuleBanner = document.getElementById('pie-rule-banner');
@@ -553,7 +576,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let lastWinner = 0; // 0 = draw/none, 1 = cat, 2 = dog
 
     let soundEnabled = localStorage.getItem('catdogs_sound') !== 'false';
-    let currentTheme = localStorage.getItem('catdogs_theme') || 'dark';
+    let currentTheme = localStorage.getItem('catdogs_theme') || 'light';
     let currentLang = localStorage.getItem('catdogs_lang') || 'en';
 
     // Active Settings Cache (for rollback on Cancel)
@@ -832,10 +855,36 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Language i18n Setup
-    langSelect.value = currentLang;
+    function updateLangSelectDisplay() {
+        const isMobile = window.innerWidth <= 768;
+        const currentVal = langSelect.value || currentLang;
+        if (isMobile) {
+            langSelect.innerHTML = `
+                <option value="en">🇬🇧</option>
+                <option value="be">🇧🇾</option>
+                <option value="pl">🇵🇱</option>
+                <option value="de">🇩🇪</option>
+                <option value="eo">🌐</option>
+            `;
+        } else {
+            langSelect.innerHTML = `
+                <option value="en">EN 🇬🇧</option>
+                <option value="be">BE 🇧🇾</option>
+                <option value="pl">PL 🇵🇱</option>
+                <option value="de">DE 🇩🇪</option>
+                <option value="eo">EO 🌐</option>
+            `;
+        }
+        langSelect.value = currentVal;
+    }
+
+    updateLangSelectDisplay();
+    window.addEventListener('resize', updateLangSelectDisplay);
+
     langSelect.addEventListener('change', (e) => {
         currentLang = e.target.value;
         localStorage.setItem('catdogs_lang', currentLang);
+        updateLangSelectDisplay();
         applyTranslations();
     });
 
@@ -849,7 +898,8 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('i18n-label-tournament').textContent = dict.labelTournament;
         document.getElementById('i18n-label-first-move').textContent = dict.labelFirstMove || "First Move & Balancing";
         document.getElementById('i18n-label-walls').textContent = dict.labelWalls || "Bone Walls 🦴";
-        document.getElementById('i18n-btn-reset').textContent = dict.btnReset || "Reset";
+        const btnApplySpan = document.getElementById('i18n-btn-apply') || document.getElementById('i18n-btn-reset');
+        if (btnApplySpan) btnApplySpan.textContent = dict.btnApply || "Apply";
 
         if (rulesPresetSelect && dict.rulesPresets) {
             const currentVal = rulesPresetSelect.value;

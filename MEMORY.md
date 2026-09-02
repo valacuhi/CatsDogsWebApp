@@ -9,7 +9,7 @@
 | Key | Value |
 |---|---|
 | **Name** | CatDogs AI Workbench |
-| **Current Version** | v1.2.5 |
+| **Current Version** | v1.2.6 |
 | **Type** | Full-stack web app (FastAPI backend + vanilla JS frontend) |
 | **Port** | 8004 |
 | **VPS** | `debian@15.204.82.82` → `/var/www/catdogs` |
@@ -162,6 +162,14 @@ Owner: `www-data:www-data` | Service: `catdogs.service` (systemd)
 ---
 
 ## Version History
+
+### v1.2.6 (2026-09-02)
+- **MOBILE / VIEWPORT SCROLL STABILITY**: Replaced `100dvh` with `100svh` (Small Viewport Height) for smartphone board grid dimensions. Eliminates layout recalculations and dimension shifting when the mobile address bar collapses/expands, keeping bone walls solidly aligned.
+- **MOBILE / TAP-TO-REVEAL VERSION**: Streamlined mobile header to `🐱🐶 Cats vs Dogs`. The version tag `v1.2.6` is hidden by default and smoothly fades in upon tapping the brand title, automatically self-fading after 2 seconds.
+- **MOBILE / SYMMETRIC 34px ACTION BUTTONS**: Styled language selector as a uniform 34px × 34px square icon button (`🇬🇧`), perfectly matching Sound (`🔊`), Theme (`☀️/🌙`), and Help (`❓`).
+- **MOBILE / FACE-OFF MATCH CONTROLS**: Symmetrical 2-row layout on mobile: Row 1 features side-by-side player score cards with face-off center scores (`[🐱 Cat Human 0] [0 Dog Server 🐶]`), Row 2 features `[🎮 Start/Pause]` (56%) and `[Turn: Cat 🐱]` (38%).
+- **UI / RULES BUTTON RENAMED TO APPLY**: Renamed button next to Rules dropdown from `🔄 Reset` to `🔄 Apply` across all 5 languages to accurately represent its action of applying chosen rules.
+- **UI / LIGHT MODE DEFAULT**: Set crisp 3D beveled Light mode as the initial default theme across the web-app.
 
 ### v1.2.5 (2026-09-02)
 - **MOBILE / SMARTPHONE UX OVERHAUL**: Comprehensive mobile experience enhancements while strictly preserving 100% of the desktop UI/UX:
