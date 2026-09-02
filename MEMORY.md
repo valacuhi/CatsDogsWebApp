@@ -9,7 +9,7 @@
 | Key | Value |
 |---|---|
 | **Name** | CatDogs AI Workbench |
-| **Current Version** | v1.2.7 |
+| **Current Version** | v1.2.8 |
 | **Type** | Full-stack web app (FastAPI backend + vanilla JS frontend) |
 | **Port** | 8004 |
 | **VPS** | `debian@15.204.82.82` → `/var/www/catdogs` |
@@ -162,6 +162,18 @@ Owner: `www-data:www-data` | Service: `catdogs.service` (systemd)
 ---
 
 ## Version History
+
+### v1.2.8 (2026-09-02)
+- **MOBILE / CONSOLE-STYLE GAMING HUD**:
+  - **Single-Row Match Deck**: Header bar on mobile is reduced strictly to Row 1 (`[🐱 Cat Human 0]` vs `[0 Dog Server 🐶]`). 2nd row eliminated completely.
+  - **Emerald Green Glowing Turn Frame**: Replaced the separate text turn pill with an intuitive glowing green border on the active player card (`border: 2px solid #10b981; box-shadow: 0 0 16px rgba(16, 185, 129, 0.45)`). Inactive card dims to 70% opacity.
+  - **Left-Flank Floating Controls**: Docked all controls cleanly to the left flank with generous breathing space to the board:
+    1. Floating Action button (`🎮 Start`, `⏸️ Pause`, `▶️ Next<br>Round` in two tight rows).
+    2. Floating Preset selector (`[ Easy ▾ ]`).
+    3. Floating Tools Row with two **identical square icon buttons** for Settings (`⚙️`) and Log (`📊`).
+  - **Dismissable Victory Popup**: Center glass overlay (`🎉 Cat Wins!`, `🏆 Dog Wins!`) that dismisses instantly when tapping anywhere on the screen.
+  - **100% Scroll Lock & Zero Reflows**: In-flow Settings and Log panels below the board are hidden on mobile (`display: none;`). Page height is locked to `100vh; overflow: hidden; overscroll-behavior: none;`. Board dimensions remain 100% frozen with zero jumping.
+- **DESKTOP ISOLATION**: Desktop version remains 100% untouched.
 
 ### v1.2.7 (2026-09-02)
 - **MOBILE / BOARD SCROLL IMMOBILITY**: Implemented JavaScript-computed static pixel sizing (`--board-cell-size`) calculated once on load and resize only. Completely eliminates all layout recalculations and dimension shifting when scrolling on mobile.

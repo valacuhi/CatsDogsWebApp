@@ -520,11 +520,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // Static JS computed board cell size for mobile stability
     function updateBoardCellSize() {
         if (window.innerWidth <= 768) {
-            const maxH = window.innerHeight - 175;
-            const maxW = window.innerWidth - 32;
-            const sizeByHeight = Math.floor(maxH / 15);
-            const sizeByWidth = Math.floor(maxW / 3.4);
-            const cellSize = Math.max(28, Math.min(44, Math.min(sizeByHeight, sizeByWidth)));
+            const availH = window.innerHeight - 150;
+            const sizeByHeight = Math.floor(availH / 15.5);
+            const sizeByWidth = Math.floor((window.innerWidth - 100) / 3.4);
+            const cellSize = Math.max(26, Math.min(36, Math.min(sizeByHeight, sizeByWidth)));
             document.documentElement.style.setProperty('--board-cell-size', `${cellSize}px`);
         } else {
             document.documentElement.style.removeProperty('--board-cell-size');
@@ -534,6 +533,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('resize', updateBoardCellSize);
 
     // Floating Side Dock & Bottom Sheet Drawer Handlers
+    const btnFloatingAction = document.getElementById('btn-floating-action');
     const btnFloatingSettings = document.getElementById('btn-floating-settings');
     const btnFloatingLog = document.getElementById('btn-floating-log');
     const btnCloseConfigSheet = document.getElementById('btn-close-config-sheet');
@@ -541,6 +541,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const controlPanel = document.querySelector('.control-panel');
     const logPanel = document.querySelector('.log-panel');
     let sheetBackdrop = document.getElementById('sheet-backdrop');
+
+    if (btnFloatingAction) {
+        btnFloatingAction.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const mainBtn = document.getElementById('btn-main-action');
+            if (mainBtn) mainBtn.click();
+        });
+    }
 
     if (!sheetBackdrop) {
         sheetBackdrop = document.createElement('div');
@@ -567,6 +575,33 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnCloseConfigSheet) btnCloseConfigSheet.addEventListener('click', closeMobileSheets);
     if (btnCloseLogSheet) btnCloseLogSheet.addEventListener('click', closeMobileSheets);
     sheetBackdrop.addEventListener('click', closeMobileSheets);
+
+    // Tap-to-Dismiss Victory Popup Overlay
+    const victoryPopupOverlay = document.getElementById('victory-popup-overlay');
+    const victoryPopupEmoji = document.getElementById('victory-popup-emoji');
+    const victoryPopupTitle = document.getElementById('victory-popup-title');
+
+    function showVictoryPopup(emoji, title) {
+        if (!victoryPopupOverlay) return;
+        if (victoryPopupEmoji) victoryPopupEmoji.textContent = emoji;
+        if (victoryPopupTitle) victoryPopupTitle.textContent = title;
+        victoryPopupOverlay.classList.add('show-popup');
+    }
+
+    function hideVictoryPopup() {
+        if (victoryPopupOverlay) {
+            victoryPopupOverlay.classList.remove('show-popup');
+        }
+    }
+
+    if (victoryPopupOverlay) {
+        victoryPopupOverlay.addEventListener('click', hideVictoryPopup);
+    }
+    document.addEventListener('click', (e) => {
+        if (victoryPopupOverlay && victoryPopupOverlay.classList.contains('show-popup')) {
+            hideVictoryPopup();
+        }
+    });
 
     // Synchronize Mobile Preset Dropdown with Settings Preset Dropdown
     if (mobileRulesPresetSelect && rulesPresetSelect) {
@@ -1117,18 +1152,37 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateDynamicMainButton() {
         const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
+        const btnFloatingAction = document.getElementById('btn-floating-action');
+
         if (matchState === 'playing') {
             btnMainAction.className = 'btn btn-secondary btn-header-action';
             i18nBtnMain.textContent = `⏸️ ${dict.btnPause}`;
+            if (btnFloatingAction) {
+                btnFloatingAction.className = 'floating-btn-action btn-action-pause';
+                btnFloatingAction.innerHTML = `⏸️ <span id="i18n-floating-action">${dict.btnPause}</span>`;
+            }
         } else if (matchState === 'paused') {
             btnMainAction.className = 'btn btn-primary btn-header-action';
             i18nBtnMain.textContent = `▶️ ${dict.btnContinue}`;
+            if (btnFloatingAction) {
+                btnFloatingAction.className = 'floating-btn-action';
+                btnFloatingAction.innerHTML = `▶️ <span id="i18n-floating-action">${dict.btnContinue}</span>`;
+            }
         } else if (matchState === 'round_ended') {
             btnMainAction.className = 'btn btn-primary btn-header-action';
             i18nBtnMain.textContent = `▶️ ${dict.btnNextRound}`;
+            if (btnFloatingAction) {
+                btnFloatingAction.className = 'floating-btn-action btn-action-next';
+                const twoLineNext = dict.btnNextRound.includes(' ') ? dict.btnNextRound.replace(' ', '<br>') : dict.btnNextRound;
+                btnFloatingAction.innerHTML = `▶️ <span id="i18n-floating-action">${twoLineNext}</span>`;
+            }
         } else {
             btnMainAction.className = 'btn btn-primary btn-header-action';
             i18nBtnMain.textContent = `🎮 ${dict.btnStart}`;
+            if (btnFloatingAction) {
+                btnFloatingAction.className = 'floating-btn-action';
+                btnFloatingAction.innerHTML = `🎮 <span id="i18n-floating-action">${dict.btnStart}</span>`;
+            }
         }
     }
 
@@ -1290,6 +1344,7 @@ document.addEventListener('DOMContentLoaded', () => {
         btnMainAction.disabled = true;
         setMatchState('playing');
         hideQuickStartChip();
+        hideVictoryPopup();
 
         if (isNewTournament) {
             catWins = 0;
@@ -1766,6 +1821,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const isCatTurn = gameState.current_turn === 1;
         playerCatCard.classList.toggle('active', isCatTurn && gameState.winner === 0);
         playerDogCard.classList.toggle('active', !isCatTurn && gameState.winner === 0);
+        playerCatCard.classList.toggle('active-turn', isCatTurn && gameState.winner === 0);
+        playerDogCard.classList.toggle('active-turn', !isCatTurn && gameState.winner === 0);
 
         metricLatency.textContent = `${gameState.last_latency_ms || 0} ms`;
         metricFallback.textContent = gameState.fallback_used || 'None';
@@ -1801,13 +1858,17 @@ document.addEventListener('DOMContentLoaded', () => {
             if (catWins >= targetWins || dogWins >= targetWins) {
                 const champ = catWins >= targetWins ? (dict.catName || 'Cat') : (dict.dogName || 'Dog');
                 setMatchState('idle');
-                currentPlayerText.textContent = catWins >= targetWins ? (dict.catChampToast || '🏆 Cat Champ!') : (dict.dogChampToast || '🏆 Dog Champ!');
+                const champMsg = catWins >= targetWins ? (dict.catChampToast || '🏆 Cat Champ!') : (dict.dogChampToast || '🏆 Dog Champ!');
+                currentPlayerText.textContent = champMsg;
+                showVictoryPopup('🏆', champMsg);
                 addLog(`🏆 CHAMPION: ${champ}! Final Score: Cat ${catWins} - ${dogWins} Dog`, 'win');
                 playSound(catWins >= targetWins ? 'tourney_cat_win' : 'tourney_dog_win');
                 setStatus('Tournament Complete', 'idle');
             } else {
                 setMatchState('round_ended');
-                currentPlayerText.textContent = gameState.winner === 1 ? (dict.catWinsToast || '🎉 Cat Wins!') : (dict.dogWinsToast || '🎉 Dog Wins!');
+                const winMsg = gameState.winner === 1 ? (dict.catWinsToast || '🎉 Cat Wins!') : (dict.dogWinsToast || '🎉 Dog Wins!');
+                currentPlayerText.textContent = winMsg;
+                showVictoryPopup('🎉', winMsg);
                 addLog(`Round Winner: ${winnerSymbol}. Score: Cat ${catWins} - ${dogWins} Dog`, 'win');
                 playSound(gameState.winner === 1 ? 'cat_win' : 'dog_win');
                 setStatus('Round Complete', 'idle');
@@ -1824,7 +1885,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
             lastWinner = 0;
             setMatchState('round_ended');
-            currentPlayerText.textContent = dict.drawToast || '🤝 Draw!';
+            const drawMsg = dict.drawToast || '🤝 Draw!';
+            currentPlayerText.textContent = drawMsg;
+            showVictoryPopup('🤝', drawMsg);
             addLog('Round ended in a draw.', 'sys');
             setStatus('Draw', 'idle');
             btnSuggest.disabled = true;
@@ -1836,6 +1899,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }, 2000);
             }
         } else {
+            hideVictoryPopup();
             const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
             if (gameState.wall_placement_pending) {
                 const pName = isCatTurn ? (dict.catName || 'Cat') : (dict.dogName || 'Dog');

@@ -21,7 +21,7 @@
             <div class="header-brand" id="header-brand-clickable" title="Tap to view version">
                 <div class="brand-logo">🐱🐶</div>
                 <div>
-                    <h1 class="brand-title">Cats vs Dogs <span class="badge-tag" id="app-version-badge">v1.2.7</span></h1>
+                    <h1 class="brand-title">Cats vs Dogs <span class="badge-tag" id="app-version-badge">v1.2.8</span></h1>
                     <p class="brand-subtitle" id="i18n-subtitle">Tic-Tac-Toe AI Platform</p>
                 </div>
             </div>
@@ -337,15 +337,6 @@
                         </div>
                         <span class="avatar">🐶</span>
                     </div>
-
-                    <!-- Mobile-Only 3rd item in Row 2: Presets Quick-Select (Mirrored with Settings) -->
-                    <select id="mobile-rules-preset-select" class="custom-select mobile-rules-preset-select" title="Preset Quick-Select">
-                        <option value="easy" selected>Easy</option>
-                        <option value="medium">Medium</option>
-                        <option value="advanced">Advanced</option>
-                        <option value="profi">Profi</option>
-                        <option value="custom">Custom</option>
-                    </select>
                 </div>
 
                 <!-- Floating Toast Chip for 3D Swap Notification -->
@@ -362,10 +353,25 @@
 
                 <!-- Board Container -->
                 <div class="board-wrapper">
-                    <!-- Floating Side Dock for Settings & Log (Mobile-only, left of board) -->
+                    <!-- Floating Side Dock for Controls & Tools (Mobile-only, docked to left flank) -->
                     <div class="floating-side-dock" id="floating-side-dock">
-                        <button id="btn-floating-settings" class="floating-pill-btn" title="Open Game Settings">⚙️ <span id="i18n-dock-settings">Settings</span></button>
-                        <button id="btn-floating-log" class="floating-pill-btn" title="Open Real-Time Log">📊 <span id="i18n-dock-log">Log</span></button>
+                        <!-- Floating Action Button (Start / Pause / Next Round) -->
+                        <button id="btn-floating-action" class="floating-btn-action" title="Match Action">🎮 <span id="i18n-floating-action">Start</span></button>
+
+                        <!-- Floating Preset Quick-Select -->
+                        <select id="mobile-rules-preset-select" class="custom-select floating-preset-select" title="Preset Quick-Select">
+                            <option value="easy" selected>Easy</option>
+                            <option value="medium">Medium</option>
+                            <option value="advanced">Advanced</option>
+                            <option value="profi">Profi</option>
+                            <option value="custom">Custom</option>
+                        </select>
+
+                        <!-- Floating Square Icon Buttons: Settings & Log (Identical Size & Shape) -->
+                        <div class="floating-square-row">
+                            <button id="btn-floating-settings" class="floating-square-btn" title="Game Settings">⚙️</button>
+                            <button id="btn-floating-log" class="floating-square-btn" title="Real-Time Log">📊</button>
+                        </div>
                     </div>
 
                     <!-- Quick-Start Tile Prompt Chip (Floats over clicked cell on idle board) -->
@@ -438,6 +444,15 @@
             <div class="modal-body" id="i18n-modal-body">
                 <!-- Rendered by JS translations -->
             </div>
+        </div>
+    </div>
+
+    <!-- Tap-to-Dismiss Victory Popup (Mobile & Desktop Overlay) -->
+    <div id="victory-popup-overlay" class="victory-popup-overlay" style="display: none;">
+        <div class="victory-popup-card glass-card">
+            <div id="victory-popup-emoji" class="victory-popup-emoji">🎉</div>
+            <div id="victory-popup-title" class="victory-popup-title">Cat Wins Round!</div>
+            <div id="victory-popup-sub" class="victory-popup-sub">Tap anywhere to dismiss</div>
         </div>
     </div>
 
