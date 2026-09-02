@@ -9,7 +9,7 @@
 | Key | Value |
 |---|---|
 | **Name** | CatDogs AI Workbench |
-| **Current Version** | v1.2.4 |
+| **Current Version** | v1.2.5 |
 | **Type** | Full-stack web app (FastAPI backend + vanilla JS frontend) |
 | **Port** | 8004 |
 | **VPS** | `debian@15.204.82.82` → `/var/www/catdogs` |
@@ -162,6 +162,13 @@ Owner: `www-data:www-data` | Service: `catdogs.service` (systemd)
 ---
 
 ## Version History
+
+### v1.2.5 (2026-09-02)
+- **MOBILE / SMARTPHONE UX OVERHAUL**: Comprehensive mobile experience enhancements while strictly preserving 100% of the desktop UI/UX:
+  - **Zero-Overflow Header**: Compact 34px icon actions with zero clipping of Language, Sound, Theme (`🌙`), and Help (`❓`) on 375px–412px viewports.
+  - **2-Tier Mobile Match Control Deck**: Restructured `.unified-header-bar` on smartphones into 2 balanced rows (`[Action] + [Turn Pill]` on Top, `[Cat Score] vs [Dog Score]` on Bottom) with 100% visibility.
+  - **Full-Screen "No-Scroll" Viewport Grid**: Dynamically sized game tiles (`~38px–42px`) taking maximum advantage of phone screen space, fitting the entire active gameplay viewport with zero vertical page scrolling required.
+  - **Settings & Logs below the fold**: Accordion fold keeps settings and real-time logs neatly tucked away until scrolled.
 
 ### v1.2.4 (2026-09-01)
 - **UI / 12x4 SQUARE GEOMETRY**: Fixed cell height calculation for 12x4 mode. Both `15x3` and `12x4` share the exact same cell dimension (`min(60px, calc((72vh - 120px) / 15))` with `aspect-ratio: 1 / 1`), ensuring individual tiles in `12x4` are the exact same size as `15x3` while making the grid naturally wider and shorter.
