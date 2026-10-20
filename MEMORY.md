@@ -9,7 +9,7 @@
 | Key | Value |
 |---|---|
 | **Name** | CatDogs AI Workbench |
-| **Current Version** | v1.3.0 |
+| **Current Version** | v1.3.1 |
 | **Type** | Full-stack web app (FastAPI backend + vanilla JS frontend) |
 | **Port** | 8004 |
 | **VPS** | `debian@15.204.82.82` → `/var/www/catdogs` |
@@ -162,6 +162,15 @@ Owner: `www-data:www-data` | Service: `catdogs.service` (systemd)
 ---
 
 ## Version History
+
+### v1.3.1 (2026-10-20)
+- **BUGFIX / PIE RULE**: Pie stages were hard-wired to "Cat (P1) opens, Dog (P2) decides" (`current_turn == 2` / `== 1` in `GameSession.get_pie_stage`, and a fixed `target_next` in `step-ai` and `/api/game/pie-swap`). When Dog opened (First Move = Dogs, Random, or Loser Starts after a Cat win), nobody — human or AI — got a swap; a human Cat facing an AI Dog never got the option while the AI could swap only when Cat opened.
+  - `GameSession` now stores `opener` (the round's starting player). `get_pie_stage` is opener-relative: `pie_move1` / `grand_pie_move1` → responder (non-opener) decides after move 1; `big_pie_move2` / `grand_pie_move2` → opener decides after move 2.
+  - New `GameSession.pie_target_next(stage)` (opener moves next after a swap, except `grand_pie_move2` where the responder moves next). Used by both the AI swap path and `POST /api/game/pie-swap`.
+  - German `pie_move1` prompt no longer hard-codes "als Hund".
+  - Agents' `should_swap` already took `player_id`, so no change needed there.
+- **UI / PLAYER HEADERS**: "🐱 Agent Type" / "🐶 Agent Type" section headers in the left panel are now bold (800), centered, team-colored with a team-colored underline (`.config-box-header`, `.player-title`). Sub-labels inside player boxes (Agent Type, Algorithm, Minimax Depth, MCTS Simulations, LLM Model, Temperature, Timeout) are light (300) italic and slightly smaller (`.player-config-box .form-group label`).
+- **VERSION**: Bumped to v1.3.1 (`app/main.py` FastAPI version, `static/index.html` badge).
 
 ### v1.2.8 (2026-09-02)
 - **MOBILE / CONSOLE-STYLE GAMING HUD**:

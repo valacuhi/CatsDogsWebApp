@@ -38,9 +38,10 @@ Choose who controls Player 1 (Cats) and Player 2 (Dogs):
   - `Cats` / `Dogs`: Fixed starting party.
   - `Alternate Rounds`: Strict rotation (Cat → Dog → Cat...).
   - `Random (50/50)`: Randomly chooses who opens each match.
-  - `Pie Rule (1-Move Swap)`: Opener plays Move 1; opponent can choose to swap moves or continue.
-  - `Big Pie Rule (2-Move Swap)`: Opener plays Move 1, opponent plays Move 2; opponent can then choose to swap all marks (`🐱 ↔ 🐶`) or keep playing.
-  - `Grand Pie Rule (Gomoku Swap2)`: Opener plays Move 1, opponent can swap immediately OR play Move 2. If Move 2 placed, Opener can swap all marks (`🐱 ↔ 🐶`) on Move 3 or play normally.
+  - `Pie Rule (1-Move Swap)`: Opener plays Move 1; the other player can choose to swap moves or continue.
+  - `Big Pie Rule (2-Move Swap)`: Opener plays Move 1, the other player plays Move 2; the opener can then choose to swap all marks (`🐱 ↔ 🐶`) or keep playing.
+  - `Grand Pie Rule (Gomoku Swap2)`: Opener plays Move 1, the other player can swap immediately OR play Move 2. If Move 2 placed, Opener can swap all marks (`🐱 ↔ 🐶`) on Move 3 or play normally.
+  - **Pie roles follow the opener (v1.3.1)**: swap rights are assigned relative to whoever opened the round (Cat *or* Dog), for humans and AI alike. Previously swaps only worked when Cat opened.
 - **3D Bone Walls (`🦴`)**:
   - Optional obstacle walls placed between cells: orthogonal lines are blocked by a single bone; diagonal streaks are blocked only if two or more bones meet at a shared corner junction.
   - Presets: `0 Walls (Default)`, `1 Random Wall`, `3 Random Walls`, `1 Player (Place Wall Move 1)`.

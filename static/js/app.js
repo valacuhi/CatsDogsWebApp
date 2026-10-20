@@ -371,7 +371,7 @@ const TRANSLATIONS = {
             custom: "Benutzerdefiniert"
         },
         piePrompts: {
-            pie_move1: "🥧 <strong>Kuchenregel:</strong> Zug 1 gesetzt. Tauschen oder als Hund fortsetzen?",
+            pie_move1: "🥧 <strong>Kuchenregel:</strong> Zug 1 gesetzt. Tauschen oder weiterspielen?",
             big_pie_move2: "🥧 <strong>Großer Kuchen:</strong> 2 Steine gesetzt. Alle Steine tauschen (🐱↔🐶)?",
             grand_pie_move1: "🥧 <strong>Grand Kuchen:</strong> Zug 1 gesetzt. Sofort tauschen oder Zug 2?",
             grand_pie_move2: "🥧 <strong>Grand Kuchen:</strong> Zug 2 gesetzt. Alle Steine tauschen (🐱↔🐶) oder Zug 3?"
@@ -1454,6 +1454,25 @@ document.addEventListener('DOMContentLoaded', () => {
             addLog(`[Round ${tournamentRound}] Started (${payload.variant}). Rules: [${presetName}] ${firstMoveName} | ${balancingName} | ${wallsName}. First move: ${starterEmoji}. Target: ${targetWins} wins.`);
             setStatus('Ready', 'idle');
 
+            // --- Umami: track tournament start ---
+            if (typeof umami !== 'undefined') {
+                umami.track('game-started', {
+                    variant:  payload.variant,
+                    cat:      payload.player1_type === 'Server'
+                                ? `Server (${payload.player1_algorithm})`
+                                : payload.player1_type === 'OpenRouter'
+                                    ? `LLM: ${payload.player1_openrouter_model || payload.player1_custom_model || 'unknown'}`
+                                    : payload.player1_type,
+                    dog:      payload.player2_type === 'Server'
+                                ? `Server (${payload.player2_algorithm})`
+                                : payload.player2_type === 'OpenRouter'
+                                    ? `LLM: ${payload.player2_openrouter_model || payload.player2_custom_model || 'unknown'}`
+                                    : payload.player2_type,
+                    target:   targetWins,
+                    walls:    payload.walls_mode
+                });
+            }
+
             renderBoard();
             updateUI();
 
@@ -1933,6 +1952,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 playSound(gameState.winner === 1 ? 'cat_win' : 'dog_win');
                 setStatus('Round Complete', 'idle');
 
+                // --- Umami: track round result ---
+                if (typeof umami !== 'undefined') {
+                    umami.track('round-ended', {
+                        winner:    gameState.winner === 1 ? 'Cat' : 'Dog',
+                        round:     tournamentRound,
+                        moves:     gameState.move_count ?? gameState.history?.length ?? '?',
+                        cat_score: catWins,
+                        dog_score: dogWins
+                    });
+                }
+
                 const bothAI = p1Type.value !== 'Human' && p2Type.value !== 'Human';
                 if (autoAdvanceCheck.checked && bothAI) {
                     setTimeout(() => {
@@ -1951,6 +1981,17 @@ document.addEventListener('DOMContentLoaded', () => {
             addLog('Round ended in a draw.', 'sys');
             setStatus('Draw', 'idle');
             btnSuggest.disabled = true;
+
+            // --- Umami: track draw ---
+            if (typeof umami !== 'undefined') {
+                umami.track('round-ended', {
+                    winner:    'Draw',
+                    round:     tournamentRound,
+                    moves:     gameState.move_count ?? gameState.history?.length ?? '?',
+                    cat_score: catWins,
+                    dog_score: dogWins
+                });
+            }
 
             const bothAI = p1Type.value !== 'Human' && p2Type.value !== 'Human';
             if (autoAdvanceCheck.checked && bothAI) {

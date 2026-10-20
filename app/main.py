@@ -22,7 +22,7 @@ from app.schemas import (
     UpdateOpponentsRequest, AISuggestionRequest, GameStateResponse
 )
 
-app = FastAPI(title="Cats vs Dogs AI Workbench API", version="1.3.0")
+app = FastAPI(title="Cats vs Dogs AI Workbench API", version="1.3.1")
 
 app.add_middleware(
     CORSMiddleware,
@@ -90,6 +90,8 @@ class GameSession:
             self.game = GameState(rows=15, cols=3, win_v=4, win_h=3, win_d=3, starting_player=start_p, walls=initial_walls)
         
         self.wall_placement_pending = False
+        # Player who made (or will make) move 1 this round. Pie Rule roles are relative to it.
+        self.opener = start_p
         p_name = "Cat 🐱" if start_p == 1 else "Dog 🐶"
         self.last_log = f"Game initialized. {p_name} makes the first move."
         self.last_latency_ms = 0.0
@@ -103,16 +105,30 @@ class GameSession:
         if self.game.pie_swapped or self.game.check_win()[0] != 0 or self.game.is_draw():
             return "none"
         mode = getattr(self.config, "balancing_mode", "none")
-        if mode == "pie" and self.game.move_count == 1 and self.game.current_turn == 2:
+        # Roles are relative to the round's opener (who placed move 1), NOT fixed to Cat/Dog:
+        #   *_move1 -> the responder (non-opener) may swap after move 1
+        #   *_move2 -> the opener may swap after the responder's move 2
+        opener = self.opener
+        responder = 2 if opener == 1 else 1
+        turn = self.game.current_turn
+        count = self.game.move_count
+        if mode == "pie" and count == 1 and turn == responder:
             return "pie_move1"
-        if mode == "big_pie" and self.game.move_count == 2 and self.game.current_turn == 1:
+        if mode == "big_pie" and count == 2 and turn == opener:
             return "big_pie_move2"
         if mode == "grand_pie":
-            if self.game.move_count == 1 and self.game.current_turn == 2:
+            if count == 1 and turn == responder:
                 return "grand_pie_move1"
-            if self.game.move_count == 2 and self.game.current_turn == 1:
+            if count == 2 and turn == opener:
                 return "grand_pie_move2"
         return "none"
+
+    def pie_target_next(self, pie_stage: str) -> int:
+        """Player who moves right after a swap at the given stage (opener-relative)."""
+        responder = 2 if self.opener == 1 else 1
+        if pie_stage == "grand_pie_move2":
+            return responder
+        return self.opener
 
     def is_pie_available(self) -> bool:
         return self.get_pie_stage() != "none"
@@ -335,7 +351,7 @@ def execute_ai_step(req: MoveRequest):
                 should_swap = is_center_col and is_center_row
 
         if should_swap:
-            target_next = 1 if pie_stage in ("pie_move1", "grand_pie_move1", "big_pie_move2") else 2
+            target_next = session.pie_target_next(pie_stage)
             game.pie_swap(next_turn=target_next)
             session.last_latency_ms = round((time.time() - t0) * 1000, 2)
             session.last_log = f"P{current_player} ({agent.name}) executed Pie Rule Swap ({pie_stage})! Turn passes."
@@ -399,7 +415,7 @@ def execute_pie_swap(req: PieSwapRequest):
     if pie_stage == "none":
         raise HTTPException(status_code=400, detail="Pie swap is not available at this turn.")
     
-    target_next = 1 if pie_stage in ("pie_move1", "grand_pie_move1", "big_pie_move2") else 2
+    target_next = session.pie_target_next(pie_stage)
     if not game.pie_swap(next_turn=target_next):
         raise HTTPException(status_code=400, detail="Pie swap failed.")
     

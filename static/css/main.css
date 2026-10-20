@@ -252,6 +252,41 @@ body {
 .cat-title { color: var(--accent-cat); }
 .dog-title { color: var(--accent-dog); }
 
+/* v1.3.1: Player section headers ("🐱 Agent Type" / "🐶 Agent Type") — bold, centered, team-colored */
+.config-box-header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    margin: 0.4rem 0 0.6rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--border-glass);
+}
+.player-title {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: var(--text-main);
+}
+.cat-config .config-box-header { border-bottom-color: var(--accent-cat); }
+.dog-config .config-box-header { border-bottom-color: var(--accent-dog); }
+.cat-config .player-title { color: var(--accent-cat); }
+.dog-config .player-title { color: var(--accent-dog); }
+
+/* v1.3.1: Sub-labels inside player boxes (Algorithm, Minimax Depth, ...) — light italic */
+.player-config-box .form-group label,
+.player-config-box .slider-header label {
+    font-style: italic;
+    font-weight: 300;
+    font-size: 0.78rem;
+    letter-spacing: 0.01em;
+    opacity: 0.9;
+}
+
 .inline-control-row {
     display: flex;
     align-items: center;
