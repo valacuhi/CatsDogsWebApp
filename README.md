@@ -46,7 +46,8 @@ Choose who controls Player 1 (Cats) and Player 2 (Dogs):
   - Optional obstacle walls placed between cells: orthogonal lines are blocked by a single bone; diagonal streaks are blocked only if two or more bones meet at a shared corner junction.
   - Presets: `0 Walls (Default)`, `3 Random Walls`, `5 Random Walls`, `7 Random Walls`.
 - **Match Controls**:
-  - **Win-Rule HUD Badge**: An always-visible objective pill (`🎯 Win: ↔️ 3  ↗️ 3  ↕️ 4`) dynamically reflects the active variant, wall obstacles, and pie rules.
+  - **Win-Rule HUD Totem**: A vertical glass card to the left of the board (`🎯 Win ↔️ 3 ↗️ 3 ↕️ 4`, `🥧 Pie`, `🦴 × N`, `⏳ Next`) always shows the rules of the board in play. Changing structural rules mid-game (greyed dropdowns) asks: Restart Now / Queue for Next Round / Cancel.
+  - **9-tier AI difficulty**: both Minimax depth and MCTS simulations (100 → 10,000) use the same colour-coded tiers; changes apply live between moves.
   - `🎮 Start Tournament` / `▶️ Next Round`: Advances the game round by round while preserving cumulative tournament scores.
   - `⏸️ Pause Match` / `▶️ Continue Match`: Pause or resume continuous automated AI vs. AI battles.
   - `🔄 Reset`: Resets current board and tournament scores to 0-0 in the Rules Card header.

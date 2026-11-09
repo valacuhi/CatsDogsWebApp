@@ -9,7 +9,7 @@
 | Key | Value |
 |---|---|
 | **Name** | CatDogs AI Workbench |
-| **Current Version** | v1.4.1 |
+| **Current Version** | v1.4.2 |
 | **Type** | Full-stack web app (FastAPI backend + vanilla JS frontend) |
 | **Port** | 8004 |
 | **VPS** | `debian@15.204.82.82` → `/var/www/catdogs` |
@@ -162,6 +162,16 @@ Owner: `www-data:www-data` | Service: `catdogs.service` (systemd)
 ---
 
 ## Version History
+
+### v1.4.2 (2026-11-09)
+- **PERFORMANCE / MINIMAX ~380x FASTER (d=5: ~42s -> ~0.1s on a mid-game 12x4 board)**: v1.4.1's positional heuristic returned distinct scores while moves were still searched in random order, so Alpha-Beta almost never pruned, and every node rescanned the board. `MinimaxAgent` now (1) precomputes all wall-unblocked windows + per-cell window index once per turn (`_prepare`), (2) orders moves by tactical priority (win > block > 2-in-row, `_priority`), (3) keeps an incrementally-updated proximity move set (`_expand`) instead of `get_available_moves()` per node. `minimax()`/`evaluate_board()` remain as backward-compatible entry points (LLM pre-eval, Pie swap).
+- **PERFORMANCE / MCTS ~6x FASTER**: Rollouts shuffle the empty-cell list once and use `check_win_from` per stone (`MCTSAgent._random_rollout`) instead of a full neighbour scan per step. 10,000 sims ~1.8s (was ~11.7s). Tier 3+ (>=500 sims) also does a 1-ply "take win / block loss" check first.
+- **BUGFIX / LIVE SLIDERS**: `syncOpponentSettingsLive()` was only bound to `<select>`s, so lowering Minimax Depth (or MCTS/temperature/timeout/fallback/custom model) mid-game never reached the server. All AI controls now hot-sync on `change`, and the log prints e.g. `Opponent settings updated live: Cat -> Human | Dog -> Minimax (d=2)`.
+- **UI / VERTICAL GLASS TOTEM**: The horizontal win-rule strip above the board was replaced by `#rules-totem-card`, a vertical 82px card docked left of the board (desktop: absolutely positioned in `.board-wrapper`; mobile: bottom of `.floating-side-dock`). Sections: `🎯 Win ↔️/↗️/↕️`, `🥧 Pie`, `🦴 x N`, `⏳ Next` (queued rules). It shows the rules of the board IN PLAY (`boardRules`), never unapplied dropdown edits.
+- **UX / MID-GAME RULE CHANGES**: The 5 structural dropdowns (Preset, Variant, First Move, Balancing, Bone Walls) get a greyish dashed "soft-lock" look (`.rules-locked`) whenever `matchState !== 'idle'` but stay clickable. Changing one opens a 3-option modal: **Restart Now (0-0)** / **Queue for Next Round** / **Cancel** (previously the modal only fired after the first round was won, so Round-1 changes silently desynced the HUD from the board). Queued rules apply when the next round starts.
+- **UI / MCTS 9-TIER GRADATION**: MCTS slider is now tiers 1-9 -> 100/250/500/1000/1500/2500/4000/6000/10000 simulations with the same localized, colour-coded badges as Minimax (names derived from `depthTiers`). Backend schema limit raised to `le=10000`; frontend sends the simulation count (`mctsSims()`).
+- **TOOLS**: `vps_multi_app_setup/llm-models-prices-comparison_v3.py` - OpenRouter price tool with lists (watchlist/popular/cheapest/expensive/fast-game/free/catdogs), `reasoning` column, interactive menu, `-h`. Audit found `anthropic/claude-3.5-haiku`, `inclusionai/ling-2.6-flash`, `ibm-granite/granite-4.0-h-micro` no longer exist on OpenRouter (TODO: refresh CatDogs presets).
+- **TESTS**: `test_catdogs_api.py` adds Minimax d=5 < 1s, win/block tactics, MCTS speed/board-restore, 10,000-sim schema check.
 
 ### v1.4.1 (2026-11-09)
 - **UI / WIN-RULE HUD STRIP**: Added an always-visible compact objective pill (`#rules-summary-pill`) beneath the top header (`🎯 Win: ↔️ 3  ↗️ 3  ↕️ 4` on 15x3, `↔️ 4  ↗️ 4  ↕️ 4` on 12x4, plus active wall/pie badges). Localized across all 5 languages (`en`, `be`, `pl`, `de`, `eo`).

@@ -503,33 +503,67 @@ body {
     white-space: nowrap;
 }
 
-/* Win Rules HUD Strip (Always-Visible Objective Indicator) */
-.rules-summary-strip {
+/* v1.4.2: Vertical Glass Totem — rules of the board in play (left of the board) */
+.board-wrapper { position: relative; }
+.rules-totem-card {
     display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    margin: 0.1rem 0 0.3rem 0;
-}
-.rules-summary-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.25rem 0.75rem;
-    border-radius: 9999px;
-    background: rgba(99, 102, 241, 0.08);
+    flex-direction: column;
+    width: 82px;
+    box-sizing: border-box;
+    border-radius: var(--radius-md);
+    background: rgba(99, 102, 241, 0.09);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border: 1px solid var(--border-highlight);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    text-align: center;
     font-size: 0.78rem;
     font-weight: 600;
     color: var(--text-main);
-    letter-spacing: 0.02em;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
-    transition: all 0.2s ease;
 }
-[data-theme="dark"] .rules-summary-pill {
-    background: rgba(99, 102, 241, 0.14);
-    border-color: rgba(99, 102, 241, 0.35);
+[data-theme="dark"] .rules-totem-card {
+    background: rgba(99, 102, 241, 0.16);
+    border-color: rgba(99, 102, 241, 0.38);
 }
+.totem-sec {
+    padding: 0.32rem 0.2rem;
+    border-top: 1px solid var(--border-glass);
+    animation: totemIn 0.28s ease-out;
+    line-height: 1.25;
+}
+.totem-sec:first-child { border-top: none; }
+.totem-head { font-size: 0.72rem; font-weight: 800; margin-bottom: 0.15rem; white-space: nowrap; }
+.totem-line { font-family: var(--font-mono); font-size: 0.82rem; }
+.totem-next { color: var(--accent-warning); animation: totemIn 0.28s ease-out, totemPulse 1.6s ease-in-out infinite 0.3s; }
+@keyframes totemIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes totemPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+/* Desktop: dock hosts only the totem, floating to the left of the board */
+@media (min-width: 769px) {
+    .board-wrapper .floating-side-dock {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        left: 0.6rem;
+        top: 0.2rem;
+        z-index: 20;
+    }
+    .board-wrapper .floating-side-dock .floating-btn-action,
+    .board-wrapper .floating-side-dock .floating-preset-select,
+    .board-wrapper .floating-side-dock .floating-square-row { display: none !important; }
+}
+
+/* Greyish "soft-lock" look while a game is active (still clickable → offers Restart / Queue / Cancel) */
+.rules-card.rules-locked .rules-card-body select,
+.rules-card.rules-locked .rules-preset-select,
+.floating-preset-select.rules-locked {
+    opacity: 0.6;
+    filter: grayscale(45%);
+    background-color: rgba(148, 163, 184, 0.14);
+    border-style: dashed;
+}
+.rules-card.rules-locked .rules-card-title::after { content: " 🔒"; font-size: 0.75rem; }
 
 /* Pie Rule Prompt Banner (Floating HUD Overlay - Zero Layout Shift) */
 .pie-rule-banner {

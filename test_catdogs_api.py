@@ -80,7 +80,37 @@ def test_engine():
     walls_fmt = llm.format_walls(g_walls.walls)
     assert "Barrier between cell (5,0) and cell (5,1)" in walls_fmt
 
-    print("✅ All v1.4.1 engine and API tests passed successfully!")
+    print("Testing v1.4.2 Minimax speed & tactics...")
+    gp = GameState(rows=12, cols=4, win_v=4, win_h=4, win_d=4)
+    for r, c in [(2, 1), (3, 2), (4, 0), (5, 1), (5, 3), (6, 2), (6, 3)]:
+        gp.board[r][c] = 1
+    for r, c in [(3, 0), (3, 1), (4, 1), (4, 2), (4, 3), (5, 2), (6, 0), (7, 3)]:
+        gp.board[r][c] = 2
+    snapshot = [row[:] for row in gp.board]
+    t0 = time.time()
+    mv = MinimaxAgent(depth=5).get_move(gp, 2)
+    elapsed = time.time() - t0
+    assert mv is not None and gp.board == snapshot, "board must be restored"
+    assert elapsed < 1.0, f"Minimax d=5 too slow: {elapsed:.2f}s"
+    # Immediate win is taken; immediate loss is blocked
+    gw = GameState(rows=15, cols=3)
+    gw.board[7][0] = 1; gw.board[7][1] = 1
+    gw.board[3][0] = 2; gw.board[0][2] = 2
+    assert MinimaxAgent(depth=2).get_move(gw, 1) == (7, 2), "must take the win"
+    assert MinimaxAgent(depth=2).get_move(gw, 2) == (7, 2), "must block the win"
+
+    print("Testing v1.4.2 MCTS speed & tactics...")
+    snapshot = [row[:] for row in gp.board]
+    t0 = time.time()
+    assert MCTSAgent(simulations=10000).get_move(gp, 2) is not None
+    assert time.time() - t0 < 6.0, "MCTS 10000 sims too slow"
+    assert gp.board == snapshot, "MCTS must restore the board"
+    assert MCTSAgent(simulations=500).get_move(gw, 2) == (7, 2), "MCTS must block"
+
+    print("Testing UpdateOpponentsRequest accepts 10000 sims...")
+    NewGameRequest(player1_mcts_simulations=10000)
+
+    print("✅ All v1.4.2 engine and API tests passed successfully!")
 
 if __name__ == "__main__":
     test_engine()

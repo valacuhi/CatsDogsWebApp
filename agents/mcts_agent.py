@@ -6,12 +6,43 @@ class MCTSAgent(BaseAgent):
         super().__init__(name)
         self.simulations = simulations
 
+    @staticmethod
+    def _random_rollout(game_state, first_player, last_m, empties):
+        """
+        Play random moves to the end on game_state.board (mutates it; caller restores).
+        `empties` = list of empty cells (shuffled in place). Returns winner (0 = draw).
+        v1.4.2: shuffling the empty list once replaces a full-board neighbour scan per step.
+        """
+        board = game_state.board
+        cur = first_player
+        check = game_state.check_win_from
+        random.shuffle(empties)
+        for nr, nc in empties:
+            board[nr][nc] = cur
+            w = check(nr, nc)[0]
+            if w != 0:
+                return w
+            cur = 1 if cur == 2 else 2
+        return 0
+
     def get_move(self, game_state, player_id: int):
         moves = game_state.get_available_moves()
         if not moves or game_state.check_win()[0] != 0:
             return None
             
         human_team = 1 if player_id == 2 else 2
+
+        # v1.4.2: Tier 3+ (>= 500 sims) performs a fast 1-ply tactical check first:
+        # take an immediate win, otherwise block the opponent's immediate win.
+        if self.simulations >= 500:
+            for team in (player_id, human_team):
+                for r, c in moves:
+                    game_state.board[r][c] = team
+                    won = game_state.check_win_from(r, c)[0] == team
+                    game_state.board[r][c] = 0
+                    if won:
+                        return (r, c)
+
         best_move = None
         best_score = -float('inf')
         
@@ -20,38 +51,30 @@ class MCTSAgent(BaseAgent):
         
         for r, c in moves:
             score = 0
+            game_state.board[r][c] = player_id
+            if game_state.check_win_from(r, c)[0] == player_id:
+                game_state.board[r][c] = 0
+                return (r, c)
+            base_empties = [(ir, ic) for ir in range(game_state.rows) for ic in range(game_state.cols)
+                            if game_state.board[ir][ic] == 0]
+            game_state.board[r][c] = 0
             for _ in range(sims_per_move):
-                # Restore board for simulation
-                for ir in range(game_state.rows):
-                    for ic in range(game_state.cols):
-                        game_state.board[ir][ic] = original_board[ir][ic]
-                
                 game_state.board[r][c] = player_id
-                current_player = human_team
-                last_m = (r, c)
-                
-                while True:
-                    winner, _ = game_state.check_win(last_move=last_m)
-                    if winner != 0:
-                        if winner == player_id:
-                            score += 1
-                        elif winner == human_team:
-                            score -= 2 # Penalize losses heavier
-                        break
-                        
-                    temp_moves = game_state.get_available_moves()
-                    if not temp_moves:
-                        break # draw
-                        
-                    nr, nc = random.choice(temp_moves)
-                    game_state.board[nr][nc] = current_player
-                    last_m = (nr, nc)
-                    current_player = 1 if current_player == 2 else 2
-            
+                empties = base_empties[:]
+                winner = self._random_rollout(game_state, human_team, (r, c), empties)
+                if winner == player_id:
+                    score += 1
+                elif winner == human_team:
+                    score -= 2  # Penalize losses heavier
+                # restore: clear every cell that was filled during the rollout
+                game_state.board[r][c] = 0
+                for er, ec in empties:
+                    game_state.board[er][ec] = 0
+
             if score > best_score:
                 best_score = score
                 best_move = (r, c)
-                
+
         # Restore original board completely after all simulations
         game_state.board = [row[:] for row in original_board]
         
@@ -69,28 +92,25 @@ class MCTSAgent(BaseAgent):
         total_score = 0
         sims_per_move = max(5, n_sims // max(1, len(moves)))
         for r, c in moves:
+            game_state.board[r][c] = ai_team
+            if game_state.check_win_from(r, c)[0] == ai_team:
+                total_score += sims_per_move
+                game_state.board[r][c] = 0
+                continue
+            base_empties = [(ir, ic) for ir in range(game_state.rows) for ic in range(game_state.cols)
+                            if game_state.board[ir][ic] == 0]
+            game_state.board[r][c] = 0
             for _ in range(sims_per_move):
-                for ir in range(game_state.rows):
-                    for ic in range(game_state.cols):
-                        game_state.board[ir][ic] = original_board[ir][ic]
                 game_state.board[r][c] = ai_team
-                cur = opponent_team
-                last_m = (r, c)
-                while True:
-                    winner, _ = game_state.check_win(last_move=last_m)
-                    if winner != 0:
-                        if winner == ai_team:
-                            total_score += 1
-                        elif winner == opponent_team:
-                            total_score -= 2
-                        break
-                    avail = game_state.get_available_moves()
-                    if not avail:
-                        break
-                    nr2, nc2 = random.choice(avail)
-                    game_state.board[nr2][nc2] = cur
-                    last_m = (nr2, nc2)
-                    cur = 1 if cur == 2 else 2
+                empties = base_empties[:]
+                winner = self._random_rollout(game_state, opponent_team, (r, c), empties)
+                if winner == ai_team:
+                    total_score += 1
+                elif winner == opponent_team:
+                    total_score -= 2
+                game_state.board[r][c] = 0
+                for er, ec in empties:
+                    game_state.board[er][ec] = 0
         game_state.board = [row[:] for row in original_board]
         return total_score
 

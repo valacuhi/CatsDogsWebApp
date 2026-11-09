@@ -1,6 +1,6 @@
 # Cats vs Dogs — Technical Architecture & Code Guide
 
-> **Version:** 1.4.1 · **Stack:** Python / FastAPI / uvicorn / Vanilla JS · **VPS:** Debian 12 @ 15.204.82.82:8004
+> **Version:** 1.4.2 · **Stack:** Python / FastAPI / uvicorn / Vanilla JS · **VPS:** Debian 12 @ 15.204.82.82:8004
 
 ---
 
@@ -442,6 +442,10 @@ The app defaults to depth 4 for Server AI and depth 3 for the Hint button.
 
 ---
 
+### v1.4.2 note — why Minimax is fast now
+
+Alpha-Beta only prunes when good moves are searched **first**. v1.4.2 therefore: precomputes the unblocked winning windows once per turn (`MinimaxAgent._prepare`), sorts candidate moves by tactical priority (`_priority`: immediate win +2000, forced block +1000, 2-in-a-row +60...), and maintains the proximity move set incrementally (`_expand`) instead of rescanning the board. Result: depth 5 on a mid-game 12x4 board dropped from ~42s to ~0.1s with identical evaluation logic.
+
 ## 8. Monte Carlo Tree Search
 
 [`agents/mcts_agent.py`](file:///home/emax/Documents/eduAI/CatDogs/agents/mcts_agent.py)
@@ -467,6 +471,8 @@ for each possible move (r, c):
 restore original board
 return best move
 ```
+
+**v1.4.2:** rollouts shuffle the empty-cell list once and call `check_win_from` per stone (no neighbour scan per step), ~6x faster. The UI exposes MCTS as 9 tiers (100 -> 10,000 simulations). Tier 3+ first plays an immediate win / blocks an immediate loss.
 
 ### MCTS vs Minimax
 

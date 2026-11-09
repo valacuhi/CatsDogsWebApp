@@ -84,10 +84,10 @@ const TRANSLATIONS = {
             "7_random": "7 Random Walls"
         },
         confirmModal: {
-            title: "⚠️ Tournament Rules Change",
-            msg: "Tournament is in progress. How would you like to apply these new settings?",
-            applyReset: "🔄 Apply & Reset (0–0)",
-            applyContinue: "▶️ Apply & Continue Score",
+            title: "⚠️ Change Rules Mid-Game?",
+            msg: "A game is in progress, so these rules cannot change the current board. What would you like to do?",
+            applyReset: "🔄 Restart Now (0–0)",
+            applyContinue: "⏭️ Queue for Next Round",
             cancel: "❌ Cancel"
         },
         modalTitle: "📖 Cats vs Dogs Game & Interface Guide",
@@ -212,10 +212,10 @@ const TRANSLATIONS = {
             "7_random": "7 выпадковых сцен"
         },
         confirmModal: {
-            title: "⚠️ Змена Правілаў Турніру",
-            msg: "Турнір актыўны. Як прымяніць новыя налады?",
-            applyReset: "🔄 Прымяніць і скід (0–0)",
-            applyContinue: "▶️ Прымяніць і захаваць лік",
+            title: "⚠️ Змяніць правілы падчас гульні?",
+            msg: "Гульня ідзе, таму новыя правілы не зменяць бягучую дошку. Што зрабіць?",
+            applyReset: "🔄 Перазапуск зараз (0–0)",
+            applyContinue: "⏭️ У чаргу на наступны раўнд",
             cancel: "❌ Адмена"
         },
         modalTitle: "📖 Інструкцыя і Правілы Cats vs Dogs",
@@ -305,10 +305,10 @@ const TRANSLATIONS = {
             "7_random": "7 losowych ścian"
         },
         confirmModal: {
-            title: "⚠️ Zmiana Zasad Turnieju",
-            msg: "Turniej trwa. Jak zastosować nowe ustawienia?",
-            applyReset: "🔄 Zastosuj i Reset (0–0)",
-            applyContinue: "▶️ Zastosuj i Kontynuuj Wynik",
+            title: "⚠️ Zmienić zasady w trakcie gry?",
+            msg: "Gra trwa, więc nowe zasady nie zmienią obecnej planszy. Co zrobić?",
+            applyReset: "🔄 Restart teraz (0–0)",
+            applyContinue: "⏭️ Na następną rundę",
             cancel: "❌ Anuluj"
         },
         modalTitle: "📖 Zasady i Instrukcja Cats vs Dogs",
@@ -398,10 +398,10 @@ const TRANSLATIONS = {
             "7_random": "7 Zufallswände"
         },
         confirmModal: {
-            title: "⚠️ Turnierregeln Ändern",
-            msg: "Das Turnier läuft. Wie möchten Sie die neuen Einstellungen anwenden?",
-            applyReset: "🔄 Anwenden & Reset (0–0)",
-            applyContinue: "▶️ Anwenden & Spielstand behalten",
+            title: "⚠️ Regeln mitten im Spiel ändern?",
+            msg: "Ein Spiel läuft, daher ändern die neuen Regeln das aktuelle Brett nicht. Was möchten Sie tun?",
+            applyReset: "🔄 Jetzt neu starten (0–0)",
+            applyContinue: "⏭️ Für nächste Runde vormerken",
             cancel: "❌ Abbrechen"
         },
         modalTitle: "📖 Cats vs Dogs Anleitung & Regeln",
@@ -491,10 +491,10 @@ const TRANSLATIONS = {
             "7_random": "7 hazardaj muroj"
         },
         confirmModal: {
-            title: "⚠️ Ŝanĝo de Turniraj Reguloj",
-            msg: "Turniro progresas. Kiel vi volas apliki novajn agordojn?",
-            applyReset: "🔄 Apliki & Restari (0–0)",
-            applyContinue: "▶️ Apliki & Daŭrigi Poentaron",
+            title: "⚠️ Ŝanĝi regulojn dum ludo?",
+            msg: "Ludo daŭras, do novaj reguloj ne ŝanĝos la nunan tabulon. Kion fari?",
+            applyReset: "🔄 Restarti nun (0–0)",
+            applyContinue: "⏭️ Vicigi por sekva raŭndo",
             cancel: "❌ Nuligi"
         },
         modalTitle: "📖 Cats vs Dogs Reguloj kaj Gvidilo",
@@ -781,6 +781,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (balancingSelect) balancingSelect.value = activeBalancingValue;
         if (wallsSelect) wallsSelect.value = activeWallsValue;
         if (variantSelect) variantSelect.value = activeVariantValue;
+        updateRulesSummaryPill();
     }
 
     function commitActiveSettings() {
@@ -828,6 +829,43 @@ document.addEventListener('DOMContentLoaded', () => {
         onModalCancelCallback = null;
     });
 
+    // v1.4.2: Rules actually in force on the board currently being played.
+    // The dropdowns may differ (queued for next round); the HUD totem shows boardRules.
+    let boardRules = null;
+
+    function currentDropdownRules() {
+        return {
+            variant: variantSelect ? variantSelect.value : '15x3',
+            first: firstMoveSelect ? firstMoveSelect.value : 'loser_alt',
+            balancing: balancingSelect ? balancingSelect.value : 'none',
+            walls: wallsSelect ? wallsSelect.value : 'none'
+        };
+    }
+
+    function hasQueuedRules() {
+        if (matchState === 'idle' || !boardRules) return false;
+        if (confirmModal && confirmModal.style.display === 'flex') return false; // decision pending
+        const d = currentDropdownRules();
+        return d.variant !== boardRules.variant || d.first !== boardRules.first ||
+               d.balancing !== boardRules.balancing || d.walls !== boardRules.walls;
+    }
+
+    function queueRuleChanges() {
+        updateRulesSummaryPill();
+        addLog("⏭️ New rules queued — they will apply from the next round (current board unchanged).", "sys");
+    }
+
+    // Greyish "soft-lock" look for the 5 structural dropdowns while a game is active
+    function updateRulesLockLook() {
+        const locked = matchState !== 'idle';
+        const card = document.querySelector('.rules-card');
+        if (card) card.classList.toggle('rules-locked', locked);
+        if (mobileRulesPresetSelect) mobileRulesPresetSelect.classList.toggle('rules-locked', locked);
+        [rulesPresetSelect, variantSelect, firstMoveSelect, balancingSelect, wallsSelect].forEach(el => {
+            if (el) el.title = locked ? "🔒 Game in progress — changing this offers: Restart / Queue for next round / Cancel" : "";
+        });
+    }
+
     // Preset Calculation & Bidirectional Synchronization
     function getPresetForValues(firstMove, balancing, walls) {
         if (firstMove === 'loser_alt' && balancing === 'none' && walls === 'none') return 'easy';
@@ -864,7 +902,7 @@ document.addEventListener('DOMContentLoaded', () => {
             applyPresetValues(newPreset);
         }
 
-        if (matchState !== 'idle' && (catWins > 0 || dogWins > 0)) {
+        if (matchState !== 'idle') {
             const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
             showRulesConfirmModal(
                 (dict.confirmModal && dict.confirmModal.title) || "⚠️ Tournament Rules Change",
@@ -873,9 +911,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     performReset();
                     startNewGame(true);
                 },
-                () => {
-                    startNewGame(false);
-                },
+                () => queueRuleChanges(),
                 () => rollbackSelects()
             );
         } else {
@@ -890,7 +926,7 @@ document.addEventListener('DOMContentLoaded', () => {
         rulesPresetSelect.value = matchingPreset;
         if (mobileRulesPresetSelect) mobileRulesPresetSelect.value = matchingPreset;
 
-        if (matchState !== 'idle' && (catWins > 0 || dogWins > 0)) {
+        if (matchState !== 'idle') {
             const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
             showRulesConfirmModal(
                 (dict.confirmModal && dict.confirmModal.title) || "⚠️ Tournament Rules Change",
@@ -899,9 +935,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     performReset();
                     startNewGame(true);
                 },
-                () => {
-                    startNewGame(false);
-                },
+                () => queueRuleChanges(),
                 () => rollbackSelects()
             );
         } else {
@@ -915,20 +949,17 @@ document.addEventListener('DOMContentLoaded', () => {
     wallsSelect.addEventListener('change', handleIndividualRuleChange);
 
     variantSelect.addEventListener('change', () => {
-        if (matchState !== 'idle' && (catWins > 0 || dogWins > 0)) {
+        if (matchState !== 'idle') {
             const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
             showRulesConfirmModal(
                 (dict.confirmModal && dict.confirmModal.title) || "⚠️ Tournament Rules Change",
-                "Changing board variant will reset the current match. Apply new settings?",
+                (dict.confirmModal && dict.confirmModal.msg) || "A game is in progress. What would you like to do?",
                 () => {
                     performReset();
                     renderInitialBoard();
                     startNewGame(true);
                 },
-                () => {
-                    renderInitialBoard();
-                    startNewGame(false);
-                },
+                () => queueRuleChanges(),
                 () => rollbackSelects()
             );
         } else {
@@ -1078,27 +1109,30 @@ document.addEventListener('DOMContentLoaded', () => {
         applyTranslations();
     });
 
-    // Update Rules Summary HUD Pill
+    // Update Rules Summary HUD "Vertical Glass Totem" (left of the board)
     function updateRulesSummaryPill() {
-        const pill = document.getElementById('rules-summary-pill');
-        if (!pill) return;
+        const totem = document.getElementById('rules-totem-card');
+        if (!totem) return;
         const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
-        const prefix = dict.winRulePrefix || "🎯 Win:";
-        const is12x4 = variantSelect ? variantSelect.value === '12x4' : false;
-        const wallsMode = wallsSelect ? wallsSelect.value : 'none';
-        const balancingMode = balancingSelect ? balancingSelect.value : 'none';
+        const header = (dict.winRulePrefix || "🎯 Win:").replace(/:\s*$/, '');
+        // Show the rules of the board in play; before a game starts follow the dropdowns.
+        const r = (matchState !== 'idle' && boardRules) ? boardRules : currentDropdownRules();
+        const is12x4 = r.variant === '12x4';
+        const h = is12x4 ? 4 : 3;
 
-        let winText = is12x4 ? `${prefix} ↔️ 4  ↗️ 4  ↕️ 4` : `${prefix} ↔️ 3  ↗️ 3  ↕️ 4`;
+        let html = `<div class="totem-sec totem-win"><div class="totem-head">${header}</div>` +
+                   `<div class="totem-line">↔️ ${h}</div><div class="totem-line">↗️ ${h}</div><div class="totem-line">↕️ 4</div></div>`;
+        const pieNames = { pie: 'Pie', big_pie: 'Big Pie', grand_pie: 'Grand Pie' };
+        if (pieNames[r.balancing]) html += `<div class="totem-sec totem-pie">🥧 ${pieNames[r.balancing]}</div>`;
+        const wallCount = { '3_random': 3, '5_random': 5, '7_random': 7 }[r.walls];
+        if (wallCount) html += `<div class="totem-sec totem-walls">🦴 × ${wallCount}</div>`;
+        if (hasQueuedRules()) html += `<div class="totem-sec totem-next" title="New rules are queued for the next round">⏳ Next</div>`;
 
-        if (wallsMode === '3_random') winText += "  |  🦴×3";
-        else if (wallsMode === '5_random') winText += "  |  🦴×5";
-        else if (wallsMode === '7_random') winText += "  |  🦴×7";
-
-        if (balancingMode === 'pie') winText += "  |  🥧 Pie";
-        else if (balancingMode === 'big_pie') winText += "  |  🥧 Big Pie";
-        else if (balancingMode === 'grand_pie') winText += "  |  🥧 Grand Pie";
-
-        pill.textContent = winText;
+        if (totem.dataset.html !== html) {
+            totem.innerHTML = html;
+            totem.dataset.html = html;
+        }
+        updateRulesLockLook();
     }
 
     function applyTranslations() {
@@ -1222,6 +1256,8 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('i18n-modal-body').innerHTML = dict.modalBody;
         updateMinimaxSliderUI(p1DepthSlider, p1DepthVal);
         updateMinimaxSliderUI(p2DepthSlider, p2DepthVal);
+        updateMctsSliderUI(p1MctsSlider, p1MctsVal);
+        updateMctsSliderUI(p2MctsSlider, p2MctsVal);
         updateDynamicMainButton();
         updateRulesSummaryPill();
     }
@@ -1230,6 +1266,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function setMatchState(state) {
         matchState = state;
         updateDynamicMainButton();
+        updateRulesSummaryPill();
     }
 
     function updateDynamicMainButton() {
@@ -1298,13 +1335,36 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // v1.4.2: 9-tier MCTS gradation (slider = tier, backend receives simulation count)
+    const MCTS_TIER_SIMS = { 1: 100, 2: 250, 3: 500, 4: 1000, 5: 1500, 6: 2500, 7: 4000, 8: 6000, 9: 10000 };
+    const MCTS_TIER_ETA = { 5: '~0.3s', 6: '~0.4s', 7: '~0.7s', 8: '~1s', 9: '~2s' };
+
+    function mctsSims(slider) {
+        return MCTS_TIER_SIMS[parseInt(slider.value, 10)] || 1000;
+    }
+
+    function updateMctsSliderUI(slider, valEl) {
+        if (!slider || !valEl) return;
+        const d = parseInt(slider.value, 10);
+        const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
+        const m = ((dict.depthTiers && dict.depthTiers[d]) || '').match(/\(([^)]*)\)/);
+        let name = m ? m[1].replace(/\s*~\S+/, '').replace(/\s*min!/, '').trim() : '';
+        const eta = MCTS_TIER_ETA[d] ? ` ${MCTS_TIER_ETA[d]}` : '';
+        valEl.textContent = `${MCTS_TIER_SIMS[d]} (${name}${eta})`;
+        valEl.className = 'slider-val depth-tier-badge';
+        if (d <= 2) { valEl.classList.add('tier-green'); slider.style.accentColor = '#10b981'; }
+        else if (d <= 5) { valEl.classList.add('tier-indigo'); slider.style.accentColor = '#6366f1'; }
+        else if (d <= 7) { valEl.classList.add('tier-rose'); slider.style.accentColor = '#ec4899'; }
+        else { valEl.classList.add('tier-red'); slider.style.accentColor = '#ef4444'; }
+    }
+
     // Sliders & Input Synchronization
     p1DepthSlider.addEventListener('input', () => updateMinimaxSliderUI(p1DepthSlider, p1DepthVal));
-    p1MctsSlider.addEventListener('input', (e) => p1MctsVal.textContent = e.target.value);
+    p1MctsSlider.addEventListener('input', () => updateMctsSliderUI(p1MctsSlider, p1MctsVal));
     p1TempSlider.addEventListener('input', (e) => p1TempVal.textContent = e.target.value);
 
     p2DepthSlider.addEventListener('input', () => updateMinimaxSliderUI(p2DepthSlider, p2DepthVal));
-    p2MctsSlider.addEventListener('input', (e) => p2MctsVal.textContent = e.target.value);
+    p2MctsSlider.addEventListener('input', () => updateMctsSliderUI(p2MctsSlider, p2MctsVal));
     p2TempSlider.addEventListener('input', (e) => p2TempVal.textContent = e.target.value);
 
     // Dynamic Control Visibility for P1 & P2 Cards
@@ -1342,6 +1402,31 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     updateAllControls();
 
+    function describePlayerLive(n) {
+        const type = (n === 1 ? p1Type : p2Type).value;
+        const algo = (n === 1 ? p1Algo : p2Algo).value;
+        const name = n === 1 ? 'Cat' : 'Dog';
+        if (type === 'Human') return `${name} -> Human`;
+        if (type === 'OpenRouter') {
+            const sel = (n === 1 ? p1ModelSelect : p2ModelSelect).value;
+            const custom = (n === 1 ? p1CustomModelInput : p2CustomModelInput).value.trim();
+            const d = (n === 1 ? p1DepthSlider : p2DepthSlider).value;
+            return `${name} -> LLM ${sel === 'custom' ? (custom || 'custom') : sel} (fallback d=${d})`;
+        }
+        if (algo === 'MCTS') return `${name} -> MCTS (${mctsSims(n === 1 ? p1MctsSlider : p2MctsSlider)} sims)`;
+        return `${name} -> Minimax (d=${(n === 1 ? p1DepthSlider : p2DepthSlider).value})`;
+    }
+
+    // v1.4.2: every AI control (sliders, inputs, checkboxes) hot-syncs to the live session
+    [p1DepthSlider, p2DepthSlider, p1MctsSlider, p2MctsSlider, p1TempSlider, p2TempSlider,
+     p1TimeoutInput, p2TimeoutInput, p1FallbackCheck, p2FallbackCheck,
+     p1CustomModelInput, p2CustomModelInput].forEach(el => {
+        if (!el) return;
+        el.addEventListener('change', () => {
+            if (currentSessionId && matchState !== 'idle') syncOpponentSettingsLive();
+        });
+    });
+
     // Live Hot-Sync for Opponents
     async function syncOpponentSettingsLive() {
         if (!currentSessionId) return;
@@ -1354,7 +1439,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     player1_type: p1Type.value,
                     player1_algorithm: p1Algo.value,
                     player1_minimax_depth: parseInt(p1DepthSlider.value, 10),
-                    player1_mcts_simulations: parseInt(p1MctsSlider.value, 10),
+                    player1_mcts_simulations: mctsSims(p1MctsSlider),
                     player1_openrouter_model: p1ModelSelect.value,
                     player1_custom_model: p1CustomModelInput.value.trim(),
                     player1_temperature: parseFloat(p1TempSlider.value),
@@ -1364,7 +1449,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     player2_type: p2Type.value,
                     player2_algorithm: p2Algo.value,
                     player2_minimax_depth: parseInt(p2DepthSlider.value, 10),
-                    player2_mcts_simulations: parseInt(p2MctsSlider.value, 10),
+                    player2_mcts_simulations: mctsSims(p2MctsSlider),
                     player2_openrouter_model: p2ModelSelect.value,
                     player2_custom_model: p2CustomModelInput.value.trim(),
                     player2_temperature: parseFloat(p2TempSlider.value),
@@ -1372,7 +1457,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     player2_timeout: parseInt(p2TimeoutInput.value, 10) || 12
                 })
             });
-            addLog("Opponent settings updated live for upcoming moves.", "sys");
+            addLog(`Opponent settings updated live: ${describePlayerLive(1)} | ${describePlayerLive(2)}`, "sys");
         } catch (e) { }
     }
 
@@ -1445,7 +1530,7 @@ document.addEventListener('DOMContentLoaded', () => {
             player1_type: p1Type.value,
             player1_algorithm: p1Algo.value,
             player1_minimax_depth: parseInt(p1DepthSlider.value, 10),
-            player1_mcts_simulations: parseInt(p1MctsSlider.value, 10),
+            player1_mcts_simulations: mctsSims(p1MctsSlider),
             player1_openrouter_model: p1ModelSelect.value,
             player1_custom_model: p1CustomModelInput.value.trim(),
             player1_temperature: parseFloat(p1TempSlider.value),
@@ -1455,7 +1540,7 @@ document.addEventListener('DOMContentLoaded', () => {
             player2_type: p2Type.value,
             player2_algorithm: p2Algo.value,
             player2_minimax_depth: parseInt(p2DepthSlider.value, 10),
-            player2_mcts_simulations: parseInt(p2MctsSlider.value, 10),
+            player2_mcts_simulations: mctsSims(p2MctsSlider),
             player2_openrouter_model: p2ModelSelect.value,
             player2_custom_model: p2CustomModelInput.value.trim(),
             player2_temperature: parseFloat(p2TempSlider.value),
@@ -1478,6 +1563,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!res.ok) throw new Error(`HTTP Error ${res.status}`);
             gameState = await res.json();
             currentSessionId = gameState.session_id;
+            boardRules = { variant: payload.variant, first: payload.first_move_mode, balancing: payload.balancing_mode, walls: payload.walls_mode };
+            updateRulesSummaryPill();
 
             if (p1TypeBadge) p1TypeBadge.textContent = payload.player1_type === 'Server' ? `Server (${payload.player1_algorithm})` : payload.player1_type;
             if (p2TypeBadge) p2TypeBadge.textContent = payload.player2_type === 'Server' ? `Server (${payload.player2_algorithm})` : payload.player2_type;
