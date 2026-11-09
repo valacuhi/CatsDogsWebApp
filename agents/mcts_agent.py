@@ -28,9 +28,10 @@ class MCTSAgent(BaseAgent):
                 
                 game_state.board[r][c] = player_id
                 current_player = human_team
+                last_m = (r, c)
                 
                 while True:
-                    winner, _ = game_state.check_win()
+                    winner, _ = game_state.check_win(last_move=last_m)
                     if winner != 0:
                         if winner == player_id:
                             score += 1
@@ -44,6 +45,7 @@ class MCTSAgent(BaseAgent):
                         
                     nr, nc = random.choice(temp_moves)
                     game_state.board[nr][nc] = current_player
+                    last_m = (nr, nc)
                     current_player = 1 if current_player == 2 else 2
             
             if score > best_score:
@@ -73,8 +75,9 @@ class MCTSAgent(BaseAgent):
                         game_state.board[ir][ic] = original_board[ir][ic]
                 game_state.board[r][c] = ai_team
                 cur = opponent_team
+                last_m = (r, c)
                 while True:
-                    winner, _ = game_state.check_win()
+                    winner, _ = game_state.check_win(last_move=last_m)
                     if winner != 0:
                         if winner == ai_team:
                             total_score += 1
@@ -86,6 +89,7 @@ class MCTSAgent(BaseAgent):
                         break
                     nr2, nc2 = random.choice(avail)
                     game_state.board[nr2][nc2] = cur
+                    last_m = (nr2, nc2)
                     cur = 1 if cur == 2 else 2
         game_state.board = [row[:] for row in original_board]
         return total_score

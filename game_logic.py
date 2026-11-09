@@ -121,11 +121,96 @@ class GameState:
             return True
         return False
 
-    def check_win(self):
+    def check_win_from(self, r: int, c: int):
         """
-        Scans the board and returns (winning_player, [(r1, c1), ...]) or (0, None).
+        Fast localized win check around the recently played cell (r, c).
+        Returns (winning_player, [(r1, c1), ...]) or (0, None).
         Respects straight wall breaks and cornered-wall diagonal blocks.
         """
+        p = self.board[r][c]
+        if p == 0:
+            return 0, None
+
+        # 1. Horizontal check: line of length self.win_h passing through (r, c)
+        min_start_c = max(0, c - self.win_h + 1)
+        max_start_c = min(c, self.cols - self.win_h)
+        for sc in range(min_start_c, max_start_c + 1):
+            win = True
+            for i in range(self.win_h):
+                if self.board[r][sc + i] != p:
+                    win = False
+                    break
+                if i > 0 and self.is_edge_blocked(r, sc + i - 1, r, sc + i):
+                    win = False
+                    break
+            if win:
+                return p, [(r, sc + i) for i in range(self.win_h)]
+
+        # 2. Vertical check: line of length self.win_v passing through (r, c)
+        min_start_r = max(0, r - self.win_v + 1)
+        max_start_r = min(r, self.rows - self.win_v)
+        for sr in range(min_start_r, max_start_r + 1):
+            win = True
+            for i in range(self.win_v):
+                if self.board[sr + i][c] != p:
+                    win = False
+                    break
+                if i > 0 and self.is_edge_blocked(sr + i - 1, c, sr + i, c):
+                    win = False
+                    break
+            if win:
+                return p, [(sr + i, c) for i in range(self.win_v)]
+
+        # 3. Down-Right Diagonal (\): line of length self.win_d passing through (r, c)
+        # Point on diagonal: (r + k, c + k)
+        # Find valid start index k_start such that k_start <= 0 <= k_start + win_d - 1
+        min_k = max(-r, -c, 1 - self.win_d)
+        max_k = min(self.rows - 1 - r - (self.win_d - 1), self.cols - 1 - c - (self.win_d - 1), 0)
+        for k in range(min_k, max_k + 1):
+            sr, sc = r + k, c + k
+            win = True
+            for i in range(self.win_d):
+                cr, cc = sr + i, sc + i
+                if self.board[cr][cc] != p:
+                    win = False
+                    break
+                if i > 0 and self.is_diagonal_blocked(cr - 1, cc - 1, cr, cc):
+                    win = False
+                    break
+            if win:
+                return p, [(sr + i, sc + i) for i in range(self.win_d)]
+
+        # 4. Up-Right Diagonal (/): line of length self.win_d passing through (r, c)
+        # Point on diagonal: (r - k, c + k)
+        min_k = max(r - (self.rows - 1), -c, 1 - self.win_d)
+        max_k = min(r - (self.win_d - 1), self.cols - 1 - c - (self.win_d - 1), 0)
+        for k in range(min_k, max_k + 1):
+            sr, sc = r - k, c + k
+            win = True
+            for i in range(self.win_d):
+                cr, cc = sr - i, sc + i
+                if self.board[cr][cc] != p:
+                    win = False
+                    break
+                if i > 0 and self.is_diagonal_blocked(cr + 1, cc - 1, cr, cc):
+                    win = False
+                    break
+            if win:
+                return p, [(sr - i, sc + i) for i in range(self.win_d)]
+
+        return 0, None
+
+    def check_win(self, last_move=None):
+        """
+        Scans the board and returns (winning_player, [(r1, c1), ...]) or (0, None).
+        If last_move=(r, c) is supplied, runs localized check_win_from for speed.
+        Respects straight wall breaks and cornered-wall diagonal blocks.
+        """
+        if last_move is not None:
+            lr, lc = last_move
+            return self.check_win_from(lr, lc)
+
+        # Full scan fallback
         # Horizontal: win_h
         for r in range(self.rows):
             for c in range(self.cols - self.win_h + 1):

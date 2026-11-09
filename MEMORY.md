@@ -9,7 +9,7 @@
 | Key | Value |
 |---|---|
 | **Name** | CatDogs AI Workbench |
-| **Current Version** | v1.3.1 |
+| **Current Version** | v1.4.1 |
 | **Type** | Full-stack web app (FastAPI backend + vanilla JS frontend) |
 | **Port** | 8004 |
 | **VPS** | `debian@15.204.82.82` → `/var/www/catdogs` |
@@ -162,6 +162,20 @@ Owner: `www-data:www-data` | Service: `catdogs.service` (systemd)
 ---
 
 ## Version History
+
+### v1.4.1 (2026-11-09)
+- **UI / WIN-RULE HUD STRIP**: Added an always-visible compact objective pill (`#rules-summary-pill`) beneath the top header (`🎯 Win: ↔️ 3  ↗️ 3  ↕️ 4` on 15x3, `↔️ 4  ↗️ 4  ↕️ 4` on 12x4, plus active wall/pie badges). Localized across all 5 languages (`en`, `be`, `pl`, `de`, `eo`).
+- **AI / POSITIONAL MINIMAX EVALUATION**: Implemented `MinimaxAgent.evaluate_board()` at `depth == 0`. Instead of returning `0` (which previously made Minimax play randomly among adjacent cells until a forced win appeared), it evaluates open, unblocked prospective winning windows (skipping lines cut by Bone Walls) and central corridor control. Heuristic scores are clamped to `(-85, +85)`.
+- **PERFORMANCE / FAST INCREMENTAL WIN CHECK**: Added `GameState.check_win_from(r, c)` testing only the lines passing through `(r, c)`. Minimax and MCTS now pass `last_move=(r, c)`, achieving a ~6-8x speedup per node.
+- **BACKEND / SESSION TTL CLEANUP**: Added `cleanup_sessions()` on `POST /api/game/new` evicting sessions older than 2 hours (`SESSION_TTL_SECONDS = 7200`) and enforcing `MAX_SESSIONS = 300` by LRU `last_active` timestamps, eliminating unbounded RAM leaks.
+- **AI / LLM WALL AWARENESS & DEPTH WIRING**:
+  - LLM prompts now explicitly include active Bone Wall coordinates and geometry rules.
+  - LLM pre-evaluation and fallback now properly respect the user's Minimax Depth slider setting (`minimax_depth`).
+  - Replaced invalid document reranker `voyageai/rerank-2.5-lite` with `anthropic/claude-3.5-haiku` in OpenRouter model lists.
+- **I18N / TRANSLATIONS BUGFIX**: Fixed key mismatch in `TRANSLATIONS.en` (`minimaxOptions` -> `depthTiers`), restoring descriptive tier badges (`4 (Default 🎯)`) in English.
+- **UI / RESIZE WALL DRIFT BUGFIX**: Debounced resize and orientation change handlers now trigger `renderWalls()`, ensuring Bone Walls remain anchored to cell borders.
+- **CLEANUP / DEAD CODE REMOVAL**: Removed legacy `wall_placement_pending` and human interactive wall placement endpoints/handlers leftover from the removed `player_1` wall mode.
+- **AUDIO / NORMALIZATION**: Standardized audio folder to lowercase `static/audio/` in Git and primary JS fetch paths.
 
 ### v1.3.1 (2026-10-20)
 - **BUGFIX / PIE RULE**: Pie stages were hard-wired to "Cat (P1) opens, Dog (P2) decides" (`current_turn == 2` / `== 1` in `GameSession.get_pie_stage`, and a fixed `target_next` in `step-ai` and `/api/game/pie-swap`). When Dog opened (First Move = Dogs, Random, or Loser Starts after a Cat win), nobody — human or AI — got a swap; a human Cat facing an AI Dog never got the option while the AI could swap only when Cat opened.

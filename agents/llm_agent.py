@@ -9,7 +9,7 @@ from .minimax_agent import MinimaxAgent
 load_dotenv()
 
 class LLMAgent(BaseAgent):
-    def __init__(self, provider="OpenRouter", model_name="google/gemini-2.5-flash-lite", temperature=0.2, timeout=12, prompt_prefix="", fallback_enabled=True, name="LLMAgent"):
+    def __init__(self, provider="OpenRouter", model_name="google/gemini-2.5-flash-lite", temperature=0.2, timeout=12, prompt_prefix="", fallback_enabled=True, minimax_depth=4, name="LLMAgent"):
         super().__init__(name)
         self.provider = provider
         self.model_name = model_name
@@ -17,9 +17,12 @@ class LLMAgent(BaseAgent):
         self.timeout = int(timeout)
         self.prompt_prefix = prompt_prefix
         self.fallback_enabled = fallback_enabled
+        self.minimax_depth = int(minimax_depth)
         self.last_fallback_used = None
 
-    def get_evaluated_moves(self, game_state, player_id, depth=2):
+    def get_evaluated_moves(self, game_state, player_id, depth=None):
+        if depth is None:
+            depth = min(self.minimax_depth, 4)
         moves = game_state.get_available_moves()
         evals = []
         mm = MinimaxAgent(depth=depth)
@@ -27,13 +30,24 @@ class LLMAgent(BaseAgent):
         
         for r, c in moves:
             game_state.board[r][c] = player_id
-            score = mm.minimax(game_state, depth - 1, False, -float('inf'), float('inf'), player_id, human_team)
+            score = mm.minimax(game_state, depth - 1, False, -float('inf'), float('inf'), player_id, human_team, last_move=(r, c))
             game_state.board[r][c] = 0
             if score > 50:
                 score += 100
             evals.append(((r, c), score))
         evals.sort(key=lambda x: x[1], reverse=True)
         return evals
+
+    def format_walls(self, walls):
+        if not walls:
+            return "None (Open board with no obstacle walls)"
+        wall_lines = []
+        for w in sorted(walls):
+            if len(w) == 4:
+                wall_lines.append(f"Barrier between cell ({w[0]},{w[1]}) and cell ({w[2]},{w[3]})")
+            elif len(w) == 2:
+                wall_lines.append(f"Barrier between cell ({w[0][0]},{w[0][1]}) and cell ({w[1][0]},{w[1][1]})")
+        return "\n".join(wall_lines)
 
     def format_board(self, board):
         symbols = {0: '.', 1: 'C', 2: 'D'}
@@ -69,7 +83,7 @@ class LLMAgent(BaseAgent):
 
     def get_move(self, game_state, player_id: int):
         self.last_fallback_used = None
-        evals = self.get_evaluated_moves(game_state, player_id, depth=2)
+        evals = self.get_evaluated_moves(game_state, player_id)
         if not evals:
             return None
         
@@ -80,6 +94,8 @@ class LLMAgent(BaseAgent):
         player_symbol = 'C' if player_id == 1 else 'D'
         opponent_symbol = 'D' if player_id == 1 else 'C'
         
+        walls_info = self.format_walls(getattr(game_state, "walls", []))
+
         prompt = f"""You are the "Grandmaster AI" playing a specialized {game_state.rows}x{game_state.cols} version of Tic-Tac-Toe (Cats vs Dogs).
 You are playing as '{player_symbol}'. The opponent is '{opponent_symbol}'. Empty spaces are '.'.
 
@@ -90,6 +106,12 @@ Winning Conditions:
 - Vertical win requires {game_state.win_v} in a column.
 - Diagonal win requires {game_state.win_d} in a diagonal line.
 
+Terrain Obstacles (Bone Walls 🦴):
+A bone wall placed between adjacent cells blocks horizontal and vertical connections across that boundary.
+Diagonal lines are blocked only if 2 or more bone walls meet at that shared corner vertex.
+Active Bone Walls:
+{walls_info}
+
 Current Board State:
 {self.format_board(game_state.board)}
 
@@ -99,7 +121,7 @@ Top Recommended Legal Moves (Row, Column):
 {m_str}
 
 Instructions:
-1. Choose the best legal move from the recommended options.
+1. Choose the best legal move from the recommended options (taking care not to play into paths blocked by Bone Walls).
 2. Write down your brief strategy reasoning.
 3. Your VERY LAST LINE must strictly format the move as:
 "MOVE: r, c" (where r is row index, c is column index).
@@ -151,8 +173,8 @@ Instructions:
             
             error_details = f"Unparseable LLM output: '{result_text[:80]}...'"
             if self.fallback_enabled:
-                self.last_fallback_used = "Minimax(d=4)"
-                mm = MinimaxAgent(depth=4)
+                self.last_fallback_used = f"Minimax(d={self.minimax_depth})"
+                mm = MinimaxAgent(depth=self.minimax_depth)
                 return mm.get_move(game_state, player_id)
             else:
                 raise ValueError(error_details)
@@ -161,8 +183,8 @@ Instructions:
             err_str = str(e)
             print(f"LLMAgent Error ({self.model_name}): {err_str}")
             if self.fallback_enabled:
-                self.last_fallback_used = "Minimax(d=4)"
-                mm = MinimaxAgent(depth=4)
+                self.last_fallback_used = f"Minimax(d={self.minimax_depth})"
+                mm = MinimaxAgent(depth=self.minimax_depth)
                 return mm.get_move(game_state, player_id)
             else:
                 raise ValueError(f"LLM API Error: {err_str}")

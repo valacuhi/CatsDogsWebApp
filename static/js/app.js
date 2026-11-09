@@ -37,8 +37,8 @@ const TRANSLATIONS = {
         quickNextRoundPrompt: "Next Round Here",
         swapToast: "🔄 Roles Swapped!",
         aiKeptToast: "🐾 AI Kept Role",
-        wallPlacementPrompt: "🦴 Move 1: Place Bone Wall between 2 cells",
-        minimaxOptions: {
+        winRulePrefix: "🎯 Win:",
+        depthTiers: {
             1: "1 (Instant ⚡)",
             2: "2 (Casual ☕)",
             3: "3 (Smart 🧠)",
@@ -165,7 +165,7 @@ const TRANSLATIONS = {
         quickNextRoundPrompt: "Наступны раунд тут",
         swapToast: "🔄 Ролі памяняліся!",
         aiKeptToast: "🐾 ШІ захаваў ролю",
-        wallPlacementPrompt: "🦴 Ход 1: Пастаўце костку паміж двума клеткамі",
+        winRulePrefix: "🎯 Мэта:",
         depthTiers: {
             1: "1 (Вельмі лёгкі 😊)",
             2: "2 (Лёгкі 🟢)",
@@ -258,7 +258,7 @@ const TRANSLATIONS = {
         quickNextRoundPrompt: "Następna runda tutaj",
         swapToast: "🔄 Zamiana ról!",
         aiKeptToast: "🐾 AI zachowało rolę",
-        wallPlacementPrompt: "🦴 Ruch 1: Postaw kość między dwoma polami",
+        winRulePrefix: "🎯 Cel:",
         depthTiers: {
             1: "1 (Bardzo łatwy 😊)",
             2: "2 (Łatwy 🟢)",
@@ -351,7 +351,7 @@ const TRANSLATIONS = {
         quickNextRoundPrompt: "Hier nächste Runde",
         swapToast: "🔄 Rollen getauscht!",
         aiKeptToast: "🐾 KI behält Rolle",
-        wallPlacementPrompt: "🦴 Zug 1: Platziere Knochenwand zwischen 2 Feldern",
+        winRulePrefix: "🎯 Ziel:",
         depthTiers: {
             1: "1 (Sehr einfach 😊)",
             2: "2 (Einfach 🟢)",
@@ -444,7 +444,7 @@ const TRANSLATIONS = {
         quickNextRoundPrompt: "Sekva rundo ĉi tie",
         swapToast: "🔄 Roloj interŝanĝitaj!",
         aiKeptToast: "🐾 AI konservis rolon",
-        wallPlacementPrompt: "🦴 Movo 1: Metu Ostan Muron inter 2 ĉeloj",
+        winRulePrefix: "🎯 Celo:",
         depthTiers: {
             1: "1 (Tre facila 😊)",
             2: "2 (Facila 🟢)",
@@ -539,6 +539,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Static JS computed board cell size for mobile stability
+    let resizeTimer = null;
     function updateBoardCellSize() {
         if (window.innerWidth <= 768) {
             const availH = window.innerHeight - 150;
@@ -550,8 +551,18 @@ document.addEventListener('DOMContentLoaded', () => {
             document.documentElement.style.removeProperty('--board-cell-size');
         }
     }
+    function handleWindowResize() {
+        updateBoardCellSize();
+        if (resizeTimer) clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            if (typeof renderWalls === 'function') {
+                renderWalls();
+            }
+        }, 50);
+    }
     updateBoardCellSize();
-    window.addEventListener('resize', updateBoardCellSize);
+    window.addEventListener('resize', handleWindowResize);
+    window.addEventListener('orientationchange', handleWindowResize);
 
     // Floating Side Dock & Bottom Sheet Drawer Handlers
     const btnFloatingAction = document.getElementById('btn-floating-action');
@@ -728,8 +739,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let matchState = 'idle'; // 'idle', 'playing', 'paused', 'round_ended'
     let aiStepTimeout = null;
     let quickStartTimeout = null;
-    let pendingQuickStartMove = null;
-    let selectedWallCell = null; // { r, c } for 2-cell wall tap selection
+    pendingQuickStartMove = null;
 
     let catWins = 0;
     let dogWins = 0;
@@ -871,6 +881,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             commitActiveSettings();
         }
+        updateRulesSummaryPill();
     });
 
     function handleIndividualRuleChange() {
@@ -896,6 +907,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             commitActiveSettings();
         }
+        updateRulesSummaryPill();
     }
 
     firstMoveSelect.addEventListener('change', handleIndividualRuleChange);
@@ -923,6 +935,7 @@ document.addEventListener('DOMContentLoaded', () => {
             commitActiveSettings();
             renderInitialBoard();
         }
+        updateRulesSummaryPill();
     });
 
     // Web Audio Synthesizer Fallback
@@ -962,18 +975,18 @@ document.addEventListener('DOMContentLoaded', () => {
             let soundFile = null;
             if (type === 'cat_move') {
                 const variants = ['cat_turn_01.mp3', 'cat_turn_02.mp3', 'cat_turn_03.mp3', 'cat_turn_04.mp3', 'cat_turn_06.mp3', 'cat_turn_07.mp3', 'cat_turn_08.mp3', 'cat_turn_09.mp3'];
-                soundFile = `Audio/${variants[Math.floor(Math.random() * variants.length)]}`;
+                soundFile = `audio/${variants[Math.floor(Math.random() * variants.length)]}`;
             } else if (type === 'dog_move') {
                 const variants = ['dog_turn_01.mp3', 'dog_turn_02.mp3', 'dog_turn_03.mp3'];
-                soundFile = `Audio/${variants[Math.floor(Math.random() * variants.length)]}`;
+                soundFile = `audio/${variants[Math.floor(Math.random() * variants.length)]}`;
             } else if (type === 'cat_win') {
-                soundFile = 'Audio/cat_win_round_01.mp3';
+                soundFile = 'audio/cat_win_round_01.mp3';
             } else if (type === 'dog_win') {
-                soundFile = 'Audio/dog_win_round_01.mp3';
+                soundFile = 'audio/dog_win_round_01.mp3';
             } else if (type === 'tourney_cat_win') {
-                soundFile = 'Audio/cat_win_tournament_01.mp3';
+                soundFile = 'audio/cat_win_tournament_01.mp3';
             } else if (type === 'tourney_dog_win') {
-                soundFile = 'Audio/dog_win_tournament_01.mp3';
+                soundFile = 'audio/dog_win_tournament_01.mp3';
             } else if (type === 'swap') {
                 playSynthBeep(640, 0.18, 'triangle');
                 setTimeout(() => playSynthBeep(880, 0.22, 'sine'), 80);
@@ -987,8 +1000,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 const audio = new Audio(soundFile);
                 audio.volume = 0.65;
                 audio.play().catch(() => {
-                    // Fallback to lowercase path
-                    const fallbackAudio = new Audio(soundFile.replace('Audio/', 'audio/'));
+                    // Fallback to capitalized path if running on legacy mounts
+                    const fallbackAudio = new Audio(soundFile.replace('audio/', 'Audio/'));
                     fallbackAudio.volume = 0.65;
                     fallbackAudio.play().catch(() => {
                         if (type === 'cat_move') playSynthBeep(580, 0.12, 'triangle');
@@ -1064,6 +1077,29 @@ document.addEventListener('DOMContentLoaded', () => {
         updateLangSelectDisplay();
         applyTranslations();
     });
+
+    // Update Rules Summary HUD Pill
+    function updateRulesSummaryPill() {
+        const pill = document.getElementById('rules-summary-pill');
+        if (!pill) return;
+        const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
+        const prefix = dict.winRulePrefix || "🎯 Win:";
+        const is12x4 = variantSelect ? variantSelect.value === '12x4' : false;
+        const wallsMode = wallsSelect ? wallsSelect.value : 'none';
+        const balancingMode = balancingSelect ? balancingSelect.value : 'none';
+
+        let winText = is12x4 ? `${prefix} ↔️ 4  ↗️ 4  ↕️ 4` : `${prefix} ↔️ 3  ↗️ 3  ↕️ 4`;
+
+        if (wallsMode === '3_random') winText += "  |  🦴×3";
+        else if (wallsMode === '5_random') winText += "  |  🦴×5";
+        else if (wallsMode === '7_random') winText += "  |  🦴×7";
+
+        if (balancingMode === 'pie') winText += "  |  🥧 Pie";
+        else if (balancingMode === 'big_pie') winText += "  |  🥧 Big Pie";
+        else if (balancingMode === 'grand_pie') winText += "  |  🥧 Grand Pie";
+
+        pill.textContent = winText;
+    }
 
     function applyTranslations() {
         const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
@@ -1187,6 +1223,7 @@ document.addEventListener('DOMContentLoaded', () => {
         updateMinimaxSliderUI(p1DepthSlider, p1DepthVal);
         updateMinimaxSliderUI(p2DepthSlider, p2DepthVal);
         updateDynamicMainButton();
+        updateRulesSummaryPill();
     }
 
     // Dynamic Action Button State Machine (Clean Single Emojis)
@@ -1505,20 +1542,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 executeAIStep();
             }, 750);
         } else {
-            if (gameState.wall_placement_pending) {
-                setStatus('Place Bone Wall Move 1', 'idle');
-            } else {
-                setStatus('Ready for Human Move', 'idle');
-                if (centaurCheck.checked) {
-                    triggerCentaurAutoHint();
-                }
+            setStatus('Ready for Human Move', 'idle');
+            if (centaurCheck.checked) {
+                triggerCentaurAutoHint();
             }
         }
     }
 
     // Centaur Auto-Hint
     async function triggerCentaurAutoHint() {
-        if (!currentSessionId || isProcessing || !gameState || gameState.wall_placement_pending) return;
+        if (!currentSessionId || isProcessing || !gameState) return;
         try {
             const res = await fetch('api/game/ai-suggest', {
                 method: 'POST',
@@ -1583,50 +1616,17 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Wall Slot Click Handler (Human Player Wall Placement)
-    async function handleWallSlotClick(r1, c1, r2, c2) {
-        if (!currentSessionId || isProcessing || isPaused) return;
-        isProcessing = true;
-        playSound('wall_placed');
-        try {
-            const res = await fetch('api/game/place-wall', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    session_id: currentSessionId,
-                    r1, c1, r2, c2
-                })
-            });
-            if (!res.ok) throw new Error(`Wall placement failed (${res.status})`);
-            gameState = await res.json();
-            selectedWallCell = null;
-            if (gameState.last_action_log) {
-                addLog(gameState.last_action_log, 'move');
-            }
-            renderBoard();
-            updateUI();
-        } catch (err) {
-            addLog(`Wall placement error: ${err.message}`, 'fallback');
-        } finally {
-            isProcessing = false;
-            checkAndScheduleAITurn();
-        }
-    }
-
-    // Render 3D Bone Walls & Interactive Wall Slots
+    // Render 3D Bone Walls
     function renderWalls() {
         if (!gameState) return;
         
-        gridContainer.querySelectorAll('.bone-wall-h, .bone-wall-v, .wall-slot-h, .wall-slot-v').forEach(el => el.remove());
+        gridContainer.querySelectorAll('.bone-wall-h, .bone-wall-v').forEach(el => el.remove());
 
         const rows = gameState.rows;
         const cols = gameState.cols;
         const containerRect = gridContainer.getBoundingClientRect();
-        const currentTurn = gameState.current_turn;
-        const currentAgent = currentTurn === 1 ? p1Type.value : p2Type.value;
-        const isHumanTurn = currentAgent === 'Human';
 
-        // 1. Render Placed Bone Walls
+        // Render Placed Bone Walls
         if (gameState.walls) {
             gameState.walls.forEach(w => {
                 const [r1, c1, r2, c2] = w;
@@ -1663,63 +1663,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 gridContainer.appendChild(wallEl);
             });
         }
-
-        // 2. Render Interactive Edge Slots for Human Wall Placement
-        if (gameState.wall_placement_pending && isHumanTurn && gameState.winner === 0 && !gameState.is_draw) {
-            const existingWalls = new Set((gameState.walls || []).map(w => {
-                const p1 = `${w[0]},${w[1]}`;
-                const p2 = `${w[2]},${w[3]}`;
-                return p1 < p2 ? `${p1}-${p2}` : `${p2}-${p1}`;
-            }));
-
-            // Horizontal slots (between (r, c) and (r+1, c))
-            for (let r = 0; r < rows - 1; r++) {
-                for (let c = 0; c < cols; c++) {
-                    const key = `${r},${c}-${r+1},${c}`;
-                    if (existingWalls.has(key)) continue;
-
-                    const topCell = gridContainer.querySelector(`.cell[data-row="${r}"][data-col="${c}"]`);
-                    if (!topCell) continue;
-                    const topRect = topCell.getBoundingClientRect();
-
-                    const slotEl = document.createElement('div');
-                    slotEl.className = 'wall-slot-h';
-                    slotEl.style.top = `${topRect.bottom - containerRect.top}px`;
-                    slotEl.style.left = `${topRect.left - containerRect.left}px`;
-                    slotEl.style.width = `${topRect.width}px`;
-                    slotEl.title = `Place Bone Wall 🦴 between (${r},${c}) and (${r+1},${c})`;
-                    slotEl.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        handleWallSlotClick(r, c, r + 1, c);
-                    });
-                    gridContainer.appendChild(slotEl);
-                }
-            }
-
-            // Vertical slots (between (r, c) and (r, c+1))
-            for (let r = 0; r < rows; r++) {
-                for (let c = 0; c < cols - 1; c++) {
-                    const key = `${r},${c}-${r},${c+1}`;
-                    if (existingWalls.has(key)) continue;
-
-                    const leftCell = gridContainer.querySelector(`.cell[data-row="${r}"][data-col="${c}"]`);
-                    if (!leftCell) continue;
-                    const leftRect = leftCell.getBoundingClientRect();
-
-                    const slotEl = document.createElement('div');
-                    slotEl.className = 'wall-slot-v';
-                    slotEl.style.left = `${leftRect.right - containerRect.left}px`;
-                    slotEl.style.top = `${leftRect.top - containerRect.top}px`;
-                    slotEl.style.height = `${leftRect.height}px`;
-                    slotEl.title = `Place Bone Wall 🦴 between (${r},${c}) and (${r},${c+1})`;
-                    slotEl.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        handleWallSlotClick(r, c, r, c + 1);
-                    });
-                    gridContainer.appendChild(slotEl);
-                }
-            }
-        }
     }
 
     // Render Board Grid
@@ -1755,15 +1698,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (gameState.winning_line) {
                     const isWinCell = gameState.winning_line.some(([wr, wc]) => wr === r && wc === c);
                     if (isWinCell) cell.classList.add('winning-cell');
-                }
-
-                // Two-Cell Tap Selection Highlighting for Wall Placement
-                if (gameState.wall_placement_pending && selectedWallCell) {
-                    if (selectedWallCell.r === r && selectedWallCell.c === c) {
-                        cell.classList.add('wall-selected');
-                    } else if (Math.abs(selectedWallCell.r - r) + Math.abs(selectedWallCell.c - c) === 1) {
-                        cell.classList.add('wall-adjacent-target');
-                    }
                 }
 
                 cell.addEventListener('click', () => handleCellClick(r, c));
@@ -2002,12 +1936,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             hideVictoryPopup();
             const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
-            if (gameState.wall_placement_pending) {
-                const pName = isCatTurn ? (dict.catName || 'Cat') : (dict.dogName || 'Dog');
-                currentPlayerText.textContent = `${pName} (🦴)`;
-            } else {
-                currentPlayerText.textContent = isCatTurn ? (dict.catName || 'Cat') : (dict.dogName || 'Dog');
-            }
+            currentPlayerText.textContent = isCatTurn ? (dict.catName || 'Cat') : (dict.dogName || 'Dog');
             btnSuggest.disabled = false;
         }
     }
@@ -2081,32 +2010,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (currentAgent !== 'Human') {
             addLog(`Wait for AI (${currentAgent}) move...`, 'sys');
             return;
-        }
-
-        // Two-Cell Tap Selection for Wall Placement
-        if (gameState.wall_placement_pending) {
-            if (!selectedWallCell) {
-                selectedWallCell = { r, c };
-                renderBoard();
-                addLog(`🦴 Selected (${r}, ${c}). Click an adjacent neighbor cell to place the Bone Wall.`, 'sys');
-                return;
-            } else {
-                const r0 = selectedWallCell.r;
-                const c0 = selectedWallCell.c;
-                if (r0 === r && c0 === c) {
-                    selectedWallCell = null;
-                    renderBoard();
-                    return;
-                } else if (Math.abs(r0 - r) + Math.abs(c0 - c) === 1) {
-                    await handleWallSlotClick(r0, c0, r, c);
-                    return;
-                } else {
-                    selectedWallCell = { r, c };
-                    renderBoard();
-                    addLog(`🦴 Switched selection to (${r}, ${c}). Click an adjacent neighbor cell.`, 'sys');
-                    return;
-                }
-            }
         }
 
         isProcessing = true;
@@ -2211,7 +2114,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // AI Hint Button
     btnSuggest.addEventListener('click', async () => {
-        if (!currentSessionId || isProcessing || (gameState && gameState.wall_placement_pending)) return;
+        if (!currentSessionId || isProcessing) return;
         try {
             const res = await fetch('api/game/ai-suggest', {
                 method: 'POST',

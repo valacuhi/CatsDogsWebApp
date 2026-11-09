@@ -44,8 +44,9 @@ Choose who controls Player 1 (Cats) and Player 2 (Dogs):
   - **Pie roles follow the opener (v1.3.1)**: swap rights are assigned relative to whoever opened the round (Cat *or* Dog), for humans and AI alike. Previously swaps only worked when Cat opened.
 - **3D Bone Walls (`🦴`)**:
   - Optional obstacle walls placed between cells: orthogonal lines are blocked by a single bone; diagonal streaks are blocked only if two or more bones meet at a shared corner junction.
-  - Presets: `0 Walls (Default)`, `1 Random Wall`, `3 Random Walls`, `1 Player (Place Wall Move 1)`.
+  - Presets: `0 Walls (Default)`, `3 Random Walls`, `5 Random Walls`, `7 Random Walls`.
 - **Match Controls**:
+  - **Win-Rule HUD Badge**: An always-visible objective pill (`🎯 Win: ↔️ 3  ↗️ 3  ↕️ 4`) dynamically reflects the active variant, wall obstacles, and pie rules.
   - `🎮 Start Tournament` / `▶️ Next Round`: Advances the game round by round while preserving cumulative tournament scores.
   - `⏸️ Pause Match` / `▶️ Continue Match`: Pause or resume continuous automated AI vs. AI battles.
   - `🔄 Reset`: Resets current board and tournament scores to 0-0 in the Rules Card header.

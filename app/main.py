@@ -18,11 +18,11 @@ if BASE_DIR not in sys.path:
 from game_logic import GameState
 from agents import MinimaxAgent, MCTSAgent, LLMAgent
 from app.schemas import (
-    NewGameRequest, MoveRequest, PieSwapRequest, WallPlacementRequest,
+    NewGameRequest, MoveRequest, PieSwapRequest,
     UpdateOpponentsRequest, AISuggestionRequest, GameStateResponse
 )
 
-app = FastAPI(title="Cats vs Dogs AI Workbench API", version="1.3.1")
+app = FastAPI(title="Cats vs Dogs AI Workbench API", version="1.4.1")
 
 app.add_middleware(
     CORSMiddleware,
@@ -67,11 +67,13 @@ def generate_random_walls(rows: int, cols: int, count: int) -> List[List[int]]:
     pool = central_edges if len(central_edges) >= count else all_edges
     return random.sample(pool, min(count, len(pool)))
 
-# In-memory storage for active game sessions
+# In-memory storage for active game sessions with TTL eviction
 class GameSession:
     def __init__(self, session_id: str, req: NewGameRequest):
         self.session_id = session_id
         self.config = req
+        self.created_at = time.time()
+        self.last_active = self.created_at
         start_p = req.starting_player if req.starting_player in (1, 2) else 1
         
         initial_walls = []
@@ -89,13 +91,15 @@ class GameSession:
         else:
             self.game = GameState(rows=15, cols=3, win_v=4, win_h=3, win_d=3, starting_player=start_p, walls=initial_walls)
         
-        self.wall_placement_pending = False
         # Player who made (or will make) move 1 this round. Pie Rule roles are relative to it.
         self.opener = start_p
         p_name = "Cat 🐱" if start_p == 1 else "Dog 🐶"
         self.last_log = f"Game initialized. {p_name} makes the first move."
         self.last_latency_ms = 0.0
         self.fallback_used = None
+
+    def touch(self):
+        self.last_active = time.time()
 
     def get_pie_stage(self) -> str:
         """
@@ -105,9 +109,6 @@ class GameSession:
         if self.game.pie_swapped or self.game.check_win()[0] != 0 or self.game.is_draw():
             return "none"
         mode = getattr(self.config, "balancing_mode", "none")
-        # Roles are relative to the round's opener (who placed move 1), NOT fixed to Cat/Dog:
-        #   *_move1 -> the responder (non-opener) may swap after move 1
-        #   *_move2 -> the opener may swap after the responder's move 2
         opener = self.opener
         responder = 2 if opener == 1 else 1
         turn = self.game.current_turn
@@ -134,6 +135,22 @@ class GameSession:
         return self.get_pie_stage() != "none"
 
 sessions: Dict[str, GameSession] = {}
+SESSION_TTL_SECONDS = 7200  # 2 hours
+MAX_SESSIONS = 300
+
+def cleanup_sessions():
+    now = time.time()
+    # 1. Evict expired sessions
+    expired_ids = [sid for sid, s in sessions.items() if now - s.last_active > SESSION_TTL_SECONDS]
+    for sid in expired_ids:
+        sessions.pop(sid, None)
+
+    # 2. Enforce MAX_SESSIONS by evicting oldest last_active
+    if len(sessions) > MAX_SESSIONS:
+        sorted_sessions = sorted(sessions.items(), key=lambda item: item[1].last_active)
+        excess = len(sessions) - MAX_SESSIONS
+        for sid, _ in sorted_sessions[:excess]:
+            sessions.pop(sid, None)
 
 def get_agent_instance(player_id: int, session: GameSession):
     req = session.config
@@ -164,6 +181,7 @@ def get_agent_instance(player_id: int, session: GameSession):
             timeout=timeout,
             prompt_prefix="Play strategically.",
             fallback_enabled=fallback,
+            minimax_depth=depth,
             name=f"OpenRouter P{player_id} ({model_name})"
         )
     return None # Human player
@@ -188,7 +206,7 @@ def get_config():
             {"id": "deepseek/deepseek-v4-flash", "name": "DeepSeek V4 Flash"},
             {"id": "qwen/qwen3.7-flash", "name": "Qwen 3.7 Flash"},
             {"id": "openrouter/free", "name": "OpenRouter Free Auto-Router"},
-            {"id": "voyageai/rerank-2.5-lite", "name": "VoyageAI Rerank 2.5 Lite"},
+            {"id": "anthropic/claude-3.5-haiku", "name": "Claude 3.5 Haiku"},
             {"id": "inclusionai/ling-2.6-flash", "name": "Ling 2.6 Flash"},
             {"id": "mistralai/mistral-nemo", "name": "Mistral Nemo"},
             {"id": "meta-llama/llama-3.1-8b-instruct", "name": "Llama 3.1 8B Instruct"},
@@ -199,6 +217,7 @@ def get_config():
 
 @app.post("/api/game/new", response_model=GameStateResponse)
 def create_game(req: NewGameRequest):
+    cleanup_sessions()
     session_id = str(uuid.uuid4())
     session = GameSession(session_id, req)
     sessions[session_id] = session
@@ -208,7 +227,7 @@ def create_game(req: NewGameRequest):
         "session_id": session_id,
         "pie_rule_available": session.is_pie_available(),
         "pie_stage": session.get_pie_stage(),
-        "wall_placement_pending": session.wall_placement_pending,
+        "wall_placement_pending": False,
         "last_action_log": session.last_log,
         "last_latency_ms": session.last_latency_ms,
         "fallback_used": session.fallback_used
@@ -220,6 +239,7 @@ def update_opponents(req: UpdateOpponentsRequest):
     if req.session_id not in sessions:
         raise HTTPException(status_code=404, detail="Game session not found.")
     session = sessions[req.session_id]
+    session.touch()
     cfg = session.config
     
     # Update provided fields
@@ -233,38 +253,10 @@ def update_opponents(req: UpdateOpponentsRequest):
         "session_id": req.session_id,
         "pie_rule_available": session.is_pie_available(),
         "pie_stage": session.get_pie_stage(),
-        "wall_placement_pending": session.wall_placement_pending,
+        "wall_placement_pending": False,
         "last_action_log": session.last_log,
         "last_latency_ms": session.last_latency_ms,
         "fallback_used": session.fallback_used
-    })
-    return dict_res
-
-@app.post("/api/game/place-wall", response_model=GameStateResponse)
-def place_wall(req: WallPlacementRequest):
-    if req.session_id not in sessions:
-        raise HTTPException(status_code=404, detail="Game session not found.")
-    session = sessions[req.session_id]
-    game = session.game
-    
-    if not game.add_wall(req.r1, req.c1, req.r2, req.c2):
-        raise HTTPException(status_code=400, detail="Invalid wall placement coordinates.")
-    
-    session.wall_placement_pending = False
-    current_p = game.current_turn
-    game.current_turn = 2 if current_p == 1 else 1
-    game.move_count += 1
-    session.last_log = f"Player {current_p} placed Bone Wall 🦴 between ({req.r1}, {req.c1}) and ({req.r2}, {req.c2})."
-    
-    dict_res = game.to_dict()
-    dict_res.update({
-        "session_id": req.session_id,
-        "pie_rule_available": session.is_pie_available(),
-        "pie_stage": session.get_pie_stage(),
-        "wall_placement_pending": False,
-        "last_action_log": session.last_log,
-        "last_latency_ms": 0.0,
-        "fallback_used": None
     })
     return dict_res
 
@@ -274,6 +266,7 @@ def execute_ai_step(req: MoveRequest):
         raise HTTPException(status_code=404, detail="Game session not found.")
     
     session = sessions[req.session_id]
+    session.touch()
     game = session.game
     cfg = session.config
 
@@ -302,38 +295,6 @@ def execute_ai_step(req: MoveRequest):
         raise HTTPException(status_code=500, detail="Could not instantiate AI agent.")
 
     t0 = time.time()
-
-    # If AI needs to place a wall first
-    if session.wall_placement_pending:
-        # Place a central tactical wall
-        all_edges = []
-        for r in range(game.rows - 1):
-            for c in range(game.cols):
-                all_edges.append((r, c, r + 1, c))
-        for r in range(game.rows):
-            for c in range(game.cols - 1):
-                all_edges.append((r, c, r, c + 1))
-        # Choose a center edge
-        center_r = game.rows // 2
-        center_c = game.cols // 2
-        best_edge = min(all_edges, key=lambda e: abs(e[0] - center_r) + abs(e[1] - center_c))
-        game.add_wall(best_edge[0], best_edge[1], best_edge[2], best_edge[3])
-        session.wall_placement_pending = False
-        current_p = game.current_turn
-        game.current_turn = 2 if current_p == 1 else 1
-        game.move_count += 1
-        session.last_log = f"P{current_p} ({agent.name}) placed Bone Wall 🦴 at ({best_edge[0]},{best_edge[1]})-({best_edge[2]},{best_edge[3]})."
-        dict_res = game.to_dict()
-        dict_res.update({
-            "session_id": req.session_id,
-            "pie_rule_available": session.is_pie_available(),
-            "pie_stage": session.get_pie_stage(),
-            "wall_placement_pending": False,
-            "last_action_log": session.last_log,
-            "last_latency_ms": round((time.time() - t0) * 1000, 2),
-            "fallback_used": None
-        })
-        return dict_res
 
     pie_stage = session.get_pie_stage()
     # Game-Theoretic AI decision for Pie Rule Swaps
@@ -377,7 +338,7 @@ def execute_ai_step(req: MoveRequest):
             "session_id": req.session_id,
             "pie_rule_available": session.is_pie_available(),
             "pie_stage": session.get_pie_stage(),
-            "wall_placement_pending": session.wall_placement_pending,
+            "wall_placement_pending": False,
             "last_action_log": session.last_log,
             "last_latency_ms": session.last_latency_ms,
             "fallback_used": "FAILED"
@@ -398,7 +359,7 @@ def execute_ai_step(req: MoveRequest):
         "session_id": req.session_id,
         "pie_rule_available": session.is_pie_available(),
         "pie_stage": session.get_pie_stage(),
-        "wall_placement_pending": session.wall_placement_pending,
+        "wall_placement_pending": False,
         "last_action_log": session.last_log,
         "last_latency_ms": session.last_latency_ms,
         "fallback_used": session.fallback_used
@@ -473,12 +434,13 @@ def execute_move(req: MoveRequest):
         session.fallback_used = None
         game.current_turn = 2 if current_player == 1 else 1
 
+    session.touch()
     dict_res = game.to_dict()
     dict_res.update({
         "session_id": req.session_id,
         "pie_rule_available": session.is_pie_available(),
         "pie_stage": session.get_pie_stage(),
-        "wall_placement_pending": session.wall_placement_pending,
+        "wall_placement_pending": False,
         "last_action_log": session.last_log,
         "last_latency_ms": session.last_latency_ms,
         "fallback_used": session.fallback_used
@@ -490,6 +452,7 @@ def get_ai_suggestion(req: AISuggestionRequest):
     if req.session_id not in sessions:
         raise HTTPException(status_code=404, detail="Game session not found.")
     session = sessions[req.session_id]
+    session.touch()
     game = session.game
     current_player = game.current_turn
     
@@ -503,12 +466,12 @@ if os.path.exists(os.path.join(BASE_DIR, "static", "css")):
     app.mount("/css", StaticFiles(directory=os.path.join(BASE_DIR, "static", "css")), name="css")
 if os.path.exists(os.path.join(BASE_DIR, "static", "js")):
     app.mount("/js", StaticFiles(directory=os.path.join(BASE_DIR, "static", "js")), name="js")
-if os.path.exists(os.path.join(BASE_DIR, "static", "Audio")):
-    app.mount("/Audio", StaticFiles(directory=os.path.join(BASE_DIR, "static", "Audio")), name="Audio")
-    app.mount("/audio", StaticFiles(directory=os.path.join(BASE_DIR, "static", "Audio")), name="audio")
-elif os.path.exists(os.path.join(BASE_DIR, "static", "audio")):
-    app.mount("/Audio", StaticFiles(directory=os.path.join(BASE_DIR, "static", "audio")), name="Audio")
+if os.path.exists(os.path.join(BASE_DIR, "static", "audio")):
     app.mount("/audio", StaticFiles(directory=os.path.join(BASE_DIR, "static", "audio")), name="audio")
+    app.mount("/Audio", StaticFiles(directory=os.path.join(BASE_DIR, "static", "audio")), name="Audio")
+elif os.path.exists(os.path.join(BASE_DIR, "static", "Audio")):
+    app.mount("/audio", StaticFiles(directory=os.path.join(BASE_DIR, "static", "Audio")), name="audio")
+    app.mount("/Audio", StaticFiles(directory=os.path.join(BASE_DIR, "static", "Audio")), name="Audio")
 
 @app.get("/")
 def serve_index():

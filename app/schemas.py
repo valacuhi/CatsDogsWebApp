@@ -43,13 +43,6 @@ class MoveRequest(BaseModel):
 class PieSwapRequest(BaseModel):
     session_id: str
 
-class WallPlacementRequest(BaseModel):
-    session_id: str
-    r1: int
-    c1: int
-    r2: int
-    c2: int
-
 class UpdateOpponentsRequest(BaseModel):
     session_id: str
     player1_type: Optional[str] = None

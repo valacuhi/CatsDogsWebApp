@@ -1,6 +1,6 @@
 # Cats vs Dogs — Technical Architecture & Code Guide
 
-> **Version:** 1.2.8 · **Stack:** Python / FastAPI / uvicorn / Vanilla JS · **VPS:** Debian 12 @ 15.204.82.82:8004
+> **Version:** 1.4.1 · **Stack:** Python / FastAPI / uvicorn / Vanilla JS · **VPS:** Debian 12 @ 15.204.82.82:8004
 
 ---
 
@@ -128,18 +128,21 @@ The virtual environment at `/var/www/catdogs/venv/` contains all Python packages
 
 ## 4. app/main.py — The API Brain
 
-### In-Memory Session Storage
+### In-Memory Session Storage & TTL Eviction
 
 ```python
 sessions: Dict[str, GameSession] = {}
+SESSION_TTL_SECONDS = 7200  # 2 hours
+MAX_SESSIONS = 300
 ```
 
-All active games are stored in this dictionary in RAM. The key is a UUID string (e.g. `"a3f1-bc29-..."`), the value is a `GameSession` object containing:
+Active games are stored in this dictionary in RAM. The key is a UUID string (e.g. `"a3f1-bc29-..."`), the value is a `GameSession` object containing:
 - The board state (`GameState` object)
 - The game configuration (player types, depth settings, etc.)
+- Session lifecycle timestamps (`created_at`, `last_active`)
 - The last log message and latency
 
-**Important**: When the service restarts, `sessions` resets to `{}`. All ongoing games are lost. This is intentional — no database needed for a simple game.
+On every new game request, `cleanup_sessions()` automatically evicts stale sessions older than 2 hours and bounds RAM usage to at most 300 active sessions using an LRU policy.
 
 ### API Routes
 
